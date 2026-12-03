@@ -23,8 +23,13 @@
   const buscar=()=>eds.find(e=>e.id===ativo);
   const getRecord=id=>catalogo.find(r=>String(r.id)===String(id));
   const rotuloRegistro=r=>[r.descricao||'Sem descrição',r.divisao_direta||r.divisao_referencia||'',r.carga_incendio_m2!=null?fmt(r.carga_incendio_m2)+' MJ/m²':''].filter(Boolean).join(' | ');
-  function mensagem(texto,erro=false){const el=$('ed-status');el.textContent=texto||'';el.style.color=erro?'#b71c1c':'#1b5e20';}
-  function estadoFonte(texto){$('ed-fonte').textContent=texto;}
+  function mensagem(texto,erro=false){
+    const el=$('ed-status');
+    // Exibir aviso contextual apenas em falhas. Sucesso já aparece nas tabelas.
+    if(!erro||!texto){el.hidden=true;el.textContent='';return;}
+    el.hidden=false;el.textContent=texto;el.style.color='#b71c1c';
+  }
+  function estadoFonte(_texto){/* Informação técnica removida da interface por solicitação. */}
   function optionsUso(select,valor=''){
     select.replaceChildren(opt(pronto?'-- Selecione o uso --':'Carregando cadastros...',''),...grupos.map(g=>opt(g.codigo+' — '+(g.nome||'Ocupação'),g.codigo)));
     select.value=valor||'';select.disabled=!pronto;
@@ -223,7 +228,8 @@
     const ed=buscar();if(!ed)return;
     if(ed.ocupacoes.length>=40){mensagem('Máximo de 40 ocupações por edificação.',true);return;}
     const cfg=autoc[modo],r=cfg.selecionado;
-    if(!pronto||!r){mensagem('Selecione o uso e uma ocupação da lista.',true);$(cfg.input).focus();return;}
+    ocultarSugestoes(cfg);
+    if(!pronto||!r){mensagem('Selecione o uso e uma ocupação da lista.',true);return;}
     if(!(numBR(ed.area)>0)){
       mensagem('Informe antes a área protegida pelo sistema para esta edificação.',true);
       $('ed-area').focus();return;
@@ -246,7 +252,7 @@
     }
     ed.ocupacoes.push({id:nextOcc++,grupo:r.grupo,atividade:String(r.id),descricao:r.descricao,divisao:r.divisao_direta||r.divisao_referencia||'',altura,pavimento,area:area?fmt(numBR(area)):''});
     sincronizarTecnicos(ed);limparResultado();renderLista();agendarClassificacao();
-    limparBusca(cfg);$(cfg.input).focus();mensagem('Ocupação adicionada à edificação.');
+    limparBusca(cfg);mensagem('Ocupação adicionada à edificação.');
   }
   $('ed-add-ocupacao').addEventListener('click',()=>adicionarOcupacao('unico'));
   $('ed-add-ocupacao-mista').addEventListener('click',()=>adicionarOcupacao('misto'));
