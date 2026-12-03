@@ -202,6 +202,50 @@
 #aba2 .ed-pred-resumo.erro strong{color:#b21f28}
 #aba2 .ed-pred-resumo.aviso strong{color:#8b6700}
 
+
+/* Aba 03 — mesmo formulário de duas colunas, integração com o motor SAR. */
+#aba3{color:#222}
+#aba3 h2{font-size:23px}
+#aba3 .h3-contexto{background:#eff6ef;border:1px solid #d3e4d5;border-left:4px solid #006400;border-radius:4px;padding:10px 13px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:15px;font-size:13px;color:#31553b}
+#aba3 .h3-modo-linha{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:10px 0 16px;font-size:13px;color:#57705d}
+#aba3 .h3-pill{border-radius:14px;padding:5px 12px;font-weight:700;background:#e0f1e5;color:#006400}
+#aba3 .h3-pill.custom{background:#f2e8f6;color:#683c85}
+#aba3 .h3-form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+#aba3 .h3-field{min-width:0;margin-bottom:12px}
+#aba3 .h3-field label{font-size:15px;margin-bottom:7px}
+#aba3 .h3-field input,#aba3 .h3-field select{margin:0;width:100%;height:43px;border:1px solid #ccc;border-radius:6px;padding:8px 11px;background:#fff;font-size:15px;color:#222}
+#aba3 .h3-field input[readonly]{background:#f8faf9;color:#364439}
+#aba3 .h3-field input.editavel{background:#fffef8;border-color:#8b6cab}
+#aba3 .h3-field select:disabled{background:#f8faf9;color:#364439;opacity:1}
+#aba3 .h3-extra{background:#f8f4fa;border:1px solid #e2d5e9;border-radius:7px;padding:13px 15px;margin-top:13px}
+#aba3 .h3-extra-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#aba3 .h3-extra-grid label{font-size:13px}
+#aba3 .h3-extra-grid input,#aba3 .h3-extra-grid select{margin:0}
+#aba3 .h3-action{display:inline-block;border:1px solid #006400;background:#006400;color:white;border-radius:6px;font-size:13px;cursor:pointer;padding:10px 13px;min-height:38px}
+#aba3 .h3-action:hover{background:#004d00}
+#aba3 .h3-action.secondary{background:#fff;color:#006400}
+#aba3 .h3-action.custom{background:#fff;color:#70408d;border-color:#9b73b0}
+#aba3 .h3-action.danger{background:#fff;color:#9d2929;border-color:#c99}
+#aba3 .h3-action:disabled{opacity:.55;cursor:not-allowed}
+#aba3 .h3-botoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#aba3 .h3-cartoes-cabecalho{display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+#aba3 .h3-cartoes-cabecalho h3{margin:0;color:#006400;font-size:17px}
+#aba3 .h3-cards{display:flex;gap:10px;flex-wrap:wrap}
+#aba3 .h3-card{flex:0 1 320px;min-height:72px;background:white;border:1px solid #b8c9ba;border-left:4px solid #9ebaab;border-radius:6px;color:#254c2f;text-align:left;cursor:pointer;padding:11px}
+#aba3 .h3-card.selected{background:#edf6ef;border-color:#006400;border-left-color:#006400}
+#aba3 .h3-card.custom{border-left-color:#9561ac}
+#aba3 .h3-card.custom.selected{background:#f9f1fb;border-color:#9561ac}
+#aba3 .h3-card strong{display:block;font-size:13px;line-height:1.4}
+#aba3 .h3-card small{display:block;font-size:12px;color:#637163;margin-top:4px;line-height:1.4}
+#aba3 .h3-configs{border-top:1px solid #dbe7dd;padding-top:19px;margin-top:22px}
+#aba3 .h3-avisos{margin-top:11px;font-size:13px;color:#8b6519;line-height:1.4}
+#aba3 .h3-avisos p{background:#fff9e7;padding:8px 12px;margin:5px 0;border-left:3px solid #d3a13e}
+#aba3 .h3-aviso{margin:10px 0;padding:10px 13px;background:#eef5ee;border-left:3px solid #006400;font-size:13px}
+#aba3 .h3-aviso.erro{background:#fff1f0;border-left-color:#b21f28;color:#8b2b2b}
+#aba3 .h3-origem,#aba3 .h3-validacao{font-size:12px;line-height:1.5;color:#596e5f;margin:8px 0 13px}
+#aba3 .h3-vazio{padding:16px;background:#f5f6f5;border-radius:6px;font-size:13px;color:#68736a}
+#aba3 [hidden]{display:none!important}
+@media(max-width:810px){#aba3 .h3-form-grid,#aba3 .h3-extra-grid{grid-template-columns:1fr}#aba3 .h3-card{flex:1 1 235px}}
 </style></head><body>
 <header class="sar-modulo-cabecalho" aria-label="Cabeçalho do módulo SAR">
   <div class="sar-modulo-identidade">
@@ -286,6 +330,7 @@
     <details id="ed-ocupacao-card" class="ed-ocupacao-card">
       <summary class="ed-ocupacao-titulo"><span class="ed-ocupacao-seta" aria-hidden="true">▶</span> 🏢 Ocupação / Uso</summary>
       <div class="ed-ocupacao-conteudo">
+        <div id="ed-status" role="status" aria-live="polite" class="ed-status" hidden></div>
         <div class="ed-opcao-unica">
           <label class="ed-modo-label" for="ed-ocupacao-unica"><input type="checkbox" id="ed-ocupacao-unica" checked> Ocupação única para toda a edificação</label>
           <div class="ed-modo-ajuda">Marque esta opção quando todos os pavimentos possuírem a mesma ocupação principal.</div>
@@ -330,13 +375,45 @@
           <div><span>Potencial de risco de incêndio</span><strong id="ed-resultado-risco" class="ed-risk">A determinar</strong></div>
           <div><span>Carga de incêndio (MJ/m²)</span><strong id="ed-resultado-carga">—</strong></div></div>
         <input id="ed-carga" type="hidden" aria-hidden="true">
-        <div class="ed-source" id="ed-fonte">Dados de ocupação e classificação consultados exclusivamente no motor privado do SAR.</div>
-        <div id="ed-status" role="status" aria-live="polite" class="ed-status"></div>
       </div>
     </details>
   </div>
 </section>
-<section id="aba3" class="aba"><p class="ed-source">Em desenvolvimento. Campos demonstrativos; não representam critérios hidráulicos aplicáveis.</p><h2>⚙️ Configurações do Sistema de Hidrantes</h2><div class="linha"><div class="coluna"><label>Tipo de Sistema:</label><select><option>Tipo 2 - DN 40</option><option>-- Selecionar --</option></select><label>Selecionar Modelo do Esguicho:</label><select><option>-- Selecionar --</option></select><label>Fator K do Esguicho:</label><input><label>Volume mínimo da reserva de incêndio (L):</label><input value="8.000" readonly><label>Tipo de Expedição do hidrante:</label><input value="Simples" readonly></div><div class="coluna"><label>Vazão mínima na válvula do hidrante (lpm):</label><input value="150"><label>Pressão mínima na válvula do hidrante (m.c.a.):</label><input value="30"><label>Diâmetro do Esguicho (mm):</label><input value="40"><label>Diâmetro da Mangueira (mm):</label><input value="40"><label>Quantidade de hidrantes na rede:</label><input placeholder="Informe a quantidade"></div></div></section>
+<section id="aba3" class="aba" aria-label="Configurações do Sistema de Hidrantes">
+<h2>⚙️ Configurações do Sistema de Hidrantes</h2>
+<div class="h3-contexto"><strong>Dados da Aba 02 e critérios normativos</strong><span>Classificação e parâmetros: motor SAR / Railway</span><button type="button" class="h3-action secondary" id="h3-atualizar">Atualizar enquadramento</button></div>
+<div id="h3-aviso" class="h3-aviso" role="status" hidden></div>
+<div id="h3-pendencias" class="h3-avisos" aria-live="polite"></div>
+<div class="h3-modo-linha"><span class="h3-pill" id="h3-modo">Configuração automática</span><span id="h3-ajuda">Aguardando dados da Aba 02.</span></div>
+<div class="h3-origem" id="h3-origem"></div>
+<div id="h3-vazio" class="h3-vazio">Cadastre uma edificação na Aba 02 para determinar o tipo de sistema.</div>
+<div id="h3-form" hidden>
+<form autocomplete="off" onsubmit="return false"><div class="h3-form-grid">
+ <div>
+  <div class="h3-field"><label for="h3-tipo">Tipo de Sistema:</label><select id="h3-tipo" disabled></select></div>
+  <div class="h3-field"><label for="h3-esguicho">Selecionar Modelo do Esguicho:</label><select id="h3-esguicho"></select></div>
+  <div class="h3-field"><label for="h3-k">Fator K do Esguicho:</label><input id="h3-k" readonly placeholder="Conforme modelo cadastrado"></div>
+  <div class="h3-field"><label for="h3-volume">Volume mínimo da reserva de incêndio (L):</label><input id="h3-volume" readonly placeholder="A determinar pela regra normativa"></div>
+  <div class="h3-field"><label for="h3-expedicao">Tipo de Expedição do hidrante:</label><input id="h3-expedicao" readonly></div>
+ </div><div>
+  <div class="h3-field"><label for="h3-vazao">Vazão mínima na válvula do hidrante (lpm):</label><input id="h3-vazao" readonly></div>
+  <div class="h3-field"><label for="h3-pressao">Pressão mínima na válvula do hidrante (m.c.a.):</label><input id="h3-pressao" readonly></div>
+  <div class="h3-field"><label for="h3-diam_esguicho">Diâmetro do Esguicho (mm):</label><input id="h3-diam_esguicho" readonly></div>
+  <div class="h3-field"><label for="h3-diam_mangueira">Diâmetro da Mangueira (mm):</label><input id="h3-diam_mangueira" readonly></div>
+  <div class="h3-field"><label for="h3-quantidade">Quantidade de hidrantes na rede:</label><input id="h3-quantidade" readonly placeholder="Obtida do lançamento da Aba 04"></div>
+ </div></div></form>
+ <div id="h3-extra" class="h3-extra" hidden><div class="h3-extra-grid">
+  <div class="h3-field"><label for="h3-ref">Referência técnica da configuração</label><select id="h3-ref"><option value="">-- Selecionar --</option><option>ABNT NBR 13714</option><option>NFPA 14</option><option>IT / NT de outro estado</option><option>Critério do projetista</option></select></div>
+  <div class="h3-field"><label for="h3-nome">Identificação da configuração personalizada</label><input id="h3-nome" maxlength="120" placeholder="Ex.: Hidrantes do setor industrial"></div>
+ </div><div class="h3-botoes"><button type="button" class="h3-action custom" id="h3-validar">Verificar parâmetros no Railway</button></div>
+ <p class="h3-validacao" id="h3-validacao"></p></div>
+ <p class="h3-validacao" id="h3-validacao-auto"></p>
+</div>
+<section class="h3-configs" aria-label="Configurações cadastradas na rede">
+ <div class="h3-cartoes-cabecalho"><h3>Configurações cadastradas na rede</h3><div class="h3-botoes"><button type="button" class="h3-action" id="h3-adicionar-auto">+ Adicionar outra configuração</button><button type="button" class="h3-action custom" id="h3-adicionar-personalizada">+ Adicionar configuração personalizada</button></div></div>
+ <div class="h3-cards" id="h3-cards"></div><div class="h3-botoes" style="justify-content:space-between;margin-top:12px"><p class="h3-validacao" id="h3-status"></p><button type="button" class="h3-action danger" id="h3-excluir" hidden>Excluir configuração selecionada</button></div>
+</section>
+</section>
 <section id="aba4" class="aba"><p class="ed-source">Em desenvolvimento. O lançamento hidráulico desta tela ainda não está conectado ao motor.</p><h2>🚰 Rede Isométrica</h2><div class="linha-titulo"><div class="botoes-cadastro"><button type="button">➕ Adicionar Hidrante</button><button type="button">➕ Adicionar Trecho</button><button type="button">➕ Adicionar Equipamento</button><button type="button" class="remover-tudo">🗑️ Remover Tudo</button></div></div><div class="bloco"><details open><summary>Hidrantes cadastrados</summary><p class="muted">Área visual demonstrativa — nenhum lançamento realizado.</p></details></div><div class="bloco"><details open><summary>Trechos da rede</summary><p class="muted">Área visual demonstrativa — nenhum lançamento realizado.</p></details></div></section>
 <section id="aba6" class="aba"><p class="ed-source">Em desenvolvimento. Nenhum cálculo de conjunto motobomba é executado nesta tela.</p><h2>⚡ Conjunto Moto Bomba</h2><div class="linha"><div class="coluna"><label>Vazão de projeto (lpm):</label><input></div><div class="coluna"><label>Altura manométrica (m.c.a.):</label><input></div></div><div class="bloco"><b>Bomba principal</b><p class="muted">Área reservada para o conjunto moto bomba.</p></div></section>
 <section id="aba5" class="aba"><h2>✏️ Memória de Cálculo</h2><table class="table"><thead><tr><th>Trecho</th><th>Vazão (lpm)</th><th>DN</th><th>Comprimento (m)</th><th>Perda (m.c.a.)</th><th>Velocidade (m/s)</th></tr></thead><tbody><tr><td colspan="6">Sem resultados</td></tr></tbody></table></section>
@@ -399,6 +476,7 @@
 })();
 </script>
 <script src="../../../js/redes-hidrantes-aba02.js" defer></script>
+<script src="../../../js/redes-hidrantes-aba03.js" defer></script>
 <script>
 // Integração preparada para futura barra de ferramentas PADRÃO do SAR.
 // Nenhum botão ou mensagem de JSON nesta aba; apenas métodos internos acessíveis pelo futuro cabeçalho.
@@ -412,7 +490,7 @@
       referenciaProjeto:window.SARHidrantesReferencia.coletar(),
       edificacoes:window.SARHidrantesEdificacoes.coletar(),
       // Módulos ainda não operacionais nesta prévia serão integrados depois.
-      configuracoes:null,rede:null,resultados:null
+      configuracoes:window.SARHidrantesConfiguracoes?.coletar?.()||null,rede:null,resultados:null
     };
   }
   function normalizar(conteudo){
@@ -432,16 +510,52 @@
     // Validar a referência antes de aplicar; edificação também validada no próprio método.
     if(dados.edificacoes)window.SARHidrantesEdificacoes.aplicar(dados.edificacoes);
     window.SARHidrantesReferencia.aplicar(dados.referenciaProjeto);
+    window.SARHidrantesConfiguracoes?.aplicar?.(dados.configuracoes||null);
     return dados;
   }
   function nomeSeguro(t){
     return String(t||'projeto-avulso').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,75)||'projeto-avulso';
   }
-  function salvarArquivo(){
-    const dados=coletar(),blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json;charset=utf-8'});
-    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
-    a.download='SAR_Hidrantes_'+nomeSeguro(dados.referenciaProjeto.referencia||dados.referenciaProjeto.obra)+'.json';
-    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  async function salvarArquivo(){
+    // O comando é acionado diretamente pelo clique; não aguardar chamadas de rede
+    // antes de abrir o seletor nativo (exigência de ativação do navegador).
+    const dados=coletar();
+    const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json;charset=utf-8'});
+    const sugerido='SAR_Hidrantes_'+nomeSeguro(dados.referenciaProjeto.referencia||dados.referenciaProjeto.obra)+'.json';
+
+    if(typeof window.showSaveFilePicker==='function'){
+      let arquivo;
+      try{
+        arquivo=await window.showSaveFilePicker({
+          suggestedName:sugerido,
+          types:[{description:'Estudo SAR em JSON',accept:{'application/json':['.json']}}]
+        });
+      }catch(erro){
+        // Cancelou a janela do sistema operacional: não salvar e não fazer download.
+        if(erro?.name==='AbortError')return false;
+        // Alguns navegadores/iframes bloqueiam o seletor; usar o modo de download.
+        if(!['SecurityError','NotAllowedError'].includes(erro?.name))throw erro;
+      }
+      if(arquivo){
+        const gravacao=await arquivo.createWritable();
+        try{await gravacao.write(blob);await gravacao.close();}
+        catch(erro){try{await gravacao.abort();}catch(_){/* falha já será comunicada */}throw erro;}
+        return true;
+      }
+    }
+
+    // Compatibilidade: navegadores sem File System Access API.
+    // O navegador decide a pasta pelo ajuste de downloads do usuário.
+    const solicitado=window.prompt('Nome do arquivo para salvar:',sugerido);
+    if(solicitado===null)return false;
+    const limpo=solicitado.trim().replace(/[\\/:*?"<>|]/g,'_').slice(0,160);
+    if(!limpo)throw new Error('Informe um nome para o estudo.');
+    const nomeFinal=/\.json$/i.test(limpo)?limpo:limpo+'.json';
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=nomeFinal;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    return true;
   }
   const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;
   input.setAttribute('aria-label','Selecionar estudo SAR JSON');document.body.appendChild(input);
@@ -470,6 +584,7 @@
       edificacoes:[]
     });
     window.SARHidrantesReferencia.aplicar(vazios);
+    window.SARHidrantesConfiguracoes?.novo?.();
     document.querySelector('[data-tab="aba1"]')?.click();
   }
   window.SARHidrantesEstudo=Object.freeze({coletar,aplicar,salvarArquivo,abrirArquivo,carregarArquivo,novo});
@@ -492,20 +607,22 @@
     avisoTimer=setTimeout(()=>{el.hidden=true},4000);
   }
   window.SARCabecalhoModulo=Object.freeze({avisar});
-  $('sar-salvar').addEventListener('click',()=>{
+  $('sar-salvar').addEventListener('click',async()=>{
+    const botao=$('sar-salvar');botao.disabled=true;
     try{
-      window.SARHidrantesEstudo.salvarArquivo();
-      avisar('JSON local salvo — Abas 01 e 02. As demais abas ainda não fazem parte do arquivo.');
+      const salvo=await window.SARHidrantesEstudo.salvarArquivo();
+      if(salvo)avisar('Estudo JSON salvo. Abas 01, 02 e configurações da Aba 03 incluídas.');
     }catch(e){avisar(e.message||'Erro ao salvar o estudo.',true)}
+    finally{botao.disabled=false;}
   });
   $('sar-abrir').addEventListener('click',()=>{
-    if(!confirm('Abrir arquivo JSON? Os dados atuais das Abas 01 e 02 serão substituídos.'))return;
+    if(!confirm('Abrir arquivo JSON? Os dados atuais das Abas 01, 02 e 03 serão substituídos.'))return;
     window.SARHidrantesEstudo.abrirArquivo();
   });
   $('sar-novo').addEventListener('click',()=>{
     if(!confirm('Iniciar novo estudo? Os dados atuais não salvos serão perdidos.'))return;
     window.SARHidrantesEstudo.novo();
-    avisar('Novo estudo iniciado. Campos das Abas 01 e 02 reiniciados.');
+    avisar('Novo estudo iniciado. Campos das Abas 01, 02 e 03 reiniciados.');
   });
   $('sar-mais').querySelectorAll('[data-sar-aba]').forEach(botao=>{
     botao.addEventListener('click',()=>{
@@ -515,7 +632,7 @@
   });
   $('sar-sobre').addEventListener('click',()=>{
     $('sar-mais').open=false;
-    avisar('Aba 02 consulta a API oficial do SAR para classificação normativa. Demais abas continuam em desenvolvimento; não há cálculo hidráulico da rede nesta versão.');
+    avisar('Abas 02 e 03 consultam a API SAR para classificação, enquadramento e RTI. A rede da Aba 04 e as normas não cadastradas ainda não são calculadas.');
   });
   document.addEventListener('click',e=>{
     if(!$('sar-mais').contains(e.target))$('sar-mais').open=false;
