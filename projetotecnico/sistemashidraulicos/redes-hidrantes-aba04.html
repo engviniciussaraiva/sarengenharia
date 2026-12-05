@@ -161,6 +161,46 @@ body .top-context .status-pill{font-size:10px}
 .landing-import{display:none!important}
 .workspace{height:calc(100vh - 200px);min-height:570px;max-height:none}
 @media(max-width:950px){.workspace{height:auto;min-height:590px}}
+
+/* Aba 04 V2: formulários contextuais compactos; desenho ocupa tela enquanto inativo. */
+[hidden]{display:none!important}
+.toolstrip{padding:6px 11px;gap:5px}
+.toolstrip button{padding:6px 9px;font-size:11px;min-height:29px}
+.toolstrip .hint{font-size:10px}
+.workspace{grid-template-columns:298px minmax(0,1fr);gap:7px;padding:7px 9px 8px}
+.workspace.panel-closed{grid-template-columns:minmax(0,1fr)}
+.workspace.panel-closed .sidebar{display:none}
+.sidebar{gap:6px}
+.sidebar .editor{min-height:0;flex:1}
+.sidebar .selected-card{display:none}
+.workspace.has-selection:not(.panel-closed) .selected-card{display:block;min-height:72px;max-height:110px}
+.editor .section-head{padding:8px 10px 7px}
+.editor .section-head strong{font-size:12px}
+.editor .body{padding:8px 10px 9px}
+.editor .form-title{display:none}
+.editor .form-caption{font-size:10px;line-height:1.4;margin:0 0 6px;color:#6b8172}
+.editor .field{margin-bottom:7px}
+.editor .field label{font-size:10px;margin-bottom:3px}
+.editor .field input,.editor .field select,.editor .field textarea{padding:5px 7px;min-height:31px;font-size:12px}
+.editor .field textarea{min-height:43px}
+.editor .grid2{gap:0 6px}
+.editor .block-note{margin:4px 0 8px;padding:7px 8px;font-size:10px;line-height:1.4}
+.editor .hose-tip,.editor .readonlyhint{font-size:10px;line-height:1.35}
+.editor .help-overlay{display:none}
+.editor .outlet-presets{gap:5px}
+.editor .outlet-title{margin:7px 0 5px}
+.editor #entityForm{display:flex;flex-direction:column}
+.editor #entityForm>.form-actions{
+  order:-1; position:sticky;top:0;z-index:5; display:flex;
+  padding:0 0 8px;margin:0 0 9px;border-top:0;border-bottom:1px solid #dfeae2;
+  background:#fff;box-shadow:0 4px 8px -8px #0005
+}
+.editor #entityForm>.form-actions .btn{padding:7px 9px;font-size:11px}
+.editor #entityForm>.form-actions .btn.primary{flex:1}
+.close-editor{white-space:nowrap;font-size:11px;color:#315d44;font-weight:650;padding:5px 7px}
+.toolstrip button#inspectBtn.active{background:#164f2e;color:#fff;border-color:#164f2e}
+@media(max-width:700px){.workspace:not(.panel-closed){grid-template-columns:minmax(0,1fr)}.workspace:not(.panel-closed) .sidebar{max-height:330px}.workspace{height:auto;min-height:540px}.canvas-container{min-height:430px}}
+
 </style></head><body>
 <header><div class="brand"><div class="mark">SAR</div><div class="name"><strong>Dimensionamento de Redes de Hidrantes</strong><small>Onde a norma encontra a resposta.</small></div></div><span class="tag">ABA 04 · REDE ISOMÉTRICA</span><div class="head-actions"><button id="newStudy" title="Reiniciar apenas este protótipo">Novo</button><button id="openFile">Abrir JSON</button><button class="primary" id="saveFile">Salvar JSON</button><button id="loadDemo">Rede de exemplo</button><input type="file" accept=".json,application/json" id="fileInput" hidden></div></header>
 <nav class="top-tabs" aria-label="Abas do módulo"><button class="tab"><small>01</small> Referência do Projeto</button><button class="tab"><small>02</small> Dados da Edificação</button><button class="tab"><small>03</small> Configurações</button><button class="tab active"><small>04</small> Rede Isométrica</button><button class="tab"><small>05</small> Conjunto Motobomba</button></nav>
@@ -172,9 +212,9 @@ body .top-context .status-pill{font-size:10px}
 </section>
 <div class="building-workspace" id="buildingWorkspace" hidden>
 <div class="selected-building-bar"><div class="building-context"><span>Edificação em lançamento</span><strong id="currentBuildingName">—</strong><small id="currentBuildingExtra">Aba 02 → Aba 03 → Rede Isométrica</small></div><button type="button" class="swap-building" id="switchBuilding">▦ Trocar edificação</button></div>
-<div class="toolstrip" id="toolStrip"><button data-mode="hidrante" class="active">+ Adicionar Hidrante</button><button data-mode="hidranteNo">+ Hidrante a partir do nó</button><button data-mode="trecho">+ Adicionar Trecho</button><button data-mode="derivacao">+ Derivação (formulário)</button><button data-mode="equipamento">+ Adicionar Equipamento</button><button data-mode="bomba" id="markPumpBtn" title="Marque um nó já criado para posicionar a motobomba, sem criar tubulação">Indicar posição da bomba</button><button data-mode="rti" id="markRTIBtn" title="Vincular a RTI ao nó da tubulação já lançada, sem criar outro nó ou trecho">Indicar posição da RTI</button><span class="sep"></span><button id="inspectBtn">Editar selecionado</button><span class="hint">Trecho ou hidrante: clique no nó → aponte a direção → digite a distância → Enter · F5 alterna XY / XZ</span></div>
+<div class="toolstrip" id="toolStrip"><button data-mode="hidrante">+ Adicionar Hidrante</button><button data-mode="hidranteNo">+ Hidrante a partir do nó</button><button data-mode="trecho">+ Adicionar Trecho</button><button data-mode="derivacao">+ Derivação (formulário)</button><button data-mode="equipamento">+ Adicionar Equipamento</button><button data-mode="bomba" id="markPumpBtn" title="Marque um nó já criado para posicionar a motobomba, sem criar tubulação">Indicar posição da bomba</button><button data-mode="rti" id="markRTIBtn" title="Vincular a RTI ao nó da tubulação já lançada, sem criar outro nó ou trecho">Indicar posição da RTI</button><span class="sep"></span><button id="inspectBtn">Editar selecionado</button><span class="hint">Trecho ou hidrante: clique no nó → aponte a direção → digite a distância → Enter · F5 alterna XY / XZ</span></div>
 <main class="workspace">
-  <aside class="sidebar"><div class="card editor"><div class="section-head"><strong id="editorHeading">Lançamento de hidrante</strong><span class="counter" id="toolCounter">Novo elemento</span></div><div class="body" id="editorBody"></div><div class="help-overlay">Nós são pontos de ligação; conexões, bomba e RTI são componentes associados aos nós quando necessários.<br>Formato numérico brasileiro: <b>1.234,50</b> · comprimento e desnível em metros. A orientação do trecho indica o traçado no desenho, não altera seu comprimento físico informado.</div></div><div class="card selected-card"><div class="section-head"><strong>Elemento selecionado</strong><button class="mini" id="clearSelection">Limpar seleção</button></div><div id="selectedInfo" class="sel-empty">Nenhum elemento selecionado. Clique em um hidrante, nó, trecho ou equipamento no desenho.</div></div></aside>
+  <aside class="sidebar"><div class="card editor"><div class="section-head"><strong id="editorHeading">Lançamento de hidrante</strong><button class="mini close-editor" id="closeEditorBtn" type="button" title="Fechar formulário e ampliar desenho" aria-label="Fechar formulário">Fechar ×</button></div><div class="body" id="editorBody"></div><div class="help-overlay">Nós são pontos de ligação; conexões, bomba e RTI são componentes associados aos nós quando necessários.<br>Formato numérico brasileiro: <b>1.234,50</b> · comprimento e desnível em metros. A orientação do trecho indica o traçado no desenho, não altera seu comprimento físico informado.</div></div><div class="card selected-card"><div class="section-head"><strong>Elemento selecionado</strong><button class="mini" id="clearSelection">Limpar seleção</button></div><div id="selectedInfo" class="sel-empty">Nenhum elemento selecionado. Clique em um hidrante, nó, trecho ou equipamento no desenho.</div></div></aside>
   <section class="card canvas-area" aria-label="Desenho isométrico"><div class="canvas-head"><div><strong>Ambiente de lançamento</strong><br><small>Representação isométrica esquemática · <b>Unidade: m (metros)</b> · cotas e comprimentos em metros</small></div><div class="canvas-actions"><button id="planeBtn" class="plane-switch" type="button" title="F5 — Alternar plano do cursor XY / XZ" aria-label="Alternar plano de desenho XY e XZ">Plano <b id="planeLabel">XY</b> <kbd>F5</kbd></button><button id="flowBtn" class="flow-switch active" type="button" aria-pressed="true" title="Mostrar ou ocultar o sentido previsto da água, calculado apenas pela topologia da rede">→ Fluxo</button><button id="gridBtn" title="Mostrar/ocultar a grade">Grade</button><button id="zoomOut" title="Diminuir">−</button><button id="zoomText" title="Ampliação">100%</button><button id="zoomIn" title="Aumentar">+</button><button id="fitBtn" title="Enquadrar desenho">Enquadrar</button></div></div>
   <div class="canvas-container" id="drawContainer"><svg id="drawing" viewBox="0 0 1100 650" role="img" aria-label="Desenho isométrico interativo da rede de hidrantes"><defs><pattern id="isoGrid" width="120" height="70" patternUnits="userSpaceOnUse"><path d="M 0 35 L 60 0 L 120 35 L 60 70 Z" stroke="#b7d3bd" stroke-width=".8" opacity=".52" fill="none"/><path d="M0 0 L120 70 M120 0 L0 70" stroke="#c9ddcc" stroke-width=".3" opacity=".25"/></pattern><pattern id="softDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" fill="#d5e5d5"/></pattern></defs><rect x="0" y="0" width="1100" height="650" fill="url(#softDots)" id="paper"/><rect x="0" y="0" width="1100" height="650" fill="url(#isoGrid)" id="gridLayer" opacity=".52"/><g id="viewport"></g></svg>
 <aside class="direction-guide" aria-label="Guia das direções do desenho">
@@ -214,7 +254,7 @@ const field=(label,name,value='',attrs='')=>`<div class="field"><label for="f_${
 const select=(label,name,options,current='',attrs='')=>`<div class="field"><label for="f_${esc(name)}">${esc(label)}</label><select id="f_${esc(name)}" name="${esc(name)}" ${attrs}>${options.map(x=>`<option value="${esc(x[0])}" ${String(x[0])===String(current)?'selected':''}>${esc(x[1])}</option>`).join('')}</select></div>`;
 const chk=(label,name,checked=false)=>`<label class="tick"><input type="checkbox" name="${esc(name)}" ${checked?'checked':''}>${esc(label)}</label>`;
 const btnSubmit=(text='Cadastrar')=>`<div class="form-actions"><button type="submit" class="btn primary">${esc(text)}</button><button type="button" class="btn" data-act="cancel">Cancelar</button></div>`;
-let quick=null,drawingPlane='XY',lastMouseSVG=null,mostrarFluxo=true;let activeBuilding=null;let state=emptyState();let mode='hidrante',sel=null,zoom=1,pan={x:0,y:0},grid=true,toastTimer=null,loadedStudy=null,edificacoes=[],configs=[];
+let quick=null,drawingPlane='XY',lastMouseSVG=null,mostrarFluxo=true;let activeBuilding=null;let state=emptyState();let mode='nenhum',sel=null,zoom=1,pan={x:0,y:0},grid=true,toastTimer=null,loadedStudy=null,edificacoes=[],configs=[];
 function emptyState(){return {schema:'sar.hidrantes.rede-isometrica-local',versao:1,nodes:[],segments:[],equipment:[],ids:{H:0,N:0,B:0,R:0,T:0,E:0},lastNode:null,meta:{}}}
 const byNode=id=>state.nodes.find(n=>n.id===id),bySeg=id=>state.segments.find(t=>t.id===id),byEq=id=>state.equipment.find(e=>e.id===id);
 const nodeTypes={H:'Hidrante',N:'Nó',B:'Bomba (legada)',R:'Reservatório'};
@@ -274,7 +314,7 @@ function openBuilding(id){
  activeBuilding=String(ed.id);$('buildingLanding').hidden=true;$('buildingWorkspace').hidden=false;
  $('currentBuildingName').textContent=ed.nome||'Edificação '+ed.id;
  $('currentBuildingExtra').textContent=[ed.divisao||ed.grupo||'',ed.area?'Área: '+ed.area+' m²':''].filter(Boolean).join(' · ')||'Configuração de hidrantes na Aba 03';
- sel=null;mode='hidrante';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode==='hidrante'));
+ sel=null;mode='nenhum';$('drawing').classList.remove('marking-pump','marking-rti');
  onChange();requestAnimationFrame(()=>fit());
 }
 // O diâmetro da mangueira é uma característica da configuração da Aba 03.
@@ -303,7 +343,23 @@ function comprimentoMangueira(valor){
  if(c!==30&&c!==60)throw Error('Selecione 30,00 m ou 60,00 m para o comprimento da mangueira.');
  return c;
 }
-function docForm(html,title,label){$('editorHeading').textContent=title;$('toolCounter').textContent=label;$('editorBody').innerHTML=html;const form=$('entityForm');if(form)form.addEventListener('submit',saveForm);const container=$('editorBody').closest('.editor');if(container)container.scrollTop=0;}
+function atualizarPainelEditor(){
+ const aberto=mode!=='nenhum';
+ const work=document.querySelector('.workspace');
+ work.classList.toggle('panel-closed',!aberto);
+ work.classList.toggle('has-selection',!!getSelected());
+ document.querySelector('.sidebar .editor').hidden=!aberto;
+ for(const b of document.querySelectorAll('#toolStrip [data-mode]')){
+  const ativo=aberto&&b.dataset.mode===mode;
+  b.classList.toggle('active',ativo);
+  b.setAttribute('aria-pressed',String(ativo));
+  b.setAttribute('aria-expanded',String(ativo));
+ }
+ const editar=$('inspectBtn');
+ editar.classList.toggle('active',mode==='editar');
+ editar.setAttribute('aria-pressed',String(mode==='editar'));
+}
+function docForm(html,title,label){$('editorHeading').textContent=title;$('editorBody').innerHTML=html;const form=$('entityForm');if(form)form.addEventListener('submit',saveForm);const container=$('editorBody').closest('.editor');if(container)container.scrollTop=0;}
 function selectedNodeId(){if(sel?.kind==='node'&&byNode(sel.id))return sel.id; if(sel?.kind==='seg'){let t=bySeg(sel.id);return t?.to||state.lastNode;} if(sel?.kind==='eq'){let e=byEq(sel.id);if(e?.targetKind==='node')return e.targetId;let t=bySeg(e?.targetId);return t?.to||state.lastNode;}return state.lastNode||state.nodes.at(-1)?.id||'';}
 const dirOptions=[['NE','Nordeste (↗)'],['NW','Noroeste (↖)'],['SE','Sudeste (↘)'],['SW','Sudoeste (↙)'],['Z','Vertical (↑)']];
 let lastHydrantPreset='nenhum';
@@ -442,7 +498,7 @@ function indicarRTI(nodeId){
  sel={kind:'eq',id};onChange();toast(id+' · RTI indicada em '+nodeId+'. Nenhum nó ou trecho foi criado.');
 }
 function formSupply(d){let selected=selectedNodeId();let tipo=d?.type||'R';let base=state.nodes.filter(n=>!['B','R'].includes(n.type));let f=selected&&byNode(selected)?.type!=='R'?selected:base.at(-1)?.id||state.nodes.at(-1)?.id||'';return `<form id="entityForm" data-form="fonte">${select('Tipo de elemento','type',(d?.type==='B'?[['B','Bomba (legada — manter)'],['R','Reservatório de incêndio']]:[['R','Reservatório de incêndio']]),tipo)}${field('Identificação','nome',d?.nome||'(automática)','readonly')}${field('Cota do elemento (m)','z',d?fmt(d.z):'0,00','inputmode="decimal"')}${field('Volume do reservatório (m³)','volume',d?.volume?fmt(d.volume):'','inputmode="decimal" placeholder="Se aplicável"')}${d?'':select('Conectar ao nó a jusante','origem',[['','Não conectar agora'],...selectNodeOptions()],f)}${d?'':select('Direção no desenho','direcao',dirOptions,'NE')}${d?'':field('Comprimento até o elemento (m)','comprimento','8,00','inputmode="decimal"')}<div class="block-note">O reservatório é a fonte de água. Para posicionar a bomba, utilize o botão <b>Indicar posição da bomba</b> e clique no nó da tubulação já lançada.</div>${btnSubmit(d?'Salvar elemento':'Adicionar elemento')}</form>`;}
-function editor(){const edited=mode==='editar'&&sel;const item=edited?getSelected():null;if(edited&&!item){mode='hidrante';sel=null;return editor();}if(edited){if(sel.kind==='node'){
+function editor(){atualizarPainelEditor();if(mode==='nenhum'){return;}const edited=mode==='editar'&&sel;const item=edited?getSelected():null;if(edited&&!item){mode='nenhum';sel=null;atualizarPainelEditor();return;}if(edited){if(sel.kind==='node'){
   docForm(item.type==='H'?formHydrant(item):item.type==='N'?`<form id="entityForm" data-form="no">${field('Identificação','nome',item.nome||item.id)}${field('Cota do nó (m)','z',fmt(item.z),'inputmode="decimal"')}<div class="block-note">Nó interno da topologia. O ID não muda quando você renomeia o elemento.</div>${btnSubmit('Salvar nó')}</form>`:formSupply(item),'Editar '+nodeTypes[item.type],item.id);
 }else if(sel.kind==='seg'){docForm(formSegment(item),'Editar trecho',item.id);}else if(item.tipo==='bomba'){docForm(formPump(item),'Editar posição da bomba',item.id)}else if(item.tipo==='rti'){docForm(formRTI(item),'Editar posição da RTI',item.id)}else{docForm(formEquipment(item),'Editar componente',item.id)}}else{
  const forms={hidrante:()=>formHydrant(),hidranteNo:()=>formHydrantFromNode(),trecho:()=>formSegment(),derivacao:()=>formBranch(),equipamento:()=>formEquipment(),bomba:()=>formPumpPlacement(),rti:()=>formRTIPlacement(),fonte:()=>formSupply()}; const title={hidrante:'Cadastrar hidrante',hidranteNo:'Hidrante a partir do nó',trecho:'Lançar trecho',derivacao:'Criar derivação',equipamento:'Cadastrar equipamento',bomba:'Indicar posição da bomba',rti:'Indicar posição da RTI',fonte:'Reservatório de incêndio'};docForm(`<div class="form-title">${title[mode]}</div><p class="form-caption">${{hidrante:'Crie o hidrante inicial, com ou sem saída para a rede.',hidranteNo:'Novo ramal com tubo real: selecione um nó e termine no hidrante.',trecho:'Lance do nó de jusante (hidrante) para o nó de montante (reservatório).',derivacao:'Conecte um novo hidrante a um nó já lançado.',equipamento:'Insira componentes independentes em nós ou tubulações.',bomba:'Com a rede lançada, clique diretamente no nó reservado para a bomba.',rti:'Com a rede lançada, clique no nó que representa a conexão com a RTI.',fonte:'Inclua a origem de abastecimento da rede.'}[mode]}</p>${forms[mode]()}`,title[mode],'Novo elemento');}
@@ -522,12 +578,21 @@ function onChange(){
  syncHydrantAnchors();if(pendingFit){fit();pendingFit=false;}render();editor();
  if(window.parent!==window){try{window.parent.SARHidrantesRede?.notificarMudanca?.({hidrantes:state.nodes.filter(n=>n.type==='H').length});}catch(_){/* página isolada */}}
 }
-function setMode(m){if(quick)cancelQuick(true);if(m==='editar'&&!getSelected()){toast('Selecione um elemento no desenho antes de editar.',true);return;}mode=m;$('drawing').classList.toggle('marking-pump',m==='bomba');$('drawing').classList.toggle('marking-rti',m==='rti');document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x.dataset.mode===mode));editor();}
+function setMode(m){
+ if(quick)cancelQuick(true);
+ if(m==='editar'&&!getSelected()){toast('Selecione um elemento no desenho antes de editar.',true);return;}
+ // Clicar no mesmo comando recolhe o formulário e libera a área de desenho.
+ const novo=(m!=='editar'&&mode===m)?'nenhum':m;
+ mode=novo;
+ $('drawing').classList.toggle('marking-pump',novo==='bomba');
+ $('drawing').classList.toggle('marking-rti',novo==='rti');
+ editor();
+} 
 function selectItem(kind,id,edit=false){sel={kind,id};if(edit)setMode('editar');else{render();} }
 function removeSelected(){if(!sel)return;const item=getSelected();if(!item)return;if(!confirm(`Excluir ${item.id} da rede?${sel.kind==='node'?(item.type==='N'&&hydrantAtNode(item.id)?' O hidrante vinculado também será removido.':'')+' Os trechos e equipamentos conectados também serão removidos.':''}`))return;
  if(sel.kind==='node'){const incident=state.segments.filter(t=>t.from===item.id||t.to===item.id).map(t=>t.id);state.equipment=state.equipment.filter(e=>!(e.targetKind==='node'&&e.targetId===item.id)&&!(e.targetKind==='segment'&&incident.includes(e.targetId)));state.segments=state.segments.filter(t=>!incident.includes(t.id));state.nodes=state.nodes.filter(n=>n.id!==item.id&&n.attachedToNode!==item.id);}
  if(sel.kind==='seg'){state.equipment=state.equipment.filter(e=>!(e.targetKind==='segment'&&e.targetId===item.id));state.segments=state.segments.filter(t=>t.id!==item.id);}
- if(sel.kind==='eq')state.equipment=state.equipment.filter(e=>e.id!==item.id);if(state.lastNode===item.id)state.lastNode=state.nodes.at(-1)?.id||null;sel=null;mode='hidrante';onChange();toast('Elemento removido.');}
+ if(sel.kind==='eq')state.equipment=state.equipment.filter(e=>e.id!==item.id);if(state.lastNode===item.id)state.lastNode=state.nodes.at(-1)?.id||null;sel=null;mode='nenhum';onChange();toast('Elemento removido.');}
 function project(p){return {x:(p.x-p.y)*PX,y:(p.x+p.y)*PY-p.z*PZ};}
 function svgel(tag,attrs={},txt=''){const e=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!=null&&txt!=='')e.textContent=txt;return e;}
 function ptOnEdge(t){const a=project(byNode(t.from)),b=project(byNode(t.to));return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
@@ -956,7 +1021,7 @@ function updateSelected(){let node=getSelected();$('selectedBadge').textContent=
  let title,info;if(sel.kind==='node'){title=nodeTypes[node.type],info=node.type==='H'?`${configs.find(c=>c.id===node.configId)?.nome||'Sem configuração'} · cota ${fmt(node.z)} m${node.mangueiraComprimentoM!=null?' · Mangueira '+fmt(node.mangueiraComprimentoM)+' m':''}${node.attachedToNode?' · ligado ao '+node.attachedToNode:''} · ${suggestionAtNode(node.id)}`:`Cota ${fmt(node.z)} m${node.type==='R'&&node.volume?' · '+fmt(node.volume)+' m³':''} · ${suggestionAtNode(node.id)}`;}else if(sel.kind==='seg'){title='Trecho',info=`${node.from} → ${node.to} · ${fmt(node.comprimento)} m · ${node.diam||'DN Auto'}`;}else if(node.tipo==='bomba'){title='Bomba de incêndio',info=`Posição indicada no nó ${node.targetId} · conjunto hidráulico a definir na Aba 05`;}else if(node.tipo==='rti'){title='RTI — Reservatório de incêndio',info=`Posição indicada no nó ${node.targetId} · volume normativo na Aba 03; dimensões físicas a definir`;}else{title='Componente',info=`${node.nome} · ${node.targetId}`;} $('selectedInfo').innerHTML=`<div class="sel-line"><div><div class="ident">${esc(node.id)} · ${esc(title)}</div><div class="detail">${esc(info)}</div></div><div style="display:flex;gap:4px"><button class="mini" id="editSelected">Editar</button><button class="mini danger" id="removeSelected">Excluir</button></div></div>`;$('editSelected').onclick=()=>setMode('editar');$('removeSelected').onclick=removeSelected;
 }
 function renderTable(){let rows=[];for(const n of state.nodes){rows.push({k:'node',id:n.id,typ:nodeTypes[n.type],desc:n.nome+' · '+(n.type==='H'?(configs.find(c=>c.id===n.configId)?.tipo||'Sem configuração'):'Cota '+fmt(n.z)+' m'),detail:n.type==='H'?'Mang. '+(n.mangueiraComprimentoM!=null?fmt(n.mangueiraComprimentoM)+' m':'não informada')+' · '+mangueiraDN(n.configId)+(n.attachedToNode?' · Em '+n.attachedToNode:''):'Nó automático'});}for(const t of state.segments){rows.push({k:'seg',id:t.id,typ:'Trecho',desc:`${t.from} → ${t.to}`,detail:fmt(t.comprimento)+' m · '+(t.diam||'DN automático'),status:t.travado?'DN travado':'A dimensionar'});}for(const e of state.equipment){rows.push({k:'eq',id:e.id,typ:e.tipo==='bomba'?'Bomba':e.tipo==='rti'?'RTI':'Componente',desc:e.nome,detail:'Em '+e.targetId});}$('listTotal').textContent=`${rows.length} registros`;const body=$('elementsTable');body.replaceChildren();if(!rows.length){body.innerHTML='<tr><td colspan="4" style="text-align:center;color:#85998a;padding:25px">Nenhum elemento cadastrado.</td></tr>';return;}for(const r of rows){let tr=document.createElement('tr');tr.className=sel?.kind===r.k&&sel?.id===r.id?'current':'';tr.innerHTML=`<td>${esc(r.typ)}</td><td><b>${esc(r.id)}</b> · ${esc(r.desc)}</td><td>${esc(r.detail)}</td><td>${esc(r.status||'Cadastrado')}</td>`;tr.onclick=()=>selectItem(r.k,r.id);tr.ondblclick=()=>selectItem(r.k,r.id,true);body.append(tr);}}
-function render(){renderSvg();updateSelected();renderTable();$('totalH').textContent=state.nodes.filter(n=>n.type==='H').length;$('totalT').textContent=state.segments.length;$('totalE').textContent=state.equipment.length;}
+function render(){renderSvg();updateSelected();renderTable();$('totalH').textContent=state.nodes.filter(n=>n.type==='H').length;$('totalT').textContent=state.segments.length;$('totalE').textContent=state.equipment.length;atualizarPainelEditor();}
 function graphCheck(){
  const flow=preverSentidoDaAgua();
  const hydrants=state.nodes.filter(n=>n.type==='H');
@@ -1017,8 +1082,8 @@ function finishDrag(e){if(ptr?.kind==='node'&&ptr.dragging){toast('Posição gr�
 svg.addEventListener('pointerup',finishDrag);svg.addEventListener('pointercancel',finishDrag);
 svg.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.25,Math.min(2.5,zoom*(e.deltaY>0?.91:1.1)));renderSvg()},{passive:false});
 function rebuildIds(){for(const k of Object.keys(state.ids))state.ids[k]=Math.max(state.ids[k]||0,...[...state.nodes,...state.segments,...state.equipment].filter(x=>x.id?.startsWith(k+'-')).map(x=>Number(x.id.split('-')[1])||0),0);}
-function demo(){if(quick)cancelQuick(true);state=emptyState();edificacoes=[{id:1,nome:'Edificação 1 · Demonstração'}];configs=[{id:'ex-t3',edificacao_id:'1',nome:'Exemplo local — Tipo 3',tipo:'Tipo 3',vazao:200,pressao:40,preview:true,mangueiraDN:40},{id:'ex-t4',edificacao_id:'2',nome:'Exemplo local — Tipo 4',tipo:'Tipo 4',vazao:300,pressao:65,preview:true,mangueiraDN:40}];let nodes=[{id:'H-01',type:'H',nome:'H-01',x:0,y:0,z:0,edificacao:'1',configId:'ex-t3',mangueiraComprimentoM:30,setor:'Setor A'},{id:'H-02',type:'H',nome:'H-02',x:-7,y:10,z:0,edificacao:'1',configId:'ex-t3',mangueiraComprimentoM:30,setor:'Setor B'},{id:'H-03',type:'H',nome:'H-03',x:13,y:11,z:3,edificacao:'1',configId:'ex-t4',mangueiraComprimentoM:30,setor:'Setor C'},{id:'N-01',type:'N',nome:'N-01',x:8,y:0,z:1},{id:'N-02',type:'N',nome:'N-02',x:8,y:10,z:2},{id:'N-03',type:'N',nome:'N-03',x:20,y:10,z:3},{id:'N-04',type:'N',nome:'N-04',x:29,y:10,z:0},{id:'N-05',type:'N',nome:'N-05',x:38,y:10,z:0}];let raw=[['H-01','N-01',8,1],['H-02','N-02',15,2],['N-01','N-02',10,1],['H-03','N-03',7,0],['N-02','N-03',12,1],['N-03','N-04',9,-3],['N-04','N-05',9,0]];state.nodes=nodes;state.segments=raw.map((p,i)=>({id:'T-'+String(i+1).padStart(3,'0'),from:p[0],to:p[1],comprimento:p[2],desnivel:p[3],material:'Aço-carbono galvanizado',serie:'SCH 40',diam:'',di:0,travado:false,direcao:'NE'}));state.equipment=[{id:'E-01',tipo:'conexao',nome:'Tê',targetKind:'node',targetId:'N-02',k:null,leq:null},{id:'E-02',tipo:'valvula',nome:'Registro de gaveta',targetKind:'segment',targetId:'T-006',k:null,leq:null},{id:'B-01',tipo:'bomba',nome:'B-01',targetKind:'node',targetId:'N-04',k:null,leq:null,obs:'Indicação de posição demonstrativa'}, {id:'R-01',tipo:'rti',nome:'R-01',targetKind:'node',targetId:'N-05',obs:'RTI demonstrativa; volume físico a definir'}];state.lastNode='N-05';rebuildIds();loadedStudy=null;sel={kind:'node',id:'H-01'};mode='hidrante';openBuilding('1');fit();editor();render();graphCheck();toast('Rede demonstrativa carregada. Todos os valores são ilustrativos; não houve cálculo hidráulico.');}
-function clear(){if(quick)cancelQuick(true);if(state.nodes.length&&!confirm('Limpar todo o lançamento local? Esta ação não altera o projeto publicado no SAR.'))return;state=emptyState();loadedStudy=null;sel=null;mode='hidrante';$('drawing').classList.remove('marking-pump','marking-rti');activeBuilding=null;edificacoes=[{id:1,nome:'Edificação 1 (exemplo)'}];configs=[{id:'ex-t3',edificacao_id:'1',nome:'Exemplo local — Tipo 3',tipo:'Tipo 3',vazao:200,pressao:40,preview:true,mangueiraDN:40},{id:'ex-t4',edificacao_id:'2',nome:'Exemplo local — Tipo 4',tipo:'Tipo 4',vazao:300,pressao:65,preview:true,mangueiraDN:40}];fit();onChange();showBuildings();$('validationMessage').textContent='Conecte os hidrantes à RTI. Esta conferência identifica elementos desconectados, mas não calcula vazão, pressão, perdas ou diâmetros.';toast('Área de lançamento reiniciada.');}
+function demo(){if(quick)cancelQuick(true);state=emptyState();edificacoes=[{id:1,nome:'Edificação 1 · Demonstração'}];configs=[{id:'ex-t3',edificacao_id:'1',nome:'Exemplo local — Tipo 3',tipo:'Tipo 3',vazao:200,pressao:40,preview:true,mangueiraDN:40},{id:'ex-t4',edificacao_id:'2',nome:'Exemplo local — Tipo 4',tipo:'Tipo 4',vazao:300,pressao:65,preview:true,mangueiraDN:40}];let nodes=[{id:'H-01',type:'H',nome:'H-01',x:0,y:0,z:0,edificacao:'1',configId:'ex-t3',mangueiraComprimentoM:30,setor:'Setor A'},{id:'H-02',type:'H',nome:'H-02',x:-7,y:10,z:0,edificacao:'1',configId:'ex-t3',mangueiraComprimentoM:30,setor:'Setor B'},{id:'H-03',type:'H',nome:'H-03',x:13,y:11,z:3,edificacao:'1',configId:'ex-t4',mangueiraComprimentoM:30,setor:'Setor C'},{id:'N-01',type:'N',nome:'N-01',x:8,y:0,z:1},{id:'N-02',type:'N',nome:'N-02',x:8,y:10,z:2},{id:'N-03',type:'N',nome:'N-03',x:20,y:10,z:3},{id:'N-04',type:'N',nome:'N-04',x:29,y:10,z:0},{id:'N-05',type:'N',nome:'N-05',x:38,y:10,z:0}];let raw=[['H-01','N-01',8,1],['H-02','N-02',15,2],['N-01','N-02',10,1],['H-03','N-03',7,0],['N-02','N-03',12,1],['N-03','N-04',9,-3],['N-04','N-05',9,0]];state.nodes=nodes;state.segments=raw.map((p,i)=>({id:'T-'+String(i+1).padStart(3,'0'),from:p[0],to:p[1],comprimento:p[2],desnivel:p[3],material:'Aço-carbono galvanizado',serie:'SCH 40',diam:'',di:0,travado:false,direcao:'NE'}));state.equipment=[{id:'E-01',tipo:'conexao',nome:'Tê',targetKind:'node',targetId:'N-02',k:null,leq:null},{id:'E-02',tipo:'valvula',nome:'Registro de gaveta',targetKind:'segment',targetId:'T-006',k:null,leq:null},{id:'B-01',tipo:'bomba',nome:'B-01',targetKind:'node',targetId:'N-04',k:null,leq:null,obs:'Indicação de posição demonstrativa'}, {id:'R-01',tipo:'rti',nome:'R-01',targetKind:'node',targetId:'N-05',obs:'RTI demonstrativa; volume físico a definir'}];state.lastNode='N-05';rebuildIds();loadedStudy=null;sel={kind:'node',id:'H-01'};mode='nenhum';openBuilding('1');fit();editor();render();graphCheck();toast('Rede demonstrativa carregada. Todos os valores são ilustrativos; não houve cálculo hidráulico.');}
+function clear(){if(quick)cancelQuick(true);if(state.nodes.length&&!confirm('Limpar todo o lançamento local? Esta ação não altera o projeto publicado no SAR.'))return;state=emptyState();loadedStudy=null;sel=null;mode='nenhum';$('drawing').classList.remove('marking-pump','marking-rti');activeBuilding=null;edificacoes=[{id:1,nome:'Edificação 1 (exemplo)'}];configs=[{id:'ex-t3',edificacao_id:'1',nome:'Exemplo local — Tipo 3',tipo:'Tipo 3',vazao:200,pressao:40,preview:true,mangueiraDN:40},{id:'ex-t4',edificacao_id:'2',nome:'Exemplo local — Tipo 4',tipo:'Tipo 4',vazao:300,pressao:65,preview:true,mangueiraDN:40}];fit();onChange();showBuildings();$('validationMessage').textContent='Conecte os hidrantes à RTI. Esta conferência identifica elementos desconectados, mas não calcula vazão, pressão, perdas ou diâmetros.';toast('Área de lançamento reiniciada.');}
 function fromSARStudy(d){if(!d||d.formato!=='sar.hidrantes.estudo-avulso')return false;if(d.edificacoes?.edificacoes?.length){edificacoes=d.edificacoes.edificacoes.map(x=>({id:x.id,nome:x.nome,area:x.area||'',grupo:x.grupo||'',divisao:x.divisao||'',ocupacoes:x.ocupacoes||[]}));}
 if(d.configuracoes?.personalizadas?.length){configs=d.configuracoes.personalizadas.map((x,i)=>({id:x.id||'config'+i,nome:x.nome||'Personalizada '+(i+1),tipo:'Personalizada',mangueiraDN:x.data?.diam_mangueira||null,preview:false}));}
 if(d.configuracoes?.automaticas?.length){configs=[...d.configuracoes.automaticas.map((x,i)=>({id:x.id||'auto'+i,edificacao_id:String(x.source_id||x.id||'').split(':')[1]||null,nome:'Configuração automática '+(i+1)+' (Aba 03)',tipo:'Automática',mangueiraDN:x.data?.diam_mangueira||null,preview:false})),...configs.filter(c=>!c.preview)];}
@@ -1043,7 +1108,7 @@ function verifyData(d){if(!d||typeof d!=='object'||!Array.isArray(d.nodes)||!Arr
  }
  equipments.add(e.id);
  }return true;}
-function readJson(o){if(quick)cancelQuick(true);if(!o||typeof o!=='object')throw Error('Arquivo inválido.');let source=o;loadedStudy=null;if(o.formato==='sar.hidrantes.estudo-avulso'){loadedStudy=structuredClone(o);configs=[];edificacoes=[];activeBuilding=null;fromSARStudy(o);source=o.rede;if(!source){state=emptyState();toast('Estudo SAR aberto. Escolha uma edificação no card para iniciar a rede.');fit();onChange();showBuildings();return;}}else{if(o.edificacoes&&Array.isArray(o.edificacoes))edificacoes=o.edificacoes;if(o.configs&&Array.isArray(o.configs))configs=o.configs;}verifyData(source);state=structuredClone(source);state.ids=state.ids||{H:0,N:0,B:0,R:0,T:0,E:0};rebuildIds();sel=null;mode='hidrante';$('drawing').classList.remove('marking-pump','marking-rti');activeBuilding=null;fit();onChange();graphCheck();showBuildings();toast('Rede JSON carregada. Selecione a edificação para continuar.');}
+function readJson(o){if(quick)cancelQuick(true);if(!o||typeof o!=='object')throw Error('Arquivo inválido.');let source=o;loadedStudy=null;if(o.formato==='sar.hidrantes.estudo-avulso'){loadedStudy=structuredClone(o);configs=[];edificacoes=[];activeBuilding=null;fromSARStudy(o);source=o.rede;if(!source){state=emptyState();toast('Estudo SAR aberto. Escolha uma edificação no card para iniciar a rede.');fit();onChange();showBuildings();return;}}else{if(o.edificacoes&&Array.isArray(o.edificacoes))edificacoes=o.edificacoes;if(o.configs&&Array.isArray(o.configs))configs=o.configs;}verifyData(source);state=structuredClone(source);state.ids=state.ids||{H:0,N:0,B:0,R:0,T:0,E:0};rebuildIds();sel=null;mode='nenhum';$('drawing').classList.remove('marking-pump','marking-rti');activeBuilding=null;fit();onChange();graphCheck();showBuildings();toast('Rede JSON carregada. Selecione a edificação para continuar.');}
 function exportData(){let out=structuredClone(state);out.schema='sar.hidrantes.rede-isometrica-local';out.versao=1;out.meta={...out.meta,edificacao_ativa:activeBuilding,atualizado_em:new Date().toISOString(),aviso:'Prévia gráfica local; não possui dimensionamento hidráulico'};if(loadedStudy){let copy=structuredClone(loadedStudy);copy.rede=out;copy.salvo_em=new Date().toISOString();return copy;}return {...out,formato:'sar.hidrantes.rede-isometrica-local',edificacoes,configs};}
 function safeName(s){return String(s||'Rede_Isometrica').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,70)}
 async function save(){const obj=exportData(),blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json;charset=utf-8'});let suggested='SAR_Hidrantes_Aba04_'+safeName(loadedStudy?.referenciaProjeto?.referencia||'Estudo')+'.json';if(window.showSaveFilePicker){try{const file=await window.showSaveFilePicker({suggestedName:suggested,types:[{description:'Estudo SAR JSON',accept:{'application/json':['.json']}}]});const writable=await file.createWritable();await writable.write(blob);await writable.close();toast('JSON salvo na pasta selecionada.');return;}catch(e){if(e?.name==='AbortError')return;if(!['SecurityError','NotAllowedError'].includes(e?.name))return toast(e.message,true);}}
@@ -1081,6 +1146,7 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();e.stopPropagation();togglePlane();return;
  }
  if(e.key==='Escape'&&quick){e.preventDefault();cancelQuick();return;}
+  if(e.key==='Escape'&&mode!=='nenhum'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();setMode('nenhum');return;}
  if(!quick||e.target.closest('input,textarea,select,[contenteditable]'))return;
  if(e.key==='Enter'){e.preventDefault();confirmQuick();}
  if(/^[0-9,.]$/.test(e.key)){e.preventDefault();$('quickDistance').focus();$('quickDistance').value=e.key;renderSvg();}
@@ -1092,8 +1158,9 @@ $('landingImport').addEventListener('click',()=>$('fileInput').click());
 // Toolbar
 $('toolStrip').querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $('toolStrip').addEventListener('click',e=>{if(e.target.id==='inspectBtn')setMode('editar');});
-$('editorBody').addEventListener('click',e=>{if(e.target.dataset.act==='cancel')setMode('hidrante');});
-$('clearSelection').onclick=()=>{sel=null;if(mode==='editar')mode='hidrante';onChange();};
+$('editorBody').addEventListener('click',e=>{if(e.target.dataset.act==='cancel')setMode('nenhum');});
+$('closeEditorBtn').addEventListener('click',()=>setMode('nenhum'));
+$('clearSelection').onclick=()=>{sel=null;if(mode==='editar')mode='nenhum';onChange();};
 $('flowBtn').onclick=()=>{mostrarFluxo=!mostrarFluxo;$('flowBtn').classList.toggle('active',mostrarFluxo);$('flowBtn').setAttribute('aria-pressed',String(mostrarFluxo));renderSvg();};
 $('fitBtn').onclick=fit;$('zoomIn').onclick=()=>{zoom=Math.min(2.5,zoom*1.2);renderSvg();};$('zoomOut').onclick=()=>{zoom=Math.max(.25,zoom/1.2);renderSvg();};$('zoomText').onclick=()=>{zoom=1;renderSvg();};$('gridBtn').onclick=()=>{grid=!grid;renderSvg();};
 $('loadDemo').onclick=()=>{if(state.nodes.length&&!confirm('Substituir a rede atual pelo exemplo?'))return;demo();};$('newStudy').onclick=clear;$('checkBtn').onclick=()=>{const ok=graphCheck();toast(ok?'Topologia conectada. Dimensionamento hidráulico ainda pendente.':'Verificação concluída. Veja os avisos no painel inferior.',!ok);};$('saveFile').onclick=save;$('openFile').onclick=()=>$('fileInput').click();$('fileInput').addEventListener('change',async e=>{let f=e.target.files?.[0];if(!f)return;try{if(f.size>10_000_000)throw Error('Arquivo maior que 10 MB.');readJson(JSON.parse(await f.text()));}catch(err){toast('Erro ao abrir JSON: '+err.message,true);}finally{e.target.value='';}});
@@ -1128,7 +1195,7 @@ function aplicarRedeSAR(rede){
  if(quick)cancelQuick(true);
  if(rede){verifyData(rede);state=structuredClone(rede);state.ids=state.ids||{H:0,N:0,B:0,R:0,T:0,E:0};rebuildIds();}
  else state=emptyState();
- activeBuilding=null;sel=null;mode='hidrante';
+ activeBuilding=null;sel=null;mode='nenhum';
  $('drawing').classList.remove('marking-pump','marking-rti');
  onChange();showBuildings();
 }
