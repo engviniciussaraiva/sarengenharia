@@ -101,7 +101,7 @@ function mostrar(){
  $('h3-expedicao').value=d.expedicao||'';
  $('h3-volume').value=br(d.volume);
  for(const f of ['vazao','pressao','diam_esguicho','diam_mangueira'])$('h3-'+f).value=br(d[f]);
- $('h3-quantidade').value=''; // virá exclusivamente da Aba 04
+ $('h3-quantidade').value=window.SARHidrantesRede?.quantidade?.()||''; // contagem real da Aba 04
  for(const f of personalizadosEditaveis){const el=$('h3-'+f);el.readOnly=!personalizado;el.classList.toggle('editavel',personalizado);}
  montarEsquichos(c);
  $('h3-extra').hidden=!personalizado;
@@ -192,6 +192,22 @@ $('h3-validar').addEventListener('click',async()=>{
  finally{$('h3-validar').disabled=false;}
 });
 document.querySelector('[data-tab="aba3"]')?.addEventListener('click',()=>{setTimeout(()=>atualizar(),0);});
-window.SARHidrantesConfiguracoes=Object.freeze({coletar,aplicar,novo,atualizar});
+// A Aba 04 recebe exclusivamente as configurações já definidas aqui.
+// Não reclassifica ocupações e não replica regras normativas no navegador.
+function listarParaRede(){
+ return configuracoes.map(c=>({
+  id:String(c.id),
+  edificacao_id:c.edificacao_id==null?null:String(c.edificacao_id),
+  nome:c.kind==='auto'?'Automática — '+(c.data?.tipo||'Sistema de hidrantes')+(c.nomeEd?' · '+c.nomeEd:''):(c.nome||'Configuração personalizada'),
+  tipo:c.data?.tipo||'',
+  mangueiraDN:c.data?.diam_mangueira??null,
+  vazao:c.data?.vazao??null,
+  pressao:c.data?.pressao??null,
+  expedicao:c.data?.expedicao||'',
+  kind:c.kind,
+  data:{...c.data}
+ }));
+}
+window.SARHidrantesConfiguracoes=Object.freeze({coletar,aplicar,novo,atualizar,listarParaRede});
 mostrar();
 })();
