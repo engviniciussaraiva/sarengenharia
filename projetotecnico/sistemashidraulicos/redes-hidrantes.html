@@ -252,6 +252,19 @@
 #sar-aba04-frame{display:block;width:100%;border:0;background:#f4f7f3;
   height:calc(100vh - 162px);min-height:760px}
 @media(max-width:800px){#sar-aba04-frame{height:calc(100vh - 148px);min-height:780px}}
+
+/* REV02B — espaço de trabalho exclusivo da rede; demais abas intactas. */
+body.sar-rede-ativa .sar-modulo-cabecalho{min-height:46px;padding:5px 12px}
+body.sar-rede-ativa .sar-modulo-subline{display:none}
+body.sar-rede-ativa .sar-modulo-cabecalho h1{font-size:16px}
+body.sar-rede-ativa .topnav button{min-height:37px;font-size:11px;padding:3px 6px}
+#aba4.ativa #sar-motor-bar{padding:3px 8px;margin:0;gap:8px;border-radius:0;min-height:34px}
+#aba4.ativa #sar-motor-bar .sm-btn{padding:6px 10px;font-size:12px}
+#aba4.ativa #sar-motor-bar span{font-size:11px;color:#526b5d}
+#aba4.ativa #sar-aba04-frame{min-height:0;height:calc(100dvh - 126px)}
+#sar-foco-desenho{margin-left:auto;background:#fff;color:#174e37;border:1px solid #b5cdbb;padding:5px 10px;border-radius:4px;font-size:12px;font-weight:650;cursor:pointer}
+body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none}
+@media(max-width:680px){#aba4.ativa #sar-motor-bar span{display:none}}
 </style></head><body>
 <header class="sar-modulo-cabecalho" aria-label="Cabeçalho do módulo SAR">
   <div class="sar-modulo-identidade">
@@ -656,4 +669,26 @@
   });
 })();
 </script>
-</body></html>
+<script>
+/* REV02B — mede a altura real da área disponível, inclusive dentro do portal. */
+(()=>{'use strict';
+ const aba=document.getElementById('aba4'),frame=document.getElementById('sar-aba04-frame');
+ const nav=document.querySelector('.topnav'),head=document.querySelector('.sar-modulo-cabecalho');
+ const btn=document.createElement('button');btn.type='button';btn.id='sar-foco-desenho';btn.textContent='⛶ Modo desenho';btn.setAttribute('aria-pressed','false');
+ let raf=0;
+ function medir(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
+  if(!aba.classList.contains('ativa'))return;
+  const top=frame.getBoundingClientRect().top+window.scrollY;
+  const disponivel=Math.floor(window.innerHeight-top-1);
+  frame.style.height=Math.max(260,disponivel)+'px';
+ });}
+ function foco(on){document.body.classList.toggle('sar-rede-foco',on);btn.textContent=on?'× Sair do modo desenho':'⛶ Modo desenho';btn.setAttribute('aria-pressed',String(on));medir();}
+ function sync(){const ativo=aba.classList.contains('ativa'),antes=document.body.classList.contains('sar-rede-ativa');document.body.classList.toggle('sar-rede-ativa',ativo);if(!ativo)foco(false);else{if(!antes)window.scrollTo(0,0);medir();}}
+ function iniciar(){const bar=document.getElementById('sar-motor-bar');if(bar){bar.append(btn);if(window.ResizeObserver)new ResizeObserver(medir).observe(bar);}else{aba.prepend(btn);}sync();}
+ btn.addEventListener('click',()=>foco(!document.body.classList.contains('sar-rede-foco')));
+ new MutationObserver(sync).observe(aba,{attributes:true,attributeFilter:['class']});
+ if(window.ResizeObserver){const ro=new ResizeObserver(medir);ro.observe(head);ro.observe(nav);}
+ window.addEventListener('resize',medir);window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('sar-rede-foco')&&!document.querySelector('dialog[open]'))foco(false);});
+ if(document.readyState==='complete')iniciar();else window.addEventListener('load',iniciar,{once:true});
+})();
+</script></body></html>

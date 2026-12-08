@@ -201,20 +201,67 @@ body .top-context .status-pill{font-size:10px}
 .toolstrip button#inspectBtn.active{background:#164f2e;color:#fff;border-color:#164f2e}
 @media(max-width:700px){.workspace:not(.panel-closed){grid-template-columns:minmax(0,1fr)}.workspace:not(.panel-closed) .sidebar{max-height:330px}.workspace{height:auto;min-height:540px}.canvas-container{min-height:430px}}
 
+
+/* REV02B — área CAD expansível, comandos agrupados, inspeção sob demanda. */
+html,body{height:100%;margin:0}body{overflow:auto}
+body:has(#buildingWorkspace:not([hidden])){overflow:hidden}
+body:has(#buildingWorkspace:not([hidden]))>.top-context{display:none}
+#buildingWorkspace:not([hidden]){height:100%;display:flex;flex-direction:column;min-height:0}
+#toolStrip{flex:0 0 auto;padding:3px 6px;gap:4px;position:relative;z-index:12;align-items:center}
+#toolStrip button,#toolStrip summary{min-height:27px;padding:4px 8px;font-size:11px;white-space:nowrap}
+#toolStrip .hint,#toolStrip .sep{display:none}
+#toolStrip .selected-building-bar{background:transparent;border:0;padding:0;margin-left:auto;gap:5px;flex-wrap:nowrap}
+#toolStrip .building-context{display:flex;align-items:center;gap:4px;max-width:180px;overflow:hidden}
+#toolStrip .building-context span,#toolStrip .building-context small{display:none}
+#toolStrip .building-context strong{font-size:11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#toolStrip .swap-building{font-size:11px;padding:4px 7px}
+.cad-menu{position:relative;flex:0 0 auto}
+.cad-menu summary{display:flex;align-items:center;cursor:pointer;background:white;border:1px solid #cbdccf;border-radius:5px;color:#174d2c;font-weight:650;list-style:none;user-select:none}
+.cad-menu summary::-webkit-details-marker{display:none}
+.cad-menu[open] summary,.cad-menu:has(button.active) summary{background:#e1efe2;border-color:#8ab493}
+.cad-menu-content{position:absolute;top:calc(100% + 3px);left:0;min-width:200px;display:grid;gap:3px;padding:5px;background:#fff;border:1px solid #b9cdbd;box-shadow:0 5px 18px #183b2929;border-radius:5px;z-index:40}
+#toolStrip .cad-menu-content button{text-align:left;width:100%;font-weight:600}
+#buildingWorkspace .workspace{flex:1 1 0;height:auto;min-height:0;max-height:none;padding:3px;gap:4px;overflow:hidden;display:grid;grid-template-columns:280px minmax(0,1fr)}
+#buildingWorkspace .workspace.panel-closed{grid-template-columns:minmax(0,1fr)}
+#buildingWorkspace .workspace.panel-closed .sidebar{display:none}
+#buildingWorkspace .sidebar{min-height:0;max-height:none;overflow:hidden;order:0}
+#buildingWorkspace .canvas-area{min-height:0;height:auto;order:1;border-radius:4px;box-shadow:none}
+#buildingWorkspace .canvas-head{height:auto;min-height:32px;padding:2px 6px;gap:4px;flex-wrap:wrap}
+#buildingWorkspace .canvas-head>div:first-child{display:none}
+#buildingWorkspace .canvas-actions{margin-left:auto;gap:3px;flex-wrap:wrap}
+#buildingWorkspace .canvas-actions button{min-height:24px;height:25px;padding:2px 6px;font-size:11px}
+#buildingWorkspace .canvas-container{min-height:0;flex:1 1 0}
+#buildingWorkspace .canvas-foot{display:none}
+#buildingWorkspace .canvas-stamp{top:5px;left:5px;padding:3px 6px;font-size:10px;line-height:1.25;pointer-events:none}
+#buildingWorkspace .canvas-badges{bottom:5px;left:5px;gap:3px;pointer-events:none}
+#buildingWorkspace .canvas-badges .badge{padding:3px 5px;font-size:10px}
+#buildingWorkspace .direction-guide:has(.dg-btn:disabled):not(:has(.dg-btn:not(:disabled))){display:none}
+#networkDrawer{flex:0 0 auto;max-height:42%;overflow:auto;background:#fff;border-top:1px solid #d9e2d9;margin:0}
+#networkDrawer>summary{cursor:pointer;min-height:25px;padding:5px 9px;font-size:11px;font-weight:650;color:#315b43;background:#edf5ed}
+#networkDrawer .bottom{margin:4px;gap:5px;grid-template-columns:minmax(0,1fr) minmax(240px,32%)}
+#networkDrawer .status-pill{display:inline-block;margin:4px 8px;font-size:10px;padding:3px 7px}
+#networkDrawer .tablewrap{max-height:180px}
+#networkDrawer #flowInfo{padding:2px 8px;max-width:none}
+#networkDrawer .selected-card{margin:4px;min-height:0;max-height:100px;overflow:auto;box-shadow:none}
+#networkDrawer #editSelected,#networkDrawer #removeSelected{display:none}
+#networkDrawer .selected-card .section-head{padding:5px 8px}
+#networkDrawer .cad-drawer-legend{padding:0 8px 3px}
+#cadContext{position:fixed;z-index:100;min-width:158px;background:white;border:1px solid #b9cdbd;border-radius:5px;padding:5px;box-shadow:0 6px 20px #163a2b33}
+#cadContext[hidden]{display:none!important}#cadContext button{display:block;width:100%;border:0;background:white;text-align:left;padding:7px 8px;font-size:12px;color:#174d2c}#cadContext button:hover{background:#eaf3e9}#cadContext button.danger{color:#a32626}
+@media(max-width:700px){#buildingWorkspace .workspace:not(.panel-closed){grid-template-columns:minmax(180px,42%) minmax(0,1fr)}#networkDrawer .bottom{grid-template-columns:1fr}#toolStrip .selected-building-bar{margin-left:0}#toolStrip .building-context{max-width:100px}}
 </style></head><body>
 <header><div class="brand"><div class="mark">SAR</div><div class="name"><strong>Dimensionamento de Redes de Hidrantes</strong><small>Onde a norma encontra a resposta.</small></div></div><span class="tag">ABA 04 · REDE ISOMÉTRICA</span><div class="head-actions"><button id="newStudy" title="Reiniciar apenas este protótipo">Novo</button><button id="openFile">Abrir JSON</button><button class="primary" id="saveFile">Salvar JSON</button><button id="loadDemo">Rede de exemplo</button><input type="file" accept=".json,application/json" id="fileInput" hidden></div></header>
 <nav class="top-tabs" aria-label="Abas do módulo"><button class="tab"><small>01</small> Referência do Projeto</button><button class="tab"><small>02</small> Dados da Edificação</button><button class="tab"><small>03</small> Configurações</button><button class="tab active"><small>04</small> Rede Isométrica</button><button class="tab"><small>05</small> Conjunto Motobomba</button></nav>
-<div class="top-context"><div class="title">Rede Isométrica — Lançamento Manual</div><div class="sub">Desenhe primeiro a rede; indique a bomba e a RTI clicando nos nós correspondentes. Sem criar tubos artificiais.</div><div class="status-pill warn" id="globalStatus">Lançamento geométrico · cálculo hidráulico pendente</div></div>
+<div class="top-context"><div class="title">Rede Isométrica — Lançamento Manual</div><div class="sub">Desenhe primeiro a rede; indique a bomba e a RTI clicando nos nós correspondentes. Sem criar tubos artificiais.</div></div>
 <section class="building-landing" id="buildingLanding" aria-label="Selecionar edificação para lançamento da rede">
  <div class="building-landing-head"><div><span class="eyebrow">ABA 04 · REDE ISOMÉTRICA</span><h2>Selecione a edificação</h2><p>As edificações vêm da <b>Aba 02 — Dados da Edificação</b>. Clique em um card para iniciar ou continuar o lançamento. O desenho hidráulico pode atender mais de uma edificação.</p></div><div class="landing-import"><button type="button" id="landingImport">Abrir estudo SAR (JSON)</button><small>Dados provenientes das Abas 02 e 03.</small></div></div>
  <div id="buildingCards" class="building-cards" role="list"></div>
  <div id="buildingLandingNote" class="building-landing-note">Escolha um card para abrir o ambiente isométrico.</div>
 </section>
 <div class="building-workspace" id="buildingWorkspace" hidden>
-<div class="selected-building-bar"><div class="building-context"><span>Edificação em lançamento</span><strong id="currentBuildingName">—</strong><small id="currentBuildingExtra">Aba 02 → Aba 03 → Rede Isométrica</small></div><button type="button" class="swap-building" id="switchBuilding">▦ Trocar edificação</button></div>
-<div class="toolstrip" id="toolStrip"><button data-mode="hidrante">+ Adicionar Hidrante</button><button data-mode="hidranteNo">+ Hidrante a partir do nó</button><button data-mode="trecho">+ Adicionar Trecho</button><button data-mode="derivacao">+ Derivação (formulário)</button><button data-mode="equipamento">+ Adicionar Equipamento</button><button data-mode="bomba" id="markPumpBtn" title="Marque um nó já criado para posicionar a motobomba, sem criar tubulação">Indicar posição da bomba</button><button data-mode="rti" id="markRTIBtn" title="Vincular a RTI ao nó da tubulação já lançada, sem criar outro nó ou trecho">Indicar posição da RTI</button><span class="sep"></span><button id="inspectBtn">Editar selecionado</button><span class="hint">Trecho ou hidrante: clique no nó → aponte a direção → digite a distância → Enter · 6 direções livres · F5 opcional · roda pressionada para mover</span></div>
+<div class="toolstrip" id="toolStrip"><button data-mode="hidrante">+ Hidrante</button><button data-mode="trecho">+ Trecho</button><details class="cad-menu"><summary>Lançamento ▾</summary><div class="cad-menu-content"><button data-mode="hidranteNo">Hidrante a partir do nó</button><button data-mode="derivacao">Derivação (formulário)</button></div></details><details class="cad-menu"><summary>Componentes ▾</summary><div class="cad-menu-content"><button data-mode="equipamento">Adicionar equipamento</button><button data-mode="bomba" id="markPumpBtn" title="Marque um nó já criado para posicionar a motobomba, sem criar tubulação">Indicar posição da bomba</button><button data-mode="rti" id="markRTIBtn" title="Vincular a RTI ao nó da tubulação já lançada, sem criar outro nó ou trecho">Indicar posição da RTI</button></div></details><details class="cad-menu"><summary>Editar ▾</summary><div class="cad-menu-content"><button id="inspectBtn">Editar selecionado</button><button type="button" id="cadDelete">Excluir selecionado…</button><button type="button" id="cadClear">Limpar seleção</button></div></details><div class="selected-building-bar"><div class="building-context"><span>Edificação em lançamento</span><strong id="currentBuildingName">—</strong><small id="currentBuildingExtra">Aba 02 → Aba 03 → Rede Isométrica</small></div><button type="button" class="swap-building" id="switchBuilding">Trocar ▾</button></div></div>
 <main class="workspace">
-  <aside class="sidebar"><div class="card editor"><div class="section-head"><strong id="editorHeading">Lançamento de hidrante</strong><button class="mini close-editor" id="closeEditorBtn" type="button" title="Fechar formulário e ampliar desenho" aria-label="Fechar formulário">Fechar ×</button></div><div class="body" id="editorBody"></div><div class="help-overlay">Nós são pontos de ligação; conexões, bomba e RTI são componentes associados aos nós quando necessários.<br>Formato numérico brasileiro: <b>1.234,50</b> · comprimento e desnível em metros. A orientação do trecho indica o traçado no desenho, não altera seu comprimento físico informado.</div></div><div class="card selected-card"><div class="section-head"><strong>Elemento selecionado</strong><button class="mini" id="clearSelection">Limpar seleção</button></div><div id="selectedInfo" class="sel-empty">Nenhum elemento selecionado. Clique em um hidrante, nó, trecho ou equipamento no desenho.</div></div></aside>
+  <aside class="sidebar"><div class="card editor"><div class="section-head"><strong id="editorHeading">Lançamento de hidrante</strong><button class="mini close-editor" id="closeEditorBtn" type="button" title="Fechar formulário e ampliar desenho" aria-label="Fechar formulário">Fechar ×</button></div><div class="body" id="editorBody"></div><div class="help-overlay">Nós são pontos de ligação; conexões, bomba e RTI são componentes associados aos nós quando necessários.<br>Formato numérico brasileiro: <b>1.234,50</b> · comprimento e desnível em metros. A orientação do trecho indica o traçado no desenho, não altera seu comprimento físico informado.</div></div></aside>
   <section class="card canvas-area" aria-label="Desenho isométrico"><div class="canvas-head"><div><strong>Ambiente de lançamento</strong><br><small>Representação isométrica esquemática · <b>Unidade: m (metros)</b> · cotas e comprimentos em metros</small></div><div class="canvas-actions"><button id="planeBtn" class="plane-switch" type="button" title="F5 opcional — Livre / XY / XZ" aria-label="Alternar plano livre, XY e XZ">Plano <b id="planeLabel">XY</b> <kbd>F5</kbd></button><button id="flowBtn" class="flow-switch active" type="button" aria-pressed="true" title="Mostrar ou ocultar o sentido previsto da água, calculado apenas pela topologia da rede">→ Fluxo</button><button id="gridBtn" title="Mostrar/ocultar a grade">Grade</button><button id="zoomOut" title="Diminuir">−</button><button id="zoomText" title="Ampliação">100%</button><button id="zoomIn" title="Aumentar">+</button><button id="fitBtn" title="Enquadrar desenho">Enquadrar</button></div></div>
   <div class="canvas-container" id="drawContainer"><svg id="drawing" viewBox="0 0 1100 650" role="img" aria-label="Desenho isométrico interativo da rede de hidrantes"><defs><pattern id="isoGrid" width="120" height="70" patternUnits="userSpaceOnUse"><path d="M 0 35 L 60 0 L 120 35 L 60 70 Z" stroke="#b7d3bd" stroke-width=".8" opacity=".52" fill="none"/><path d="M0 0 L120 70 M120 0 L0 70" stroke="#c9ddcc" stroke-width=".3" opacity=".25"/></pattern><pattern id="softDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" fill="#d5e5d5"/></pattern></defs><rect x="0" y="0" width="1100" height="650" fill="url(#softDots)" id="paper"/><rect x="0" y="0" width="1100" height="650" fill="url(#isoGrid)" id="gridLayer" opacity=".52"/><g id="viewport"></g></svg>
 <aside class="direction-guide" aria-label="Guia das direções do desenho">
@@ -237,12 +284,12 @@ body .top-context .status-pill{font-size:10px}
     <div class="q-instructions">Aponte uma das seis direções, digite o comprimento e pressione Enter. <kbd>F5</kbd> opcional · modo <b id="quickPlane">XYZ</b>.</div>
     <div class="q-row"><input id="quickDistance" aria-label="Comprimento do trecho em metros" inputmode="decimal" autocomplete="off" spellcheck="false" value="10,00" title="Digite o comprimento, em metros"><span style="font-size:10px;color:#638370">m</span><span id="quickDirLabel" class="q-direction">NE ↗</span><button class="confirm" type="button" id="quickConfirm" title="Confirmar lançamento (Enter)">Inserir ↵</button><button type="button" id="quickCancel" title="Cancelar (Esc)">Esc</button></div>
   </div>
-  <div class="canvas-blank" id="emptyState"><b>Sua rede começa aqui.</b><p>Cadastre o hidrante e lance a rede até o nó de abastecimento. Depois indique a RTI nesse nó, e a bomba no ponto correspondente.</p></div><div class="canvas-stamp">DESENHO ISOMÉTRICO · ESQUEMÁTICO · <b>m (metros)</b><br><span id="drawingInfo" style="font-weight:400">Nenhum elemento lançado</span></div><div class="canvas-badges"><div class="badge" id="selectedBadge">Seleção: —</div><div class="badge" id="drawingBadge">Nós automáticos ativos</div><div class="badge">Sem DN calculado pelo Railway</div></div></div>
-  <div class="canvas-foot"><div class="legend"><span style="--color:#176d46">Tubulação</span><span style="--color:#c4e83c">Hidrante</span><span style="--color:#558bbf">Nó</span><span style="--color:#d29b32">Bomba (símbolo de equipamento)</span><span style="--color:#4a9fac">RTI (símbolo no nó)</span><span style="--color:#9961aa">Acessório</span></div><div class="flow-info warn" id="flowInfo" aria-live="polite">Indique a RTI em um nó para visualizar o sentido previsto da água.</div></div></section>
+  <div class="canvas-blank" id="emptyState"><b>Sua rede começa aqui.</b><p>Cadastre o hidrante e lance a rede até o nó de abastecimento. Depois indique a RTI nesse nó, e a bomba no ponto correspondente.</p></div><div class="canvas-stamp">DESENHO ISOMÉTRICO · ESQUEMÁTICO · <b>m (metros)</b><br><span id="drawingInfo" style="font-weight:400">Nenhum elemento lançado</span></div><div class="canvas-badges"><div class="badge" id="selectedBadge">Seleção: —</div><div class="badge" id="drawingBadge">Nós automáticos ativos</div></div></div>
+  </section>
 </main>
-<section class="bottom"><div class="card"><div class="section-head"><strong>Elementos da rede</strong><span class="counter" id="listTotal">0 registros</span></div><div class="tablewrap"><table class="table"><thead><tr><th>Elemento</th><th>Identificação / Trajeto</th><th>Dados</th><th>Situação</th></tr></thead><tbody id="elementsTable"><tr><td colspan="4" style="text-align:center;color:#85998a;padding:25px">Nenhum elemento cadastrado.</td></tr></tbody></table></div></div><div class="card"><div class="section-head"><strong>Conferência preliminar da topologia</strong><button class="mini" id="checkBtn">Verificar rede</button></div><div class="metrics"><div class="metric"><strong id="totalH">0</strong><small>Hidrantes</small></div><div class="metric"><strong id="totalT">0</strong><small>Trechos</small></div><div class="metric"><strong id="totalE">0</strong><small>Equipamentos</small></div></div><p class="footer-tip" id="validationMessage">Conecte os hidrantes à fonte de alimentação. Esta conferência identifica elementos desconectados, mas não calcula vazão, pressão, perdas ou diâmetros.</p></div></section>
-</div><!-- /buildingWorkspace -->
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<details id="networkDrawer"><summary>Elementos da rede · conferência e legenda ▾</summary><div class="status-pill warn" id="globalStatus">Lançamento geométrico · cálculo hidráulico pendente</div><div class="cad-drawer-legend"><div class="legend"><span style="--color:#176d46">Tubulação</span><span style="--color:#c83737">Hidrante</span><span style="--color:#558bbf">Nó</span><span style="--color:#d29b32">Bomba (símbolo de equipamento)</span><span style="--color:#4a9fac">RTI (símbolo no nó)</span><span style="--color:#9961aa">Acessório</span></div><div class="flow-info warn" id="flowInfo" aria-live="polite">Indique a RTI em um nó para visualizar o sentido previsto da água.</div></div><div class="card selected-card"><div class="section-head"><strong>Elemento selecionado</strong><button class="mini" id="clearSelection">Limpar seleção</button></div><div id="selectedInfo" class="sel-empty">Nenhum elemento selecionado. Clique em um hidrante, nó, trecho ou equipamento no desenho.</div></div><section class="bottom"><div class="card"><div class="section-head"><strong>Elementos da rede</strong><span class="counter" id="listTotal">0 registros</span></div><div class="tablewrap"><table class="table"><thead><tr><th>Elemento</th><th>Identificação / Trajeto</th><th>Dados</th><th>Situação</th></tr></thead><tbody id="elementsTable"><tr><td colspan="4" style="text-align:center;color:#85998a;padding:25px">Nenhum elemento cadastrado.</td></tr></tbody></table></div></div><div class="card"><div class="section-head"><strong>Conferência preliminar da topologia</strong><button class="mini" id="checkBtn">Verificar rede</button></div><div class="metrics"><div class="metric"><strong id="totalH">0</strong><small>Hidrantes</small></div><div class="metric"><strong id="totalT">0</strong><small>Trechos</small></div><div class="metric"><strong id="totalE">0</strong><small>Equipamentos</small></div></div><p class="footer-tip" id="validationMessage">Conecte os hidrantes à fonte de alimentação. Esta conferência identifica elementos desconectados, mas não calcula vazão, pressão, perdas ou diâmetros.</p></div></section>
+</details></div><!-- /buildingWorkspace -->
+<div id="cadContext" hidden role="group" aria-label="Ações do elemento"><button type="button" id="cadCtxEdit">Editar</button><button type="button" id="cadCtxClear">Limpar seleção</button><button type="button" id="cadCtxDelete" class="danger">Excluir…</button></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), svgNS='http://www.w3.org/2000/svg', PX=27,PY=15.5,PZ=23;
@@ -1050,10 +1097,13 @@ function graphCheck(){
  $('globalStatus').classList.toggle('warn',!ok);
  return ok;
 }
-function fit(){if(!state.nodes.length){pan={x:0,y:0};zoom=1;renderSvg();return;}let pts=state.nodes.map(project);let minX=Math.min(...pts.map(x=>x.x)),maxX=Math.max(...pts.map(x=>x.x)),minY=Math.min(...pts.map(x=>x.y)),maxY=Math.max(...pts.map(x=>x.y));let w=Math.max(150,maxX-minX),h=Math.max(120,maxY-minY);zoom=Math.max(.33,Math.min(1.22,880/w,485/h));pan={x:-(minX+maxX)/2*zoom,y:-(minY+maxY)/2*zoom};renderSvg();}
+function fit(){if(!state.nodes.length){pan={x:0,y:0};zoom=1;renderSvg();return;}let pts=state.nodes.map(project);let minX=Math.min(...pts.map(x=>x.x)),maxX=Math.max(...pts.map(x=>x.x)),minY=Math.min(...pts.map(x=>x.y)),maxY=Math.max(...pts.map(x=>x.y));let w=Math.max(150,maxX-minX),h=Math.max(120,maxY-minY);adaptarVista();const vb=$('drawing').viewBox.baseVal;zoom=Math.max(.03,Math.min(2.5,vb.width*.84/w,vb.height*.78/h));pan={x:-(minX+maxX)/2*zoom,y:-(minY+maxY)/2*zoom};renderSvg();}
 let pendingFit=false;function fitSoon(){pendingFit=true;}
 function onGraphChange(){if(pendingFit){fit();pendingFit=false;}else renderSvg();}
-const svg=$('drawing'),root=$('viewport');let ptr=null;const toSvg=e=>{const box=svg.getBoundingClientRect();return {x:(e.clientX-box.left)*1100/box.width,y:(e.clientY-box.top)*650/box.height}};
+const svg=$('drawing'),root=$('viewport');let ptr=null;const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());};
+function adaptarVista(){const b=svg.getBoundingClientRect();if(b.width<1||b.height<1)return;const w=1100,h=w*b.height/b.width;const x=550-w/2,y=327-h/2;svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);for(const id of ['paper','gridLayer']){const e=$(id);for(const [k,v] of Object.entries({x,y,width:w,height:h}))e.setAttribute(k,v);}}
+if(window.ResizeObserver)new ResizeObserver(adaptarVista).observe(svg);
+
 svg.addEventListener('pointerdown',e=>{
  if(e.button===1){e.preventDefault();ptr={id:e.pointerId,kind:'pan',start:toSvg(e),pan:{...pan},dragging:false};svg.setPointerCapture(e.pointerId);svg.classList.add('dragging');return;}
  if(e.button!==0)return;
@@ -1213,6 +1263,20 @@ function aplicarRedeSAR(rede){
 window.SARHidrantesAba04=Object.freeze({contexto:contextoSAR,coletar:coletarRedeSAR,
  aplicar:aplicarRedeSAR,novo:()=>aplicarRedeSAR(null),
  quantidade:()=>state.nodes.filter(n=>n.type==='H').length});
+
+
+// Ações discretas de edição, reutilizando a validação e a confirmação de exclusão existentes.
+const cadMenu=$('cadContext');
+function fecharContexto(){cadMenu.hidden=true;}
+$('cadDelete').onclick=()=>{if(!getSelected())return toast('Selecione um elemento antes de excluir.',true);removeSelected();};
+$('cadClear').onclick=()=> $('clearSelection').click();
+$('cadCtxEdit').onclick=()=>{fecharContexto();setMode('editar');};
+$('cadCtxClear').onclick=()=>{fecharContexto();$('clearSelection').click();};
+$('cadCtxDelete').onclick=()=>{fecharContexto();removeSelected();};
+svg.addEventListener('contextmenu',e=>{e.preventDefault();if(quick||mode!=='nenhum')return;const hit=e.target.closest('[data-kind][data-id]');if(!hit){fecharContexto();return;}selectItem(hit.getAttribute('data-kind'),hit.getAttribute('data-id'));cadMenu.hidden=false;cadMenu.style.left=Math.max(0,Math.min(e.clientX,innerWidth-cadMenu.offsetWidth-4))+'px';cadMenu.style.top=Math.max(0,Math.min(e.clientY,innerHeight-cadMenu.offsetHeight-4))+'px';});
+document.addEventListener('pointerdown',e=>{if(!cadMenu.contains(e.target))fecharContexto();for(const m of document.querySelectorAll('.cad-menu[open]'))if(!m.contains(e.target))m.open=false;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){fecharContexto();document.querySelectorAll('.cad-menu[open]').forEach(m=>m.open=false);}});
+$('toolStrip').addEventListener('click',e=>{if(e.target.closest('button'))document.querySelectorAll('.cad-menu[open]').forEach(m=>m.open=false);});
 
 // State initial
 onChange();renderSvg();showBuildings();
