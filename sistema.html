@@ -1243,7 +1243,10 @@ async function carregarModulosHome(){
     SAR_HOME_MODULOS = data || [];
 }
 
+function sarIconeCompassoCAD(){ return ' <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" style="vertical-align:middle;flex-shrink:0" fill="none" stroke="#9DD532" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M10.8 7.2 4 22m9.2-14.8L20 22M8 15h8M12 2V.8"/></svg>'; }
+
 function sarIconeVetorialHome(item){
+    if(String(item.codigo || "").trim().toUpperCase() === "MODULO_SAR_CAD") return sarIconeCompassoCAD();
     if ((["MODULO_BIBLIOTECA_INTELIGENTE_SAR","ORGANIZADOR_BIBLIOTECA_INTELIGENTE_SAR"].includes(String(item.codigo || "").trim().toUpperCase()) || /organizador de biblioteca inteligente sar/i.test(String(item.nome || item.modulo || "")))) return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" style="flex-shrink:0;vertical-align:middle"><path d="M18 5H10a4 4 0 0 0 0 8h4a4 4 0 0 1 0 8H6" transform="translate(0 -1)" fill="none" stroke="#A2D83E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const texto = String([item.modulo,item.codigo,item.descricao_card].join(' ')).toLowerCase();
     const caminhos = [
@@ -1435,6 +1438,7 @@ if(ehAdministracao && !ehMaster){
     return;
 }
             const icone =
+                String(item.codigo || "").trim().toUpperCase() === "MODULO_SAR_CAD" ? sarIconeCompassoCAD() :
                 ((["MODULO_BIBLIOTECA_INTELIGENTE_SAR","ORGANIZADOR_BIBLIOTECA_INTELIGENTE_SAR"].includes(String(item.codigo || "").trim().toUpperCase()) || /organizador de biblioteca inteligente sar/i.test(String(item.nome || item.modulo || ""))) ? '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" style="flex-shrink:0;vertical-align:middle"><path d="M18 5H10a4 4 0 0 0 0 8h4a4 4 0 0 1 0 8H6" transform="translate(0 -1)" fill="none" stroke="#A2D83E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : obterIconeModulo(item.icone));
 
             html += `
@@ -1569,7 +1573,6 @@ function sarExibirCardsDoModuloPai(codigoPai, cards){
 }
 
 function abrirModulo(modulo){
-    document.getElementById("mainContent").classList.remove("sar-home-mode", "sar-modulo-cards-mode");
 
     const codigoModulo =
         String(modulo || "")
@@ -1585,6 +1588,12 @@ function abrirModulo(modulo){
         mostrarAcessoNegado(codigoModulo);
         return;
     }
+
+    if(codigoModulo === "MODULO_SAR_CAD"){
+        window.open("/sarcad/index.html", "_blank", "noopener,noreferrer");
+        return;
+    }
+    document.getElementById("mainContent").classList.remove("sar-home-mode", "sar-modulo-cards-mode");
 
     /*
       Procura o módulo principal dentro da estrutura
