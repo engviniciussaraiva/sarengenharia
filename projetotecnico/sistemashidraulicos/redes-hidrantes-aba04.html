@@ -56,7 +56,7 @@
 .quick-entry .q-row button.confirm{background:#195f39;color:#fff;border-color:#195f39}
 .quick-entry .q-direction{margin-left:auto;font-size:10px;font-weight:800;color:#216a3f;white-space:nowrap}
 .quick-entry kbd{font-size:10px;color:#28553b;background:#eef4ee;border:1px solid #d7e2da;padding:1px 3px;border-radius:3px}
-#drawing.inserting{cursor:crosshair}#drawing.inserting .svg-node{cursor:crosshair}
+#drawing{cursor:grab}#drawing.dragging,#drawing.dragging *{cursor:grabbing!important}#drawing.inserting{cursor:crosshair}#drawing.inserting .svg-node{cursor:crosshair}
 @media(max-width:640px){.quick-entry{top:7px;left:7px;width:calc(100% - 118px);padding:6px}.quick-entry .q-instructions{font-size:9px}.quick-entry .q-row input{width:70px}}
 /* V5 — plano de desenho discreto e mangueiras vinculadas à configuração */
 .canvas-actions .plane-switch{height:27px;padding:0 6px;font-size:10px;min-width:86px;color:#3c7350;background:#f5faf4;border:1px solid #d7e6d7;white-space:nowrap;font-weight:500}
@@ -212,10 +212,10 @@ body .top-context .status-pill{font-size:10px}
 </section>
 <div class="building-workspace" id="buildingWorkspace" hidden>
 <div class="selected-building-bar"><div class="building-context"><span>Edificação em lançamento</span><strong id="currentBuildingName">—</strong><small id="currentBuildingExtra">Aba 02 → Aba 03 → Rede Isométrica</small></div><button type="button" class="swap-building" id="switchBuilding">▦ Trocar edificação</button></div>
-<div class="toolstrip" id="toolStrip"><button data-mode="hidrante">+ Adicionar Hidrante</button><button data-mode="hidranteNo">+ Hidrante a partir do nó</button><button data-mode="trecho">+ Adicionar Trecho</button><button data-mode="derivacao">+ Derivação (formulário)</button><button data-mode="equipamento">+ Adicionar Equipamento</button><button data-mode="bomba" id="markPumpBtn" title="Marque um nó já criado para posicionar a motobomba, sem criar tubulação">Indicar posição da bomba</button><button data-mode="rti" id="markRTIBtn" title="Vincular a RTI ao nó da tubulação já lançada, sem criar outro nó ou trecho">Indicar posição da RTI</button><span class="sep"></span><button id="inspectBtn">Editar selecionado</button><span class="hint">Trecho ou hidrante: clique no nó → aponte a direção → digite a distância → Enter · F5 alterna XY / XZ</span></div>
+<div class="toolstrip" id="toolStrip"><button data-mode="hidrante">+ Adicionar Hidrante</button><button data-mode="hidranteNo">+ Hidrante a partir do nó</button><button data-mode="trecho">+ Adicionar Trecho</button><button data-mode="derivacao">+ Derivação (formulário)</button><button data-mode="equipamento">+ Adicionar Equipamento</button><button data-mode="bomba" id="markPumpBtn" title="Marque um nó já criado para posicionar a motobomba, sem criar tubulação">Indicar posição da bomba</button><button data-mode="rti" id="markRTIBtn" title="Vincular a RTI ao nó da tubulação já lançada, sem criar outro nó ou trecho">Indicar posição da RTI</button><span class="sep"></span><button id="inspectBtn">Editar selecionado</button><span class="hint">Trecho ou hidrante: clique no nó → aponte a direção → digite a distância → Enter · 6 direções livres · F5 opcional · roda pressionada para mover</span></div>
 <main class="workspace">
   <aside class="sidebar"><div class="card editor"><div class="section-head"><strong id="editorHeading">Lançamento de hidrante</strong><button class="mini close-editor" id="closeEditorBtn" type="button" title="Fechar formulário e ampliar desenho" aria-label="Fechar formulário">Fechar ×</button></div><div class="body" id="editorBody"></div><div class="help-overlay">Nós são pontos de ligação; conexões, bomba e RTI são componentes associados aos nós quando necessários.<br>Formato numérico brasileiro: <b>1.234,50</b> · comprimento e desnível em metros. A orientação do trecho indica o traçado no desenho, não altera seu comprimento físico informado.</div></div><div class="card selected-card"><div class="section-head"><strong>Elemento selecionado</strong><button class="mini" id="clearSelection">Limpar seleção</button></div><div id="selectedInfo" class="sel-empty">Nenhum elemento selecionado. Clique em um hidrante, nó, trecho ou equipamento no desenho.</div></div></aside>
-  <section class="card canvas-area" aria-label="Desenho isométrico"><div class="canvas-head"><div><strong>Ambiente de lançamento</strong><br><small>Representação isométrica esquemática · <b>Unidade: m (metros)</b> · cotas e comprimentos em metros</small></div><div class="canvas-actions"><button id="planeBtn" class="plane-switch" type="button" title="F5 — Alternar plano do cursor XY / XZ" aria-label="Alternar plano de desenho XY e XZ">Plano <b id="planeLabel">XY</b> <kbd>F5</kbd></button><button id="flowBtn" class="flow-switch active" type="button" aria-pressed="true" title="Mostrar ou ocultar o sentido previsto da água, calculado apenas pela topologia da rede">→ Fluxo</button><button id="gridBtn" title="Mostrar/ocultar a grade">Grade</button><button id="zoomOut" title="Diminuir">−</button><button id="zoomText" title="Ampliação">100%</button><button id="zoomIn" title="Aumentar">+</button><button id="fitBtn" title="Enquadrar desenho">Enquadrar</button></div></div>
+  <section class="card canvas-area" aria-label="Desenho isométrico"><div class="canvas-head"><div><strong>Ambiente de lançamento</strong><br><small>Representação isométrica esquemática · <b>Unidade: m (metros)</b> · cotas e comprimentos em metros</small></div><div class="canvas-actions"><button id="planeBtn" class="plane-switch" type="button" title="F5 opcional — Livre / XY / XZ" aria-label="Alternar plano livre, XY e XZ">Plano <b id="planeLabel">XY</b> <kbd>F5</kbd></button><button id="flowBtn" class="flow-switch active" type="button" aria-pressed="true" title="Mostrar ou ocultar o sentido previsto da água, calculado apenas pela topologia da rede">→ Fluxo</button><button id="gridBtn" title="Mostrar/ocultar a grade">Grade</button><button id="zoomOut" title="Diminuir">−</button><button id="zoomText" title="Ampliação">100%</button><button id="zoomIn" title="Aumentar">+</button><button id="fitBtn" title="Enquadrar desenho">Enquadrar</button></div></div>
   <div class="canvas-container" id="drawContainer"><svg id="drawing" viewBox="0 0 1100 650" role="img" aria-label="Desenho isométrico interativo da rede de hidrantes"><defs><pattern id="isoGrid" width="120" height="70" patternUnits="userSpaceOnUse"><path d="M 0 35 L 60 0 L 120 35 L 60 70 Z" stroke="#b7d3bd" stroke-width=".8" opacity=".52" fill="none"/><path d="M0 0 L120 70 M120 0 L0 70" stroke="#c9ddcc" stroke-width=".3" opacity=".25"/></pattern><pattern id="softDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" fill="#d5e5d5"/></pattern></defs><rect x="0" y="0" width="1100" height="650" fill="url(#softDots)" id="paper"/><rect x="0" y="0" width="1100" height="650" fill="url(#isoGrid)" id="gridLayer" opacity=".52"/><g id="viewport"></g></svg>
 <aside class="direction-guide" aria-label="Guia das direções do desenho">
     <div class="dg-head">DIREÇÕES DO TRAÇADO</div>
@@ -234,7 +234,7 @@ body .top-context .status-pill{font-size:10px}
 
   <div class="quick-entry" id="quickEntry" role="group" aria-label="Lançamento direto de trecho pelo mouse">
     <div class="q-title" id="quickTitle">Trecho a partir do nó selecionado</div>
-    <div class="q-instructions">Aponte com o mouse, digite o comprimento em metros e pressione Enter. <kbd>F5</kbd> muda o plano <b id="quickPlane">XY</b> ↔ XZ (subir/descer).</div>
+    <div class="q-instructions">Aponte uma das seis direções, digite o comprimento e pressione Enter. <kbd>F5</kbd> opcional · modo <b id="quickPlane">XYZ</b>.</div>
     <div class="q-row"><input id="quickDistance" aria-label="Comprimento do trecho em metros" inputmode="decimal" autocomplete="off" spellcheck="false" value="10,00" title="Digite o comprimento, em metros"><span style="font-size:10px;color:#638370">m</span><span id="quickDirLabel" class="q-direction">NE ↗</span><button class="confirm" type="button" id="quickConfirm" title="Confirmar lançamento (Enter)">Inserir ↵</button><button type="button" id="quickCancel" title="Cancelar (Esc)">Esc</button></div>
   </div>
   <div class="canvas-blank" id="emptyState"><b>Sua rede começa aqui.</b><p>Cadastre o hidrante e lance a rede até o nó de abastecimento. Depois indique a RTI nesse nó, e a bomba no ponto correspondente.</p></div><div class="canvas-stamp">DESENHO ISOMÉTRICO · ESQUEMÁTICO · <b>m (metros)</b><br><span id="drawingInfo" style="font-weight:400">Nenhum elemento lançado</span></div><div class="canvas-badges"><div class="badge" id="selectedBadge">Seleção: —</div><div class="badge" id="drawingBadge">Nós automáticos ativos</div><div class="badge">Sem DN calculado pelo Railway</div></div></div>
@@ -254,7 +254,7 @@ const field=(label,name,value='',attrs='')=>`<div class="field"><label for="f_${
 const select=(label,name,options,current='',attrs='')=>`<div class="field"><label for="f_${esc(name)}">${esc(label)}</label><select id="f_${esc(name)}" name="${esc(name)}" ${attrs}>${options.map(x=>`<option value="${esc(x[0])}" ${String(x[0])===String(current)?'selected':''}>${esc(x[1])}</option>`).join('')}</select></div>`;
 const chk=(label,name,checked=false)=>`<label class="tick"><input type="checkbox" name="${esc(name)}" ${checked?'checked':''}>${esc(label)}</label>`;
 const btnSubmit=(text='Cadastrar')=>`<div class="form-actions"><button type="submit" class="btn primary">${esc(text)}</button><button type="button" class="btn" data-act="cancel">Cancelar</button></div>`;
-let quick=null,drawingPlane='XY',lastMouseSVG=null,mostrarFluxo=true;let activeBuilding=null;let state=emptyState();let mode='nenhum',sel=null,zoom=1,pan={x:0,y:0},grid=true,toastTimer=null,loadedStudy=null,edificacoes=[],configs=[];
+let quick=null,drawingPlane='XYZ',lastMouseSVG=null,mostrarFluxo=true;let activeBuilding=null;let state=emptyState();let mode='nenhum',sel=null,zoom=1,pan={x:0,y:0},grid=true,toastTimer=null,loadedStudy=null,edificacoes=[],configs=[];
 function emptyState(){return {schema:'sar.hidrantes.rede-isometrica-local',versao:1,nodes:[],segments:[],equipment:[],ids:{H:0,N:0,B:0,R:0,T:0,E:0},lastNode:null,meta:{}}}
 const byNode=id=>state.nodes.find(n=>n.id===id),bySeg=id=>state.segments.find(t=>t.id===id),byEq=id=>state.equipment.find(e=>e.id===id);
 const nodeTypes={H:'Hidrante',N:'Nó',B:'Bomba (legada)',R:'Reservatório'};
@@ -646,7 +646,8 @@ function visualizarDirecaoNoNo(root){
 function getViewPointOfNode(n){const p=project(n);return {x:550+pan.x+p.x*zoom,y:327+pan.y+p.y*zoom};}
 function dirFromPointer(p,from){
  const base=getViewPointOfNode(from),dx=p.x-base.x,dy=p.y-base.y;
- const candidates=drawingPlane==='XY'?
+ const candidates=drawingPlane==='XYZ'?
+  [{dir:'NE',sign:1,x:PX,y:-PY},{dir:'NW',sign:1,x:-PX,y:-PY},{dir:'SE',sign:1,x:PX,y:PY},{dir:'SW',sign:1,x:-PX,y:PY},{dir:'Z',sign:1,x:0,y:-PZ},{dir:'Z',sign:-1,x:0,y:PZ}]:drawingPlane==='XY'?
   [{dir:'NE',sign:1,x:PX,y:-PY},{dir:'NW',sign:1,x:-PX,y:-PY},{dir:'SE',sign:1,x:PX,y:PY},{dir:'SW',sign:1,x:-PX,y:PY}]:
   [{dir:'SE',sign:1,x:PX,y:PY},{dir:'NW',sign:1,x:-PX,y:-PY},{dir:'Z',sign:1,x:0,y:-PZ},{dir:'Z',sign:-1,x:0,y:PZ}];
  let best=candidates[0],score=-Infinity;
@@ -657,15 +658,15 @@ function renderPlane(){
  $('planeLabel').textContent=drawingPlane;
  $('quickPlane').textContent=drawingPlane;
  $('planeBtn').setAttribute('aria-pressed',String(drawingPlane==='XZ'));
- $('planeBtn').title='F5 — Alternar plano do cursor (atual: '+drawingPlane+')';
- $('drawingBadge').textContent='Cursor no plano '+drawingPlane+' · F5 alterna';
+ $('planeBtn').title='F5 opcional — Livre / XY / XZ (atual: '+drawingPlane+')';
+ $('drawingBadge').textContent=drawingPlane==='XYZ'?'Cursor livre · 6 direções · F5 opcional':'Cursor no plano '+drawingPlane+' · F5 alterna';
  // No XZ, somente as direções do eixo X e do eixo Z ficam disponíveis.
  document.querySelectorAll('#directionPad [data-dir]').forEach(btn=>{
   btn.style.display=drawingPlane==='XZ'&&!['NW','SE','Z'].includes(btn.dataset.dir)?'none':'';
  });
 }
 function togglePlane(){
- drawingPlane=drawingPlane==='XY'?'XZ':'XY';
+ drawingPlane=drawingPlane==='XYZ'?'XY':drawingPlane==='XY'?'XZ':'XYZ';
  if(quick){
   if(lastMouseSVG)updateQuickPointer(lastMouseSVG);
   else setQuickDirection(drawingPlane==='XZ'?'SE':'NE',1);
@@ -987,9 +988,18 @@ function renderSvg(){syncHydrantAnchors();const flow=preverSentidoDaAgua();atual
    const fill={H:'#a1d426',N:'#578ab8',B:'#d59c35',R:'#4aa0a4'}[n.type]||'#578ab8';
    const radius=n.type==='H'?9:n.type==='N'?6:8;
    if(n.type==='B')pumpSymbol(g,n.nome||n.id);
-   else if(!hasPump&&!hasRTI)g.append(svgel('circle',{class:'node-core',cx:0,cy:0,r:radius,fill}));
+   else if(!hasPump&&!hasRTI){
+    if(n.type==='H'){
+      const k=Math.max(1,.9/zoom),hs=svgel('g',{transform:`scale(${k})`});
+      hs.append(svgel('rect',{x:-10,y:-9,width:20,height:18,rx:2,fill:'#b92e32',stroke:'#fff','stroke-width':1.4}));
+      hs.append(svgel('text',{x:0,y:4,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#fff','pointer-events':'none'},'H'));g.append(hs);
+    }else g.append(svgel('circle',{class:'node-core',cx:0,cy:0,r:radius,fill}));
+   }
    // Identificação ao lado de cada ponto sem desenhar cruz, legenda de tipo ou aros concêntricos.
-   if(n.type!=='B')g.append(svgel('text',{x:0,y:n.type==='H'?22:hasPump||hasRTI?29:-14,class:hasPump||hasRTI?'svg-secondary':'svg-label','text-anchor':'middle'},n.nome||n.id));
+   if(n.type!=='B'){
+    const k=n.type==='H'?Math.max(1,.9/zoom):1;
+    g.append(svgel('text',{x:0,y:n.type==='H'?22*k:hasPump||hasRTI?29:-14,class:hasPump||hasRTI?'svg-secondary':'svg-label','text-anchor':'middle',...(n.type==='H'?{style:`font-size:${13*k}px;font-weight:800;fill:#9d2529`}:{})},n.nome||n.id));
+   }
    // Área de toque generosa, mas completamente invisível inclusive quando selecionada.
    g.append(svgel('circle',{class:'node-hit',r:17,fill:'transparent',stroke:'none'}));
    root.append(g);
@@ -1045,6 +1055,7 @@ let pendingFit=false;function fitSoon(){pendingFit=true;}
 function onGraphChange(){if(pendingFit){fit();pendingFit=false;}else renderSvg();}
 const svg=$('drawing'),root=$('viewport');let ptr=null;const toSvg=e=>{const box=svg.getBoundingClientRect();return {x:(e.clientX-box.left)*1100/box.width,y:(e.clientY-box.top)*650/box.height}};
 svg.addEventListener('pointerdown',e=>{
+ if(e.button===1){e.preventDefault();ptr={id:e.pointerId,kind:'pan',start:toSvg(e),pan:{...pan},dragging:false};svg.setPointerCapture(e.pointerId);svg.classList.add('dragging');return;}
  if(e.button!==0)return;
  const hit=e.target.closest('[data-kind][data-id]'),p=toSvg(e);
  if(mode==='rti'){
@@ -1072,14 +1083,14 @@ svg.addEventListener('pointerdown',e=>{
 });
 svg.addEventListener('pointermove',e=>{
  const p=toSvg(e);
- if(quick){updateQuickPointer(p);return;}
+ if(quick&&(!ptr||ptr.kind!=='pan'||ptr.id!==e.pointerId)){updateQuickPointer(p);return;}
  if(!ptr||ptr.id!==e.pointerId)return;
  let dx=p.x-ptr.start.x,dy=p.y-ptr.start.y;if(Math.abs(dx)+Math.abs(dy)>5)ptr.dragging=true;
  if(ptr.kind==='pan'){pan={x:ptr.pan.x+dx,y:ptr.pan.y+dy};svg.classList.add('dragging');renderSvg();}
  else if(ptr.kind==='node'&&ptr.dragging){const wx=dx/zoom,wy=dy/zoom;ptr.node.x=ptr.x+(wx/PX+wy/PY)/2;ptr.node.y=ptr.y+(wy/PY-wx/PX)/2;renderSvg();}
 });
 function finishDrag(e){if(ptr?.kind==='node'&&ptr.dragging){toast('Posição gráfica alterada. O comprimento técnico do trecho foi preservado.');}ptr=null;svg.classList.remove('dragging');}
-svg.addEventListener('pointerup',finishDrag);svg.addEventListener('pointercancel',finishDrag);
+svg.addEventListener('pointerup',finishDrag);svg.addEventListener('pointercancel',finishDrag);svg.addEventListener('lostpointercapture',e=>{if(ptr?.id===e.pointerId)finishDrag(e);});svg.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault();});
 svg.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.25,Math.min(2.5,zoom*(e.deltaY>0?.91:1.1)));renderSvg()},{passive:false});
 function rebuildIds(){for(const k of Object.keys(state.ids))state.ids[k]=Math.max(state.ids[k]||0,...[...state.nodes,...state.segments,...state.equipment].filter(x=>x.id?.startsWith(k+'-')).map(x=>Number(x.id.split('-')[1])||0),0);}
 function demo(){if(quick)cancelQuick(true);state=emptyState();edificacoes=[{id:1,nome:'Edificação 1 · Demonstração'}];configs=[{id:'ex-t3',edificacao_id:'1',nome:'Exemplo local — Tipo 3',tipo:'Tipo 3',vazao:200,pressao:40,preview:true,mangueiraDN:40},{id:'ex-t4',edificacao_id:'2',nome:'Exemplo local — Tipo 4',tipo:'Tipo 4',vazao:300,pressao:65,preview:true,mangueiraDN:40}];let nodes=[{id:'H-01',type:'H',nome:'H-01',x:0,y:0,z:0,edificacao:'1',configId:'ex-t3',mangueiraComprimentoM:30,setor:'Setor A'},{id:'H-02',type:'H',nome:'H-02',x:-7,y:10,z:0,edificacao:'1',configId:'ex-t3',mangueiraComprimentoM:30,setor:'Setor B'},{id:'H-03',type:'H',nome:'H-03',x:13,y:11,z:3,edificacao:'1',configId:'ex-t4',mangueiraComprimentoM:30,setor:'Setor C'},{id:'N-01',type:'N',nome:'N-01',x:8,y:0,z:1},{id:'N-02',type:'N',nome:'N-02',x:8,y:10,z:2},{id:'N-03',type:'N',nome:'N-03',x:20,y:10,z:3},{id:'N-04',type:'N',nome:'N-04',x:29,y:10,z:0},{id:'N-05',type:'N',nome:'N-05',x:38,y:10,z:0}];let raw=[['H-01','N-01',8,1],['H-02','N-02',15,2],['N-01','N-02',10,1],['H-03','N-03',7,0],['N-02','N-03',12,1],['N-03','N-04',9,-3],['N-04','N-05',9,0]];state.nodes=nodes;state.segments=raw.map((p,i)=>({id:'T-'+String(i+1).padStart(3,'0'),from:p[0],to:p[1],comprimento:p[2],desnivel:p[3],material:'Aço-carbono galvanizado',serie:'SCH 40',diam:'',di:0,travado:false,direcao:'NE'}));state.equipment=[{id:'E-01',tipo:'conexao',nome:'Tê',targetKind:'node',targetId:'N-02',k:null,leq:null},{id:'E-02',tipo:'valvula',nome:'Registro de gaveta',targetKind:'segment',targetId:'T-006',k:null,leq:null},{id:'B-01',tipo:'bomba',nome:'B-01',targetKind:'node',targetId:'N-04',k:null,leq:null,obs:'Indicação de posição demonstrativa'}, {id:'R-01',tipo:'rti',nome:'R-01',targetKind:'node',targetId:'N-05',obs:'RTI demonstrativa; volume físico a definir'}];state.lastNode='N-05';rebuildIds();loadedStudy=null;sel={kind:'node',id:'H-01'};mode='nenhum';openBuilding('1');fit();editor();render();graphCheck();toast('Rede demonstrativa carregada. Todos os valores são ilustrativos; não houve cálculo hidráulico.');}

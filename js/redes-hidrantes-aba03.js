@@ -69,7 +69,14 @@ function reconstituir(result){
 function montarEsquichos(c){
  const el=$('h3-esguicho');const anterior=c.esguicho||'';
  el.replaceChildren(opt(listaCatalogo.length?'-- Selecione o esguicho cadastrado --':'-- Nenhum esguicho cadastrado no Cadastro Central --',''));
- for(const e of listaCatalogo)el.append(opt(e.nome||'Esguicho '+e.equipamento_id,e.id));
+ for(const e of listaCatalogo){
+  const raw=String(e.diametro_nominal??'').trim().toLowerCase();
+  const dn=/^(?:dn\s*)?(40|65)(?:\s*mm)?$/.exec(raw)?.[1]||(/1\s*[. -]?\s*[½]|1\s*[. -]?\s*1\/2/.test(raw)?'40':/2\s*[. -]?\s*[½]|2\s*[. -]?\s*1\/2/.test(raw)?'65':null);
+  const name=e.nome||'Esguicho '+e.equipamento_id;
+  const fabricante=/^Parin\b/i.test(name)?'Parin':name.split(' · ')[0];
+  const label=dn?`Esguicho regulável DN${dn} (${dn==='40'?'1½':'2½'}") ${fabricante}`:name;
+  el.append(opt(label,e.id));
+ }
  if(listaCatalogo.some(e=>e.id===anterior))el.value=anterior;
  el.disabled=listaCatalogo.length===0;
  const cadastrado=listaCatalogo.find(e=>e.id===el.value);
@@ -205,12 +212,13 @@ function listarParaRede(){
   pressao:c.data?.pressao??null,
   expedicao:c.data?.expedicao||'',
   kind:c.kind,
+  esguichoCatalogo:listaCatalogo.find(e=>String(e.id)===String(c.esguicho))||null,
   data:{...c.data}
  }));
 }
 window.SARHidrantesConfiguracoes=Object.freeze({coletar,aplicar,novo,atualizar,listarParaRede,
  solicitarMotor:(operacao,dados)=>{
-  if(!['listar_bibliotecas','calcular_rede'].includes(operacao))throw new Error('Operação hidráulica inválida.');
+  if(!['listar_bibliotecas','calcular_rede','calcular_cenarios'].includes(operacao))throw new Error('Operação hidráulica inválida.');
   return enviar(operacao,dados,'/api/incendio/hidrantes/rede');
  }
 });
