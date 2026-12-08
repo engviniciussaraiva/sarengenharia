@@ -261,6 +261,7 @@ body.sar-rede-ativa .topnav button{min-height:37px;font-size:11px;padding:3px 6p
 #aba4.ativa #sar-motor-bar{padding:3px 8px;margin:0;gap:8px;border-radius:0;min-height:34px}
 #aba4.ativa #sar-motor-bar .sm-btn{padding:6px 10px;font-size:12px}
 #aba4.ativa #sar-motor-bar span{font-size:11px;color:#526b5d}
+#sar-motor-bar[hidden]{display:none!important}
 #aba4.ativa #sar-aba04-frame{min-height:0;height:calc(100dvh - 126px)}
 #sar-foco-desenho{margin-left:auto;background:#fff;color:#174e37;border:1px solid #b5cdbb;padding:5px 10px;border-radius:4px;font-size:12px;font-weight:650;cursor:pointer}
 body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none}
@@ -435,7 +436,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 </section>
 <section id="aba4" class="aba" aria-label="Rede Isométrica — Aba 04">
   <iframe id="sar-aba04-frame"
-    src="redes-hidrantes-aba04.html?v=2a"
+    src="redes-hidrantes-aba04.html?v=2c"
     title="SAR — Ambiente de lançamento da Rede Isométrica"
     loading="eager"
     referrerpolicy="same-origin"></iframe>
@@ -670,7 +671,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 })();
 </script>
 <script>
-/* REV02B — mede a altura real da área disponível, inclusive dentro do portal. */
+/* REV02C — integra a faixa de comandos do iframe sem alterar o motor. */
 (()=>{'use strict';
  const aba=document.getElementById('aba4'),frame=document.getElementById('sar-aba04-frame');
  const nav=document.querySelector('.topnav'),head=document.querySelector('.sar-modulo-cabecalho');
@@ -684,7 +685,42 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
  });}
  function foco(on){document.body.classList.toggle('sar-rede-foco',on);btn.textContent=on?'× Sair do modo desenho':'⛶ Modo desenho';btn.setAttribute('aria-pressed',String(on));medir();}
  function sync(){const ativo=aba.classList.contains('ativa'),antes=document.body.classList.contains('sar-rede-ativa');document.body.classList.toggle('sar-rede-ativa',ativo);if(!ativo)foco(false);else{if(!antes)window.scrollTo(0,0);medir();}}
- function iniciar(){const bar=document.getElementById('sar-motor-bar');if(bar){bar.append(btn);if(window.ResizeObserver)new ResizeObserver(medir).observe(bar);}else{aba.prepend(btn);}sync();}
+ // Os botões reais e o diálogo permanecem no documento principal. A faixa CAD
+ // chama os mesmos handlers por proxies de mesma origem, sem duplicar autenticação.
+ let childObserver=null,barObserver=null,childCalc=null,childFocus=null;
+ function sincronizarFaixa(){
+  const bar=document.getElementById('sar-motor-bar');
+  const real=bar?.querySelector('.sm-btn');
+  let doc=null,workspace=null;
+  try{doc=frame.contentDocument;workspace=doc?.getElementById('buildingWorkspace');}catch(_){}
+  const ready=!!(bar&&real&&workspace&&childCalc&&childFocus&&childCalc.ownerDocument===doc&&childFocus.ownerDocument===doc);
+  if(ready){
+   childCalc.hidden=false;childFocus.hidden=false;
+   childCalc.disabled=real.disabled;
+   childCalc.title=bar.querySelector('span')?.textContent||'Calcular rede';
+   childFocus.textContent=btn.textContent;
+   childFocus.setAttribute('aria-pressed',btn.getAttribute('aria-pressed')||'false');
+  }
+  // Na seleção de edificação, ou se o iframe estiver desatualizado, a barra antiga
+  // permanece como fallback, inclusive para sair do modo desenho.
+  const hide=ready&&!workspace.hidden;
+  if(bar&&bar.hidden!==hide){bar.hidden=hide;medir();}
+ }
+ function conectarFaixa(){
+  childObserver?.disconnect();childObserver=null;childCalc=null;childFocus=null;
+  try{
+   const doc=frame.contentDocument,workspace=doc?.getElementById('buildingWorkspace');
+   childCalc=doc?.getElementById('cadCalc');childFocus=doc?.getElementById('cadFocus');
+   if(workspace&&childCalc&&childFocus){
+    childCalc.onclick=()=>document.getElementById('sar-motor-bar')?.querySelector('.sm-btn')?.click();
+    childFocus.onclick=()=>btn.click();
+    childObserver=new MutationObserver(sincronizarFaixa);
+    childObserver.observe(workspace,{attributes:true,attributeFilter:['hidden']});
+   }
+  }catch(_){}
+  sincronizarFaixa();medir();
+ }
+ function iniciar(){const bar=document.getElementById('sar-motor-bar');if(bar){bar.append(btn);if(window.ResizeObserver)new ResizeObserver(medir).observe(bar);barObserver=new MutationObserver(sincronizarFaixa);barObserver.observe(bar,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['disabled','aria-pressed']});}else{aba.prepend(btn);}frame.addEventListener('load',conectarFaixa);conectarFaixa();sync();}
  btn.addEventListener('click',()=>foco(!document.body.classList.contains('sar-rede-foco')));
  new MutationObserver(sync).observe(aba,{attributes:true,attributeFilter:['class']});
  if(window.ResizeObserver){const ro=new ResizeObserver(medir);ro.observe(head);ro.observe(nav);}
