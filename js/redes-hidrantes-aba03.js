@@ -18,13 +18,13 @@ const sel=()=>configuracoes.find(c=>c.id===atual);
 const opt=(nome,valor)=>new Option(nome,String(valor));
 function aviso(texto,erro=false){const el=$('h3-aviso');el.textContent=texto||'';el.classList.toggle('erro',!!erro);el.hidden=!texto;}
 async function cliente(){if(!clientPromise)clientPromise=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(m=>m.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));return clientPromise;}
-async function enviar(operacao,dados){
+async function enviar(operacao,dados,endpoint=ENDPOINT){
  if(!URL_BASE?.startsWith('https://'))throw new Error('API oficial SAR não configurada.');
  const sb=await cliente(),{data:{session},error}=await sb.auth.getSession();
  if(error||!session?.access_token)throw new Error('Sessão expirada. Entre novamente no SAR.');
  const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),25000);
  try{
-  const r=await fetch(URL_BASE+ENDPOINT,{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({operacao,dados}),signal:ctrl.signal,cache:'no-store',credentials:'omit'});
+  const r=await fetch(URL_BASE+endpoint,{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({operacao,dados}),signal:ctrl.signal,cache:'no-store',credentials:'omit'});
   const body=await r.json().catch(()=>null);
   if(!r.ok||body?.sucesso!==true)throw new Error(body?.mensagem||body?.detail||'API indisponível ('+r.status+').');
   return body.resultado;
@@ -208,6 +208,11 @@ function listarParaRede(){
   data:{...c.data}
  }));
 }
-window.SARHidrantesConfiguracoes=Object.freeze({coletar,aplicar,novo,atualizar,listarParaRede});
+window.SARHidrantesConfiguracoes=Object.freeze({coletar,aplicar,novo,atualizar,listarParaRede,
+ solicitarMotor:(operacao,dados)=>{
+  if(!['listar_bibliotecas','calcular_rede'].includes(operacao))throw new Error('Operação hidráulica inválida.');
+  return enviar(operacao,dados,'/api/incendio/hidrantes/rede');
+ }
+});
 mostrar();
 })();

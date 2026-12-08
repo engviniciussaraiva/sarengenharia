@@ -490,6 +490,7 @@
 <script src="../../../js/redes-hidrantes-aba02.js" defer></script>
 <script src="../../../js/redes-hidrantes-aba03.js" defer></script>
 <script src="../../../js/redes-hidrantes-aba04.js" defer></script>
+<script src="../../../js/redes-hidrantes-motor.js?v=1" defer></script>
 <script>
 // Integração preparada para futura barra de ferramentas PADRÃO do SAR.
 // Nenhum botão ou mensagem de JSON nesta aba; apenas métodos internos acessíveis pelo futuro cabeçalho.
@@ -648,7 +649,7 @@
   });
   $('sar-sobre').addEventListener('click',()=>{
     $('sar-mais').open=false;
-    avisar('Abas 02 e 03 consultam a API SAR para classificação, enquadramento e RTI. A Aba 04 permite lançar e verificar a topologia. Dimensionamento hidráulico ainda não implementado.');
+    avisar('Abas 02 e 03 consultam a API SAR para classificação, enquadramento e RTI. A Aba 04 permite lançar a rede e calcular um cenário ramificado pelo motor hidráulico SAR.');
   });
   document.addEventListener('click',e=>{
     if(!$('sar-mais').contains(e.target))$('sar-mais').open=false;
