@@ -11,7 +11,7 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_E1Oxs2VdHcNrVbb7yIGnsg_zd6EYMvM';
 const campos=['tipo','esguicho','k','volume','expedicao','vazao','pressao','diam_esguicho','diam_mangueira','quantidade'];
 const personalizadosEditaveis=['expedicao','vazao','pressao','diam_esguicho','diam_mangueira'];
 let clientPromise=null, resposta=null, configuracoes=[], atual=null, seq=0, calculando=false, assinatura='', manualSalvo=[];
-let selecoesSalvas=[], extrasSalvos=[], listaCatalogo=[];
+let selecoesSalvas=[], extrasSalvos=[], listaCatalogo=[], esguichosSalvos=new Map();
 const br=n=>n===null||n===undefined||n===''?'':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
 const toNumber=v=>{const s=String(v??'').trim();if(!s)return null;const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return Number.isFinite(n)?n:null;};
 const sel=()=>configuracoes.find(c=>c.id===atual);
@@ -50,7 +50,7 @@ function reconstituir(result){
   if(presentes.length)autom.push(...presentes);
   else if(itens.length)autom.push(itens[0]);
  }
- for(const c of autom){const old=antigos.get(c.id);if(old)c.esguicho=old.esguicho||'';}
+ for(const c of autom){const old=antigos.get(c.id);if(old)c.esguicho=old.esguicho||'';else if(esguichosSalvos.has(c.id))c.esguicho=esguichosSalvos.get(c.id);}
  // Reconstituir cópias de configurações automáticas para esguichos distintos,
  // atualizando SEMPRE os parâmetros normativos a partir da resposta do motor.
  const outros=[...configuracoes.filter(c=>c.kind==='auto' && c.source_id && c.id!==c.source_id),...extrasSalvos];
@@ -63,23 +63,30 @@ function reconstituir(result){
  const salvos=manualSalvo.filter(x=>!custom.some(y=>y.id===x.id));
  configuracoes=[...autom,...custom,...salvos];manualSalvo=[];extrasSalvos=[];
  if(!configuracoes.some(c=>c.id===atual))atual=configuracoes[0]?.id||null;
- selecoesSalvas=[];
+ selecoesSalvas=[];esguichosSalvos.clear();
  $('h3-adicionar-auto').disabled=!disponiveis.length;
 }
+function dnEsguicho(valor){
+ const raw=String(valor??'').trim().toLowerCase();
+ const dn=/^(?:dn\s*)?(40|65)(?:[.,]0+)?(?:\s*mm)?$/.exec(raw)?.[1];
+ if(dn)return Number(dn);
+ if(/1\s*[. -]?\s*[½]|1\s*[. -]?\s*1\/2/.test(raw))return 40;
+ if(/2\s*[. -]?\s*[½]|2\s*[. -]?\s*1\/2/.test(raw))return 65;
+ return null;
+}
 function montarEsquichos(c){
- const el=$('h3-esguicho');const anterior=c.esguicho||'';
- el.replaceChildren(opt(listaCatalogo.length?'-- Selecione o esguicho cadastrado --':'-- Nenhum esguicho cadastrado no Cadastro Central --',''));
- for(const e of listaCatalogo){
-  const raw=String(e.diametro_nominal??'').trim().toLowerCase();
-  const dn=/^(?:dn\s*)?(40|65)(?:\s*mm)?$/.exec(raw)?.[1]||(/1\s*[. -]?\s*[½]|1\s*[. -]?\s*1\/2/.test(raw)?'40':/2\s*[. -]?\s*[½]|2\s*[. -]?\s*1\/2/.test(raw)?'65':null);
+ const el=$('h3-esguicho'), anterior=String(c.esguicho||''), requerido=dnEsguicho(c.data?.diam_esguicho);
+ const permitidos=requerido?listaCatalogo.filter(e=>dnEsguicho(e.diametro_nominal)===requerido):[];
+ el.replaceChildren(opt(!requerido?'-- Defina o DN do esguicho --':permitidos.length?'-- Selecione o esguicho cadastrado --':`-- Nenhum esguicho DN${requerido} cadastrado --`,''));
+ for(const e of permitidos){
   const name=e.nome||'Esguicho '+e.equipamento_id;
   const fabricante=/^Parin\b/i.test(name)?'Parin':name.split(' · ')[0];
-  const label=dn?`Esguicho regulável DN${dn} (${dn==='40'?'1½':'2½'}") ${fabricante}`:name;
-  el.append(opt(label,e.id));
+  el.append(opt(`Esguicho regulável DN${requerido} (${requerido===40?'1½':'2½'}") ${fabricante}`,e.id));
  }
- if(listaCatalogo.some(e=>e.id===anterior))el.value=anterior;
- el.disabled=listaCatalogo.length===0;
- const cadastrado=listaCatalogo.find(e=>e.id===el.value);
+ if(permitidos.some(e=>String(e.id)===anterior))el.value=anterior;
+ else if(listaCatalogo.length&&requerido)c.esguicho='';
+ el.disabled=permitidos.length===0;
+ const cadastrado=permitidos.find(e=>String(e.id)===el.value);
  $('h3-k').value=cadastrado?.k_lmin_mca!=null?br(cadastrado.k_lmin_mca)+' (L/min/√mca)':cadastrado?.k_lmin_bar!=null?br(cadastrado.k_lmin_bar)+' (L/min/√bar)':'';
 }
 function cards(){
@@ -170,13 +177,14 @@ function aplicar(dados){
  // Corrigir prefixo duplo sem carregar dados não verificados de classificação antiga.
  for(const c of manualSalvo){c.id='custom:'+c.id.replace(/^(custom:)+/,'');}
  configuracoes=[...manualSalvo];manualSalvo=[];
+ esguichosSalvos=new Map(dados.automaticas.filter(o=>o&&typeof o.id==='string').map(o=>[o.id,String(o.esguicho||'').slice(0,100)]));
  selecoesSalvas=dados.automaticas.filter(o=>o&&typeof o.id==='string'&&!o.id.startsWith('auto-extra:')).map(o=>o.id);
  extrasSalvos=dados.automaticas.filter(o=>o&&typeof o.id==='string'&&o.id.startsWith('auto-extra:')&&typeof o.source_id==='string')
     .slice(0,60).map(o=>({id:o.id.slice(0,100),source_id:o.source_id.slice(0,150),esguicho:String(o.esguicho||'').slice(0,100)}));
  seq=Math.max(seq,configuracoes.length);
  resposta=null;assinatura='';atual=configuracoes[0]?.id||null;mostrar();
 }
-function novo(){resposta=null;assinatura='';configuracoes=[];manualSalvo=[];selecoesSalvas=[];extrasSalvos=[];listaCatalogo=[];atual=null;seq=0;$('h3-pendencias').replaceChildren();aviso('');mostrar();}
+function novo(){resposta=null;assinatura='';configuracoes=[];manualSalvo=[];selecoesSalvas=[];extrasSalvos=[];listaCatalogo=[];esguichosSalvos.clear();atual=null;seq=0;$('h3-pendencias').replaceChildren();aviso('');mostrar();}
 $('h3-atualizar').addEventListener('click',()=>atualizar(true));
 $('h3-adicionar-auto').addEventListener('click',adicionarAuto);
 $('h3-adicionar-personalizada').addEventListener('click',criarPersonalizada);
@@ -188,7 +196,7 @@ $('h3-excluir').addEventListener('click',()=>{
  atual=configuracoes[0]?.id||null;mostrar();
 });
 $('h3-esguicho').addEventListener('change',()=>{const c=sel();if(!c)return;c.esguicho=$('h3-esguicho').value;if(c.kind==='custom')c.validated=false;montarEsquichos(c);});
-for(const f of personalizadosEditaveis){$('h3-'+f).addEventListener('input',e=>{const c=sel();if(c?.kind!=='custom')return;c.data[f]=e.target.value;c.validated=false;$('h3-validacao').textContent='Parâmetros alterados; verificação pendente.';});}
+for(const f of personalizadosEditaveis){$('h3-'+f).addEventListener('input',e=>{const c=sel();if(c?.kind!=='custom')return;c.data[f]=e.target.value;c.validated=false;if(f==='diam_esguicho')montarEsquichos(c);$('h3-validacao').textContent='Parâmetros alterados; verificação pendente.';});}
 $('h3-nome').addEventListener('input',e=>{const c=sel();if(c?.kind!=='custom')return;c.nome=e.target.value.slice(0,120);cards();});
 $('h3-ref').addEventListener('change',e=>{const c=sel();if(c?.kind!=='custom')return;c.ref=e.target.value;cards();});
 $('h3-validar').addEventListener('click',async()=>{

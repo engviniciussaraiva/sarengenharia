@@ -135,7 +135,7 @@
 .flow-info{font-size:10px;font-weight:550;color:#496e61;white-space:normal;line-height:1.4;max-width:250px;}
 .flow-info.warn{color:#8c6d32;}
 .svg-flow-arrow{pointer-events:none;}
-.svg-flow-arrow path{stroke:#f9fcf9;stroke-width:1.15px;fill:#16769b;stroke-linejoin:round;}
+.svg-flow-arrow path{stroke:#16769b;stroke-width:1.2px;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;}
 .svg-seg-label{pointer-events:none;}
 .svg-seg-label .svg-label{font-size:9px;}
 .svg-seg-label .svg-secondary{font-size:8px;}
@@ -998,14 +998,14 @@ function desenharSetaFluxo(root,segmento,orientacao){
  const a=project(inicio),b=project(fim),dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
  if(L<35)return; // espaco insuficiente para desenhar uma seta legivel
  const ux=dx/L,uy=dy/L;
- const cx=a.x+dx*.58,cy=a.y+dy*.58;
+ // Separate the arrow from the pipe, independent of the direction of the flow.
+ const nx=-uy,ny=ux,offset=12;
+ const cx=a.x+dx*.58+nx*offset,cy=a.y+dy*.58+ny*offset;
  const p=(x,y)=>`${x.toFixed(2)} ${y.toFixed(2)}`;
- const aX=cx+ux*6,aY=cy+uy*6;
- const baseX=cx-ux*5,baseY=cy-uy*5;
- const px=-uy*3.7,py=ux*3.7;
+ const tipX=cx+ux*11,tipY=cy+uy*11,baseX=tipX-ux*6,baseY=tipY-uy*6;
  const g=svgel('g',{class:'svg-flow-arrow','data-flow-edge':segmento.id,'data-flow-from':orientacao.from,'data-flow-to':orientacao.to});
  g.append(svgel('title',{},`Sentido previsto (topologia): ${orientacao.from} → ${orientacao.to}. Confirmar pelo cálculo hidráulico.`));
- g.append(svgel('path',{d:`M ${p(aX,aY)} L ${p(baseX+px,baseY+py)} L ${p(baseX-px,baseY-py)} Z`}));
+ g.append(svgel('path',{d:`M ${p(cx-ux*11,cy-uy*11)} L ${p(tipX,tipY)} M ${p(baseX+nx*3,baseY+ny*3)} L ${p(tipX,tipY)} L ${p(baseX-nx*3,baseY-ny*3)}`}));
  root.append(g);
 }
 function atualizarLegendaFluxo(flow){

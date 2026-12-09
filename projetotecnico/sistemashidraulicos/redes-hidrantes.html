@@ -275,7 +275,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
   <div class="sar-modulo-acoes" aria-label="Ações do estudo">
     <button type="button" class="sar-modulo-botao" id="sar-novo">Novo</button>
     <button type="button" class="sar-modulo-botao" id="sar-abrir">Abrir JSON</button>
-    <button type="button" class="sar-modulo-botao destaque" id="sar-salvar">Salvar JSON</button>
+    <button type="button" class="sar-modulo-botao destaque" id="sar-salvar">Salvar JSON</button><button type="button" class="sar-modulo-botao" id="sar-salvar-como">Salvar como</button>
     <details class="sar-modulo-menu" id="sar-mais">
       <summary class="sar-modulo-botao" aria-label="Mais ações">Mais ▾</summary>
       <div class="sar-modulo-menu-conteudo">
@@ -436,7 +436,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 </section>
 <section id="aba4" class="aba" aria-label="Rede Isométrica — Aba 04">
   <iframe id="sar-aba04-frame"
-    src="redes-hidrantes-aba04.html?v=3a"
+    src="redes-hidrantes-aba04.html?v=3b1"
     title="SAR — Ambiente de lançamento da Rede Isométrica"
     loading="eager"
     referrerpolicy="same-origin"></iframe>
@@ -502,9 +502,9 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 })();
 </script>
 <script src="../../../js/redes-hidrantes-aba02.js" defer></script>
-<script src="../../../js/redes-hidrantes-aba03.js?v=3a" defer></script>
+<script src="../../../js/redes-hidrantes-aba03.js?v=3b1" defer></script>
 <script src="../../../js/redes-hidrantes-aba04.js" defer></script>
-<script src="../../../js/redes-hidrantes-motor.js?v=3a" defer></script>
+<script src="../../../js/redes-hidrantes-motor.js?v=3b1" defer></script>
 <script>
 // Integração preparada para futura barra de ferramentas PADRÃO do SAR.
 // Nenhum botão ou mensagem de JSON nesta aba; apenas métodos internos acessíveis pelo futuro cabeçalho.
@@ -519,7 +519,8 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
       edificacoes:window.SARHidrantesEdificacoes.coletar(),
       configuracoes:window.SARHidrantesConfiguracoes?.coletar?.()||null,
       rede:window.SARHidrantesRede?.coletar?.()||null,
-      resultados:null // dimensionamento hidráulico será implementado em etapa própria
+      criteriosMotor:window.SARHidrantesMotor?.coletarCriterios?.()||null,
+      resultados:null // resultados devem ser recalculados após abertura do estudo
     };
   }
   function normalizar(conteudo){
@@ -541,18 +542,29 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
     window.SARHidrantesReferencia.aplicar(dados.referenciaProjeto);
     window.SARHidrantesConfiguracoes?.aplicar?.(dados.configuracoes||null);
     window.SARHidrantesRede?.aplicar?.(dados.rede||null);
+    window.SARHidrantesMotor?.aplicarCriterios?.(dados.criteriosMotor||null);
     return dados;
   }
   function nomeSeguro(t){
     return String(t||'projeto-avulso').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,75)||'projeto-avulso';
   }
-  async function salvarArquivo(){
+  let arquivoAtual=null;
+  async function salvarArquivo(como=false){
     // O comando é acionado diretamente pelo clique; não aguardar chamadas de rede
     // antes de abrir o seletor nativo (exigência de ativação do navegador).
     const dados=coletar();
     const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json;charset=utf-8'});
     const sugerido='SAR_Hidrantes_'+nomeSeguro(dados.referenciaProjeto.referencia||dados.referenciaProjeto.obra)+'.json';
 
+    if(!como&&arquivoAtual){
+      // Reutiliza o handle da sessão; nunca adivinha a pasta a partir de um nome.
+      let perm=await arquivoAtual.queryPermission({mode:'readwrite'});
+      if(perm!=='granted')perm=await arquivoAtual.requestPermission({mode:'readwrite'});
+      if(perm!=='granted')throw new Error('Permissão de gravação negada. Use Salvar como.');
+      const gravacao=await arquivoAtual.createWritable();
+      try{await gravacao.write(blob);await gravacao.close();}catch(e){try{await gravacao.abort();}catch(_){}throw e;}
+      return true;
+    }
     if(typeof window.showSaveFilePicker==='function'){
       let arquivo;
       try{
@@ -570,7 +582,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
         const gravacao=await arquivo.createWritable();
         try{await gravacao.write(blob);await gravacao.close();}
         catch(erro){try{await gravacao.abort();}catch(_){/* falha já será comunicada */}throw erro;}
-        return true;
+        arquivoAtual=arquivo;return true;
       }
     }
 
@@ -585,15 +597,22 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
     a.href=url;a.download=nomeFinal;
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),5000);
-    return true;
+    arquivoAtual=null;return true;
   }
   const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;
   input.setAttribute('aria-label','Selecionar estudo SAR JSON');document.body.appendChild(input);
   async function carregarArquivo(file){
     if(!file||file.size>5_000_000)throw new Error('Arquivo ausente ou superior a 5 MB.');
-    return aplicar(await file.text());
+    const dados=aplicar(await file.text());arquivoAtual=null;return dados;
   }
-  function abrirArquivo(){input.value='';input.click();}
+  async function abrirArquivo(){
+    if(typeof window.showOpenFilePicker==='function'){
+      try{const [handle]=await window.showOpenFilePicker({multiple:false,types:[{description:'Estudo SAR JSON',accept:{'application/json':['.json']}}]});
+        await carregarArquivo(await handle.getFile());arquivoAtual=handle;window.SARCabecalhoModulo?.avisar('Estudo JSON carregado. Salvar atualizará o mesmo arquivo quando autorizado.');return;
+      }catch(e){if(e?.name==='AbortError')return;if(!['SecurityError','NotAllowedError'].includes(e?.name)){window.SARCabecalhoModulo?.avisar(e.message,true);return;}}
+    }
+    input.value='';input.click();
+  }
   input.addEventListener('change',async e=>{
     const file=e.target.files?.[0];if(!file)return;
     try{
@@ -605,6 +624,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
     }finally{input.value='';}
   });
   function novo(){
+    arquivoAtual=null;
     const vazios=Object.fromEntries(
       ['cliente','cpfCnpj','endereco','estado','municipio','referencia','projetoCobom','data','obra','areaConstruidaTotal','rt','crea','art','notas'].map(k=>[k,''])
     );
@@ -616,6 +636,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
     window.SARHidrantesReferencia.aplicar(vazios);
     window.SARHidrantesConfiguracoes?.novo?.();
     window.SARHidrantesRede?.novo?.();
+    window.SARHidrantesMotor?.aplicarCriterios?.(null);
     document.querySelector('[data-tab="aba1"]')?.click();
   }
   window.SARHidrantesEstudo=Object.freeze({coletar,aplicar,salvarArquivo,abrirArquivo,carregarArquivo,novo});
@@ -639,12 +660,16 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
   }
   window.SARCabecalhoModulo=Object.freeze({avisar});
   $('sar-salvar').addEventListener('click',async()=>{
-    const botao=$('sar-salvar');botao.disabled=true;
+    const botao=$('sar-salvar');botao.disabled=true;$('sar-salvar-como').disabled=true;
     try{
       const salvo=await window.SARHidrantesEstudo.salvarArquivo();
       if(salvo)avisar('Estudo JSON salvo. Abas 01 a 04 incluídas.');
     }catch(e){avisar(e.message||'Erro ao salvar o estudo.',true)}
-    finally{botao.disabled=false;}
+    finally{botao.disabled=false;$('sar-salvar-como').disabled=false;}
+  });
+  $('sar-salvar-como').addEventListener('click',async()=>{
+    const b=$('sar-salvar-como');b.disabled=true;$('sar-salvar').disabled=true;
+    try{if(await window.SARHidrantesEstudo.salvarArquivo(true))avisar('Estudo JSON salvo.');}catch(e){avisar(e.message||'Erro ao salvar.',true);}finally{b.disabled=false;$('sar-salvar').disabled=false;}
   });
   $('sar-abrir').addEventListener('click',()=>{
     if(!confirm('Abrir arquivo JSON? Os dados atuais das Abas 01 a 04 serão substituídos.'))return;
