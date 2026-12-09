@@ -86,7 +86,7 @@ function quickConfigs(g,cat){
   const e=cat.esguichos.find(x=>String(x.id)===String(ref?.equipamento_id))||cat.esguichos.find(x=>id&&String(x.id)===String(id));
   if(!e)throw Error(h.id+': selecione o esguicho na Aba 03.');
   if(norm(c.expedicao)!=='simples')throw Error(h.id+': expedição não simples; utilize cálculo avançado.');
-  result.set(c.id,{id:c.id,expedicao:c.expedicao,mangueiraDN:c.mangueiraDN,diam_esguicho:c.data?.diam_esguicho,vazao:c.vazao,pressao:c.pressao,esguicho_id:e.id,norma:c.data?.norma||'Critério do projetista'});
+  result.set(c.id,{id:c.id,expedicao:c.expedicao,mangueiraDN:c.mangueiraDN,diam_esguicho:c.data?.diam_esguicho,vazao:c.vazao,pressao:c.pressao,esguicho_id:e.id,tipo:c.tipo,reserva_pendente:!!c.data?.reserva_pendente,norma:c.data?.norma||'Critério do projetista'});
  }
  return [...result.values()];
 }
