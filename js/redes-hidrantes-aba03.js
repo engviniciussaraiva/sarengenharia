@@ -133,7 +133,7 @@ async function atualizarInterno(forcar=false){
  const dados=dadosAba02(),assin=JSON.stringify(dados);
  if(!forcar&&resposta&&assin===assinatura){atualizarAcionamento();return;}
  if(!dados.edificacoes.length){resposta=null;assinatura='';configuracoes=configuracoes.filter(c=>c.kind==='custom');$('h3-pendencias').replaceChildren();mostrar();aviso('Cadastre a edificação e a ocupação na Aba 02 para obter os parâmetros automáticos.');return;}
- if(dados.uf!=='SP'){aviso('A configuração automática está disponível somente para SP — IT 22/2025. Preencha a UF na Aba 01.',true);return;}
+ if(dados.uf!=='SP'){aviso('A configuração automática está disponível somente para SP — IT 22. Preencha a UF na Aba 01.',true);return;}
  calculando=true;$('h3-atualizar').disabled=true;aviso('Consultando os bancos de enquadramento, sistemas e reserva no Railway...');
  try{
   const inicio=performance.now();const r=await enviar('obter_configuracoes',dados);const duracao=((performance.now()-inicio)/1000).toLocaleString('pt-BR',{maximumFractionDigits:2});
