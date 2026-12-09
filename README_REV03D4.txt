@@ -1,0 +1,1 @@
+Frontend de origem confirmado por GitHub (motor cb2220aa87e4ef86f5a4d94d310a6387fe4a958f; HTML 5b23fa414ad0d1a4b31afd7fb6f3721fa477419b). Atualiza rótulos e nota de alcance após confirmação do novo backend. Sintaxe JS validada; teste visual em produção pendente. Recalcular JSON antigo.
