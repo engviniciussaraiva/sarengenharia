@@ -80,14 +80,30 @@ function montarEsquichos(c){
  el.replaceChildren(opt(!requerido?'-- Defina o DN do esguicho --':permitidos.length?'-- Selecione o esguicho cadastrado --':`-- Nenhum esguicho DN${requerido} cadastrado --`,''));
  for(const e of permitidos){
   const name=e.nome||'Esguicho '+e.equipamento_id;
-  const fabricante=/^Parin\b/i.test(name)?'Parin':name.split(' · ')[0];
-  el.append(opt(`Esguicho regulável DN${requerido} (${requerido===40?'1½':'2½'}") ${fabricante}`,e.id));
+  const fabricante=e.fabricante||name.split(' · ')[0];
+  const label=`Esguicho regulável DN${requerido} (${requerido===40?'1½':requerido===65?'2½':requerido===25?'1':requerido}\") ${fabricante}`;
+  const o=opt(label+(e.descricao_configuracao?' · '+(e.modelo||'')+' · '+e.descricao_configuracao:'')+(e.disponivel_calculo===false?' — pendente de validação':''),e.id);
+  o.disabled=e.disponivel_calculo===false; if(o.disabled)o.title=e.pendencia_desempenho||'Dados pendentes';el.append(o);
  }
  if(permitidos.some(e=>String(e.id)===anterior))el.value=anterior;
  else if(listaCatalogo.length&&requerido)c.esguicho='';
  el.disabled=permitidos.length===0;
  const cadastrado=permitidos.find(e=>String(e.id)===el.value);
- $('h3-k').value=cadastrado?.k_lmin_mca!=null?br(cadastrado.k_lmin_mca)+' (L/min/√mca)':cadastrado?.k_lmin_bar!=null?br(cadastrado.k_lmin_bar)+' (L/min/√bar)':'';
+ $('h3-k').value=cadastrado?.forma_dimensionamento==='curva_hidraulica'?'Variável conforme curva':cadastrado?.k_lmin_mca!=null?br(cadastrado.k_lmin_mca)+' (L/min/√mca)':cadastrado?.k_lmin_bar!=null?br(cadastrado.k_lmin_bar)+' (L/min/√bar)':'';
+ let host=$('sar-comparador-esguichos');
+ if(!host){host=document.createElement('div');host.id='sar-comparador-esguichos';host.style.cssText='grid-column:1/-1;padding:8px 0;';const field=el.closest('.h3-field')||el.parentElement;field.append(host);}
+ host.replaceChildren();
+ const btn=document.createElement('button');btn.type='button';btn.textContent='Comparar desempenho dos esguichos';btn.style.cssText='padding:6px 10px;background:#14553b;color:white;border:0;border-radius:4px;cursor:pointer;';
+ const len=document.createElement('select');len.setAttribute('aria-label','Comprimento de mangueira para comparação');len.append(new Option('30 m','30'),new Option('60 m (condição específica)','60'));len.style.margin='0 8px';
+ const out=document.createElement('div');out.style.cssText='margin-top:6px;overflow:auto;font-size:12px;';host.append(btn,len,out);
+ if(cadastrado?.disponivel_calculo===false){out.textContent=cadastrado.pendencia_desempenho||'Esguicho pendente de validação; escolha outro modelo.';}
+ btn.disabled=!requerido||![40,65].includes(Number(c.data?.diam_mangueira));
+ btn.addEventListener('click',async()=>{btn.disabled=true;out.textContent='Consultando motor hidráulico…';try{
+  const r=await enviar('prever_esguichos',{dn:requerido,mangueira_comprimento_m:Number(len.value),mangueira_di_mm:Number(c.data.diam_mangueira)===40?38.1:63.5,vazao_min_lpm:toNumber(c.data.vazao),pressao_min_saida_valvula_mca:toNumber(c.data.pressao)},'/api/incendio/hidrantes/rede');
+  if(!out.isConnected)return;out.replaceChildren();const note=document.createElement('p');note.textContent=r.premissa;out.append(note);
+  const table=document.createElement('table');table.style.cssText='border-collapse:collapse;width:100%;';const tr=document.createElement('tr');for(const h of ['Modelo / jato','Q L/min','P esguicho mca','hf mangueira mca','P válvula mca','K L/min/√mca','Situação']){const th=document.createElement('th');th.textContent=h;th.style.padding='4px';tr.append(th);}table.append(tr);
+  for(const d of r.resultados||[]){const tr=document.createElement('tr');for(const v of [d.nome,br(d.vazao_lpm)||'—',br(d.pressao_esguicho_mca)||'—',br(d.perda_mangueira_mca)||'—',br(d.pressao_saida_valvula_mca)||'—',d.k_lmin_mca==null?'—':br(d.k_lmin_mca)+(d.k_tipo==='efetivo no ponto'?' *':''),d.status]){const td=document.createElement('td');td.textContent=v;td.style.cssText='padding:4px;border-bottom:1px solid #ddd';tr.append(td);}table.append(tr);}out.append(table);const n=document.createElement('p');n.textContent='* K efetivo no ponto de operação, não constante declarada.';out.append(n);
+ }catch(e){out.textContent=e.message;}finally{btn.disabled=false;}});
 }
 function cards(){
  const holder=$('h3-cards');holder.replaceChildren();
@@ -230,7 +246,7 @@ function listarParaRede(){
 }
 window.SARHidrantesConfiguracoes=Object.freeze({coletar,aplicar,novo,atualizar,listarParaRede,clienteCadastro:cliente,
  solicitarMotor:(operacao,dados)=>{
-  if(!['listar_bibliotecas','calcular_rede','calcular_cenarios','calcular_automatico'].includes(operacao))throw new Error('Operação hidráulica inválida.');
+  if(!['listar_bibliotecas','calcular_rede','calcular_cenarios','calcular_automatico','prever_esguichos'].includes(operacao))throw new Error('Operação hidráulica inválida.');
   return enviar(operacao,dados,'/api/incendio/hidrantes/rede');
  }
 });
