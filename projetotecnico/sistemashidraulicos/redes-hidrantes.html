@@ -429,9 +429,10 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
  <p class="h3-validacao" id="h3-validacao"></p></div>
  <p class="h3-validacao" id="h3-validacao-auto"></p>
 </div>
+ <div class="h3-field" style="max-width:720px;margin:12px 0 18px"><label for="h3-acionamento">Tipo de acionamento do conjunto motobomba</label><select id="h3-acionamento"><option value="">— Definir —</option><option value="manual">Manual por botoeiras (quando permitido)</option><option value="jockey">Automático por pressostatos com bomba Jockey</option></select><small id="h3-acionamento-info">Para mais de seis saídas, prever Jockey conforme critério aplicável; RTI elevada e demais exceções serão verificadas na configuração do reservatório.</small></div>
 <section class="h3-configs" aria-label="Configurações cadastradas na rede">
  <div class="h3-cartoes-cabecalho"><h3>Configurações cadastradas na rede</h3><div class="h3-botoes"><button type="button" class="h3-action" id="h3-adicionar-auto">+ Adicionar outra configuração</button><button type="button" class="h3-action custom" id="h3-adicionar-personalizada">+ Adicionar configuração personalizada</button></div></div>
- <div class="h3-field" style="max-width:560px;margin:12px 0"><label for="h3-acionamento">Tipo de acionamento da rede</label><select id="h3-acionamento"><option value="">— Definir —</option><option value="manual">Manual por botoeiras (quando permitido)</option><option value="jockey">Automático por pressostatos com bomba Jockey</option></select><small id="h3-acionamento-info">Para mais de seis saídas, prever Jockey conforme critério aplicável; RTI elevada e demais exceções serão verificadas na configuração do reservatório.</small></div><div class="h3-cards" id="h3-cards"></div><div class="h3-botoes" style="justify-content:space-between;margin-top:12px"><p class="h3-validacao" id="h3-status"></p><button type="button" class="h3-action danger" id="h3-excluir" hidden>Excluir configuração selecionada</button></div>
+<div class="h3-cards" id="h3-cards"></div><div class="h3-botoes" style="justify-content:space-between;margin-top:12px"><p class="h3-validacao" id="h3-status"></p><button type="button" class="h3-action danger" id="h3-excluir" hidden>Excluir configuração selecionada</button></div>
 </section>
 </section>
 <section id="aba4" class="aba" aria-label="Rede Isométrica — Aba 04">
@@ -502,9 +503,9 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 })();
 </script>
 <script src="../../../js/redes-hidrantes-aba02.js" defer></script>
-<script src="../../../js/redes-hidrantes-aba03.js?v=3b2" defer></script>
+<script src="../../../js/redes-hidrantes-aba03.js?v=3b3" defer></script>
 <script src="../../../js/redes-hidrantes-aba04.js" defer></script>
-<script src="../../../js/redes-hidrantes-motor.js?v=3b2" defer></script>
+<script src="../../../js/redes-hidrantes-motor.js?v=3b3" defer></script>
 <script>
 // Integração preparada para futura barra de ferramentas PADRÃO do SAR.
 // Nenhum botão ou mensagem de JSON nesta aba; apenas métodos internos acessíveis pelo futuro cabeçalho.
@@ -520,7 +521,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
       configuracoes:window.SARHidrantesConfiguracoes?.coletar?.()||null,
       rede:window.SARHidrantesRede?.coletar?.()||null,
       criteriosMotor:window.SARHidrantesMotor?.coletarCriterios?.()||null,
-      resultados:null // resultados devem ser recalculados após abertura do estudo
+      resultados:window.SARHidrantesMotor?.coletarResultados?.()||null
     };
   }
   function normalizar(conteudo){
@@ -543,6 +544,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
     window.SARHidrantesConfiguracoes?.aplicar?.(dados.configuracoes||null);
     window.SARHidrantesRede?.aplicar?.(dados.rede||null);
     window.SARHidrantesMotor?.aplicarCriterios?.(dados.criteriosMotor||null);
+    window.SARHidrantesMotor?.aplicarResultados?.(dados.resultados||null);
     return dados;
   }
   function nomeSeguro(t){
@@ -602,7 +604,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
   const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;
   input.setAttribute('aria-label','Selecionar estudo SAR JSON');document.body.appendChild(input);
   async function carregarArquivo(file){
-    if(!file||file.size>5_000_000)throw new Error('Arquivo ausente ou superior a 5 MB.');
+    if(!file||file.size>20_000_000)throw new Error('Arquivo ausente ou superior a 20 MB.');
     const dados=aplicar(await file.text());arquivoAtual=null;return dados;
   }
   async function abrirArquivo(){
@@ -663,7 +665,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
     const botao=$('sar-salvar');botao.disabled=true;$('sar-salvar-como').disabled=true;
     try{
       const salvo=await window.SARHidrantesEstudo.salvarArquivo();
-      if(salvo)avisar('Estudo JSON salvo. Abas 01 a 04 incluídas.');
+      if(salvo)avisar('Estudo JSON salvo. Dados do estudo, critérios e resultado automático disponível incluídos.');
     }catch(e){avisar(e.message||'Erro ao salvar o estudo.',true)}
     finally{botao.disabled=false;$('sar-salvar-como').disabled=false;}
   });
@@ -672,13 +674,13 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
     try{if(await window.SARHidrantesEstudo.salvarArquivo(true))avisar('Estudo JSON salvo.');}catch(e){avisar(e.message||'Erro ao salvar.',true);}finally{b.disabled=false;$('sar-salvar').disabled=false;}
   });
   $('sar-abrir').addEventListener('click',()=>{
-    if(!confirm('Abrir arquivo JSON? Os dados atuais das Abas 01 a 04 serão substituídos.'))return;
+    if(!confirm('Abrir arquivo JSON? Os dados atuais do estudo serão substituídos.'))return;
     window.SARHidrantesEstudo.abrirArquivo();
   });
   $('sar-novo').addEventListener('click',()=>{
     if(!confirm('Iniciar novo estudo? Os dados atuais não salvos serão perdidos.'))return;
     window.SARHidrantesEstudo.novo();
-    avisar('Novo estudo iniciado. Abas 01 a 04 reiniciadas.');
+    avisar('Novo estudo iniciado. Dados e resultados reiniciados.');
   });
   $('sar-mais').querySelectorAll('[data-sar-aba]').forEach(botao=>{
     botao.addEventListener('click',()=>{
@@ -752,5 +754,5 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
  window.addEventListener('resize',medir);window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('sar-rede-foco')&&!document.querySelector('dialog[open]'))foco(false);});
  if(document.readyState==='complete')iniciar();else window.addEventListener('load',iniciar,{once:true});
 })();
-</script><script src="/js/sar.cadastro-rt.js?v=1" defer></script>
+</script><script src="/js/sar.cadastro-rt.js?v=2" defer></script>
 </body></html>

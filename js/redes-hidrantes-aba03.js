@@ -126,15 +126,17 @@ function mostrar(){
    (c.data.reserva_pendente?'RTI pendente: ocupação mista exige análise normativa.':c.data.volume==null?'RTI depende da vazão de cálculo ou regra especial.':'Reserva determinada pela tabela normativa.');
  cards();
 }
-async function atualizar(forcar=false){
+let atualizacaoPendente=null;
+function atualizar(forcar=false){if(atualizacaoPendente)return atualizacaoPendente;const p=atualizarInterno(forcar);atualizacaoPendente=p.finally(()=>{atualizacaoPendente=null;});return atualizacaoPendente;}
+async function atualizarInterno(forcar=false){
  if(calculando)return;
  const dados=dadosAba02(),assin=JSON.stringify(dados);
- if(!forcar&&resposta&&assin===assinatura){mostrar();return;}
+ if(!forcar&&resposta&&assin===assinatura){atualizarAcionamento();return;}
  if(!dados.edificacoes.length){resposta=null;assinatura='';configuracoes=configuracoes.filter(c=>c.kind==='custom');$('h3-pendencias').replaceChildren();mostrar();aviso('Cadastre a edificação e a ocupação na Aba 02 para obter os parâmetros automáticos.');return;}
  if(dados.uf!=='SP'){aviso('A configuração automática está disponível somente para SP — IT 22/2025. Preencha a UF na Aba 01.',true);return;}
  calculando=true;$('h3-atualizar').disabled=true;aviso('Consultando os bancos de enquadramento, sistemas e reserva no Railway...');
  try{
-  const r=await enviar('obter_configuracoes',dados);
+  const inicio=performance.now();const r=await enviar('obter_configuracoes',dados);const duracao=((performance.now()-inicio)/1000).toLocaleString('pt-BR',{maximumFractionDigits:2});
   // Evitar exibir resultados de uma edificação alterada enquanto a API respondia.
   if(fingerprint()!==assin){aviso('Os dados da Aba 02 foram modificados. Clique em Atualizar enquadramento.',true);return;}
   resposta=r;assinatura=assin;listaCatalogo=Array.isArray(r.catalogo_esguichos)?r.catalogo_esguichos:[];
@@ -144,7 +146,7 @@ async function atualizar(forcar=false){
   for(const t of alertas){const p=document.createElement('p');p.textContent=t;pend.append(p);}
   if(!listaCatalogo.length){const p=document.createElement('p');p.textContent='Cadastro Central sem esguichos disponíveis. O fator K permanece vazio até o cadastramento dos modelos.';pend.append(p);}
   if(!configuracoes.length)aviso('Nenhum enquadramento automático concluído. Consulte os avisos da Aba 03.',true);
-  else aviso(`Configurações carregadas pelo motor SAR: ${configuracoes.filter(c=>c.kind==='auto').length} automática(s).`);
+  else aviso(`Configurações carregadas pelo motor SAR: ${configuracoes.filter(c=>c.kind==='auto').length} automática(s) · consulta: ${duracao} s.`);
   mostrar();
  }catch(e){aviso(e.message||'Falha ao consultar motor SAR.',true);}
  finally{calculando=false;$('h3-atualizar').disabled=false;}
@@ -166,7 +168,7 @@ function adicionarAuto(){
  $('h3-adicionar-auto').disabled=!disponiveis.length;
 }
 function atualizarAcionamento(){const e=$('h3-acionamento');const g=window.SARHidrantesRede?.coletar?.();const hs=g?.nodes?.filter(n=>n.type==='H')||[];let saidas=0,pendente=false;for(const h of hs){const c=configuracoes.find(x=>x.id===h.configId);const exp=String(c?.data?.expedicao||'').trim().toLowerCase();if(exp==='simples')saidas++;else if(exp==='dupla')saidas+=2;else pendente=true;}const sp=window.SARHidrantesReferencia?.coletar?.()?.estado==='SP';const obrigatorio=sp&&!pendente&&saidas>6;const opt=e.querySelector('option[value="manual"]');opt.disabled=obrigatorio;if(obrigatorio)e.value='jockey';const n=$('h3-acionamento-info');if(n)n.textContent=pendente?'Quantidade de saídas a confirmar pelas configurações.':`${saidas} saída(s) identificada(s). ${obrigatorio?'Critério conservador SP: Jockey prevista; exceção de RTI elevada ainda não modelada.':'Jockey pode ser escolhida pelo projetista; conferir exigência aplicável.'}`;return e.value;}
-function coletar(){return {versao:1,acionamento:atualizarAcionamento(),automaticas:configuracoes.filter(c=>c.kind==='auto').map(c=>({id:c.id,source_id:c.source_id||c.id,esguicho:c.esguicho||''})),personalizadas:configuracoes.filter(c=>c.kind==='custom').map(c=>({id:c.id,nome:c.nome,ref:c.ref,esguicho:c.esguicho||'',data:{...c.data}}))};}
+function coletar(){return {versao:1,acionamento:atualizarAcionamento(),automaticas:resposta?configuracoes.filter(c=>c.kind==='auto').map(c=>({id:c.id,source_id:c.source_id||c.id,esguicho:c.esguicho||''})):[...selecoesSalvas.map(id=>({id,source_id:id,esguicho:esguichosSalvos.get(id)||''})),...extrasSalvos],personalizadas:configuracoes.filter(c=>c.kind==='custom').map(c=>({id:c.id,nome:c.nome,ref:c.ref,esguicho:c.esguicho||'',data:{...c.data}}))};}
 function aplicar(dados){
  if(dados==null){novo();return;}
  if(typeof dados!=='object'||dados.versao!==1||!Array.isArray(dados.personalizadas)||!Array.isArray(dados.automaticas)||dados.personalizadas.length>100)throw new Error('JSON: configurações da Aba 03 inválidas.');
