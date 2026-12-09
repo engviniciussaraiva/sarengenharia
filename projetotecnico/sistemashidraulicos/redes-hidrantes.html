@@ -436,12 +436,12 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 </section>
 <section id="aba4" class="aba" aria-label="Rede Isométrica — Aba 04">
   <iframe id="sar-aba04-frame"
-    src="redes-hidrantes-aba04.html?v=2c"
+    src="redes-hidrantes-aba04.html?v=3a"
     title="SAR — Ambiente de lançamento da Rede Isométrica"
     loading="eager"
     referrerpolicy="same-origin"></iframe>
 </section>
-<section id="aba6" class="aba"><p class="ed-source">Em desenvolvimento. Nenhum cálculo de conjunto motobomba é executado nesta tela.</p><h2>⚡ Conjunto Moto Bomba</h2><div class="linha"><div class="coluna"><label>Vazão de projeto (lpm):</label><input></div><div class="coluna"><label>Altura manométrica (m.c.a.):</label><input></div></div><div class="bloco"><b>Bomba principal</b><p class="muted">Área reservada para o conjunto moto bomba.</p></div></section>
+<section id="aba6" class="aba"><h2>⚡ Conjunto Moto Bomba</h2><p class="ed-source">REV03A — pré-dimensionamento teórico após cálculo rápido. Seleção comercial, NPSH e jockey ainda não implementados nesta aba.</p></section>
 <section id="aba5" class="aba"><h2>✏️ Memória de Cálculo</h2><table class="table"><thead><tr><th>Trecho</th><th>Vazão (lpm)</th><th>DN</th><th>Comprimento (m)</th><th>Perda (m.c.a.)</th><th>Velocidade (m/s)</th></tr></thead><tbody><tr><td colspan="6">Sem resultados</td></tr></tbody></table></section>
 <section id="aba7" class="aba"><h2>🧾 Memorial Descritivo</h2><div class="bloco"><p class="muted">Área reservada ao memorial descritivo.</p></div></section>
 <script>document.querySelectorAll('.topnav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.topnav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.aba').forEach(x=>x.classList.toggle('ativa',x.id===b.dataset.tab));}));</script>
@@ -502,9 +502,9 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 })();
 </script>
 <script src="../../../js/redes-hidrantes-aba02.js" defer></script>
-<script src="../../../js/redes-hidrantes-aba03.js?v=2a" defer></script>
+<script src="../../../js/redes-hidrantes-aba03.js?v=3a" defer></script>
 <script src="../../../js/redes-hidrantes-aba04.js" defer></script>
-<script src="../../../js/redes-hidrantes-motor.js?v=2a" defer></script>
+<script src="../../../js/redes-hidrantes-motor.js?v=3a" defer></script>
 <script>
 // Integração preparada para futura barra de ferramentas PADRÃO do SAR.
 // Nenhum botão ou mensagem de JSON nesta aba; apenas métodos internos acessíveis pelo futuro cabeçalho.

@@ -218,7 +218,7 @@ function listarParaRede(){
 }
 window.SARHidrantesConfiguracoes=Object.freeze({coletar,aplicar,novo,atualizar,listarParaRede,
  solicitarMotor:(operacao,dados)=>{
-  if(!['listar_bibliotecas','calcular_rede','calcular_cenarios'].includes(operacao))throw new Error('Operação hidráulica inválida.');
+  if(!['listar_bibliotecas','calcular_rede','calcular_cenarios','calcular_automatico'].includes(operacao))throw new Error('Operação hidráulica inválida.');
   return enviar(operacao,dados,'/api/incendio/hidrantes/rede');
  }
 });

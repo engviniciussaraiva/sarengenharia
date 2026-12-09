@@ -932,10 +932,12 @@ function preverSentidoDaAgua(){
  const disconnected=state.nodes.filter(n=>n.type==='H'&&!dist.has(n.id)).map(n=>n.id);
  return {arrows,reservoirs:sources,pumps:pumps.map(p=>p.targetId),inCycle,disconnected};
 }
+let calculadosSAR=new Map();
 function rotuloTrecho(root,t,pa,pb,isVertical,caixasOcupadas){
  const dx=pb.x-pa.x,dy=pb.y-pa.y,dist=Math.hypot(dx,dy);
  const midX=(pa.x+pb.x)/2,midY=(pa.y+pb.y)/2;
- const nome=t.id+' · '+(t.diam||'DN Auto');
+ const calc=calculadosSAR.get(t.id);
+ const nome=t.id+' · '+(calc?'DN '+calc.dn_mm+' ('+calc.dn_pol+'")':t.diam||'DN Auto');
  const dz=Number(t.desnivel)||0;
  const subtitulo=(isVertical?(dz>0?'↑ ':dz<0?'↓ ':''):'')+fmt(t.comprimento)+' m'+(!isVertical&&dz?' · Δz '+(dz>0?'+':'')+fmt(dz)+' m':'');
  const g=svgel('g',{class:'svg-seg-label','data-label-for':t.id});
@@ -1268,6 +1270,7 @@ function coletarRedeSAR(){
   meta:{...state.meta,edificacao_ativa:activeBuilding,fonte:'Aba 04 — SAR integrado'}});
 }
 function aplicarRedeSAR(rede){
+ calculadosSAR.clear();
  if(quick)cancelQuick(true);
  if(rede){verifyData(rede);state=structuredClone(rede);state.ids=state.ids||{H:0,N:0,B:0,R:0,T:0,E:0};rebuildIds();}
  else state=emptyState();
@@ -1277,7 +1280,8 @@ function aplicarRedeSAR(rede){
 }
 window.SARHidrantesAba04=Object.freeze({contexto:contextoSAR,coletar:coletarRedeSAR,
  aplicar:aplicarRedeSAR,novo:()=>aplicarRedeSAR(null),
- quantidade:()=>state.nodes.filter(n=>n.type==='H').length});
+ quantidade:()=>state.nodes.filter(n=>n.type==='H').length,
+ mostrarCalculo:rows=>{calculadosSAR=new Map((rows||[]).map(r=>[r.id,r]));renderSvg();}});
 
 
 // Ações discretas de edição, reutilizando a validação e a confirmação de exclusão existentes.
