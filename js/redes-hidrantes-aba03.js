@@ -165,10 +165,12 @@ function adicionarAuto(){
  configuracoes.push(proxima);atual=proxima.id;mostrar();
  $('h3-adicionar-auto').disabled=!disponiveis.length;
 }
-function coletar(){return {versao:1,automaticas:configuracoes.filter(c=>c.kind==='auto').map(c=>({id:c.id,source_id:c.source_id||c.id,esguicho:c.esguicho||''})),personalizadas:configuracoes.filter(c=>c.kind==='custom').map(c=>({id:c.id,nome:c.nome,ref:c.ref,esguicho:c.esguicho||'',data:{...c.data}}))};}
+function atualizarAcionamento(){const e=$('h3-acionamento');const g=window.SARHidrantesRede?.coletar?.();const hs=g?.nodes?.filter(n=>n.type==='H')||[];let saidas=0,pendente=false;for(const h of hs){const c=configuracoes.find(x=>x.id===h.configId);const exp=String(c?.data?.expedicao||'').trim().toLowerCase();if(exp==='simples')saidas++;else if(exp==='dupla')saidas+=2;else pendente=true;}const sp=window.SARHidrantesReferencia?.coletar?.()?.estado==='SP';const obrigatorio=sp&&!pendente&&saidas>6;const opt=e.querySelector('option[value="manual"]');opt.disabled=obrigatorio;if(obrigatorio)e.value='jockey';const n=$('h3-acionamento-info');if(n)n.textContent=pendente?'Quantidade de saídas a confirmar pelas configurações.':`${saidas} saída(s) identificada(s). ${obrigatorio?'Critério conservador SP: Jockey prevista; exceção de RTI elevada ainda não modelada.':'Jockey pode ser escolhida pelo projetista; conferir exigência aplicável.'}`;return e.value;}
+function coletar(){return {versao:1,acionamento:atualizarAcionamento(),automaticas:configuracoes.filter(c=>c.kind==='auto').map(c=>({id:c.id,source_id:c.source_id||c.id,esguicho:c.esguicho||''})),personalizadas:configuracoes.filter(c=>c.kind==='custom').map(c=>({id:c.id,nome:c.nome,ref:c.ref,esguicho:c.esguicho||'',data:{...c.data}}))};}
 function aplicar(dados){
  if(dados==null){novo();return;}
  if(typeof dados!=='object'||dados.versao!==1||!Array.isArray(dados.personalizadas)||!Array.isArray(dados.automaticas)||dados.personalizadas.length>100)throw new Error('JSON: configurações da Aba 03 inválidas.');
+ $('h3-acionamento').value=['manual','jockey'].includes(dados.acionamento)?dados.acionamento:'';
  manualSalvo=dados.personalizadas.map((d,i)=>{
    if(!d||typeof d!=='object'||typeof d.data!=='object')throw new Error('JSON: configuração personalizada inválida.');
    const clean={};for(const f of ['expedicao','vazao','pressao','diam_esguicho','diam_mangueira'])clean[f]=String(d.data[f]??'').slice(0,70);
@@ -184,7 +186,7 @@ function aplicar(dados){
  seq=Math.max(seq,configuracoes.length);
  resposta=null;assinatura='';atual=configuracoes[0]?.id||null;mostrar();
 }
-function novo(){resposta=null;assinatura='';configuracoes=[];manualSalvo=[];selecoesSalvas=[];extrasSalvos=[];listaCatalogo=[];esguichosSalvos.clear();atual=null;seq=0;$('h3-pendencias').replaceChildren();aviso('');mostrar();}
+function novo(){$('h3-acionamento').value='';resposta=null;assinatura='';configuracoes=[];manualSalvo=[];selecoesSalvas=[];extrasSalvos=[];listaCatalogo=[];esguichosSalvos.clear();atual=null;seq=0;$('h3-pendencias').replaceChildren();aviso('');mostrar();}
 $('h3-atualizar').addEventListener('click',()=>atualizar(true));
 $('h3-adicionar-auto').addEventListener('click',adicionarAuto);
 $('h3-adicionar-personalizada').addEventListener('click',criarPersonalizada);
@@ -206,7 +208,7 @@ $('h3-validar').addEventListener('click',async()=>{
  catch(e){c.validated=false;aviso(e.message,true);}
  finally{$('h3-validar').disabled=false;}
 });
-document.querySelector('[data-tab="aba3"]')?.addEventListener('click',()=>{setTimeout(()=>atualizar(),0);});
+document.querySelector('[data-tab="aba3"]')?.addEventListener('click',()=>{setTimeout(()=>{atualizar();atualizarAcionamento();},0);});$('h3-acionamento').addEventListener('change',atualizarAcionamento);
 // A Aba 04 recebe exclusivamente as configurações já definidas aqui.
 // Não reclassifica ocupações e não replica regras normativas no navegador.
 function listarParaRede(){
@@ -224,7 +226,7 @@ function listarParaRede(){
   data:{...c.data}
  }));
 }
-window.SARHidrantesConfiguracoes=Object.freeze({coletar,aplicar,novo,atualizar,listarParaRede,
+window.SARHidrantesConfiguracoes=Object.freeze({coletar,aplicar,novo,atualizar,listarParaRede,clienteCadastro:cliente,
  solicitarMotor:(operacao,dados)=>{
   if(!['listar_bibliotecas','calcular_rede','calcular_cenarios','calcular_automatico'].includes(operacao))throw new Error('Operação hidráulica inválida.');
   return enviar(operacao,dados,'/api/incendio/hidrantes/rede');

@@ -431,17 +431,17 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 </div>
 <section class="h3-configs" aria-label="Configurações cadastradas na rede">
  <div class="h3-cartoes-cabecalho"><h3>Configurações cadastradas na rede</h3><div class="h3-botoes"><button type="button" class="h3-action" id="h3-adicionar-auto">+ Adicionar outra configuração</button><button type="button" class="h3-action custom" id="h3-adicionar-personalizada">+ Adicionar configuração personalizada</button></div></div>
- <div class="h3-cards" id="h3-cards"></div><div class="h3-botoes" style="justify-content:space-between;margin-top:12px"><p class="h3-validacao" id="h3-status"></p><button type="button" class="h3-action danger" id="h3-excluir" hidden>Excluir configuração selecionada</button></div>
+ <div class="h3-field" style="max-width:560px;margin:12px 0"><label for="h3-acionamento">Tipo de acionamento da rede</label><select id="h3-acionamento"><option value="">— Definir —</option><option value="manual">Manual por botoeiras (quando permitido)</option><option value="jockey">Automático por pressostatos com bomba Jockey</option></select><small id="h3-acionamento-info">Para mais de seis saídas, prever Jockey conforme critério aplicável; RTI elevada e demais exceções serão verificadas na configuração do reservatório.</small></div><div class="h3-cards" id="h3-cards"></div><div class="h3-botoes" style="justify-content:space-between;margin-top:12px"><p class="h3-validacao" id="h3-status"></p><button type="button" class="h3-action danger" id="h3-excluir" hidden>Excluir configuração selecionada</button></div>
 </section>
 </section>
 <section id="aba4" class="aba" aria-label="Rede Isométrica — Aba 04">
   <iframe id="sar-aba04-frame"
-    src="redes-hidrantes-aba04.html?v=3b1"
+    src="redes-hidrantes-aba04.html?v=3b2"
     title="SAR — Ambiente de lançamento da Rede Isométrica"
     loading="eager"
     referrerpolicy="same-origin"></iframe>
 </section>
-<section id="aba6" class="aba"><h2>⚡ Conjunto Moto Bomba</h2><p class="ed-source">REV03A — pré-dimensionamento teórico após cálculo rápido. Seleção comercial, NPSH e jockey ainda não implementados nesta aba.</p></section>
+<section id="aba6" class="aba"><h2>⚡ Conjunto Moto Bomba</h2><p class="ed-source">REV03B2 — após o cálculo automático, confira a bomba ideal e as premissas de seleção, NPSH e Jockey. As verificações com dados do fabricante são preliminares.</p></section>
 <section id="aba5" class="aba"><h2>✏️ Memória de Cálculo</h2><table class="table"><thead><tr><th>Trecho</th><th>Vazão (lpm)</th><th>DN</th><th>Comprimento (m)</th><th>Perda (m.c.a.)</th><th>Velocidade (m/s)</th></tr></thead><tbody><tr><td colspan="6">Sem resultados</td></tr></tbody></table></section>
 <section id="aba7" class="aba"><h2>🧾 Memorial Descritivo</h2><div class="bloco"><p class="muted">Área reservada ao memorial descritivo.</p></div></section>
 <script>document.querySelectorAll('.topnav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.topnav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.aba').forEach(x=>x.classList.toggle('ativa',x.id===b.dataset.tab));}));</script>
@@ -502,9 +502,9 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 })();
 </script>
 <script src="../../../js/redes-hidrantes-aba02.js" defer></script>
-<script src="../../../js/redes-hidrantes-aba03.js?v=3b1" defer></script>
+<script src="../../../js/redes-hidrantes-aba03.js?v=3b2" defer></script>
 <script src="../../../js/redes-hidrantes-aba04.js" defer></script>
-<script src="../../../js/redes-hidrantes-motor.js?v=3b1" defer></script>
+<script src="../../../js/redes-hidrantes-motor.js?v=3b2" defer></script>
 <script>
 // Integração preparada para futura barra de ferramentas PADRÃO do SAR.
 // Nenhum botão ou mensagem de JSON nesta aba; apenas métodos internos acessíveis pelo futuro cabeçalho.
@@ -752,4 +752,5 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
  window.addEventListener('resize',medir);window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('sar-rede-foco')&&!document.querySelector('dialog[open]'))foco(false);});
  if(document.readyState==='complete')iniciar();else window.addEventListener('load',iniciar,{once:true});
 })();
-</script></body></html>
+</script><script src="/js/sar.cadastro-rt.js?v=1" defer></script>
+</body></html>
