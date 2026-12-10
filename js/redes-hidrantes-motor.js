@@ -45,7 +45,7 @@ function pumpValues(){return Object.fromEntries([...pumpHost?.querySelectorAll('
 function restorePumpValues(values){for(const e of pumpHost?.querySelectorAll('[data-pump-key]')||[]){const v=values?.[e.dataset.pumpKey];if(typeof v==='string'&&v.length<=100){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}}}
 function snapshot(){stale();if(!last?.r?.entrada_hidraulica||!last.cat)return null;return structuredClone({schema:'sar.hidrantes.resultado-salvo',versao:1,basis:studyBasis(),salvo_em:last.salvo_em||new Date().toISOString(),r:last.r,payload:last.payload,cat:last.cat,bomba:pumpValues()});}
 function restoreSnapshot(v){if(!v)return;try{if(v.schema!=='sar.hidrantes.resultado-salvo'||v.versao!==1||v.basis!==studyBasis()||!v.r?.analise_exaustiva_concluida||!Array.isArray(v.r.rede_comum)||!Array.isArray(v.cat?.tubos)||!Array.isArray(v.cat?.perdas)||!v.payload?.criterios)throw Error('Resultado salvo não corresponde aos dados do estudo.');clearResult();last={sig:signature(),basis:v.basis,historico:true,salvo_em:v.salvo_em,r:v.r,payload:v.payload,cat:v.cat};renderSaved(v.r,v.payload,v.cat);restorePumpValues(v.bomba);badge.textContent='Resultado salvo · recalcule para validar dados atuais';}catch(e){clearResult();window.SARCabecalhoModulo?.avisar('Resultado anterior não restaurado: '+e.message,true);}}
-function renderSaved(r,payload,cat){if(originalTable)originalTable.hidden=true;showMulti(resultHost,r,payload);renderAutoAudit(resultHost,r);renderPranchas(resultHost,r,cat);resultHost.prepend(create('p','Resultado histórico recuperado do JSON. Não foi recalculado nem validado com a biblioteca atual. Recalcule antes de utilizar em projeto.','sm-warn'));showPump(r,payload.criterios,cat);pumpHost?.prepend(create('p','Resultado histórico — confirme com novo cálculo.','sm-warn'));paintCalculated(r.rede_comum);}
+function renderSaved(r,payload,cat){if(originalTable)originalTable.hidden=true;showMulti(resultHost,r,payload);renderAutoAudit(resultHost,r);renderPranchas(resultHost,r,cat);resultHost.prepend(create('p','Resultado histórico recuperado do JSON. Não foi recalculado nem validado com a biblioteca atual. Recalcule antes de utilizar em projeto.','sm-warn'));showPump(r,payload.criterios,cat);pumpHost?.prepend(create('p','Resultado histórico — confirme com novo cálculo.','sm-warn'));paintCalculated(r.rede_comum,cat);}
 
 // Invalidar inclusive se o estudo for aberto ou alterado por outra aba.
 setInterval(stale,700);
@@ -269,7 +269,7 @@ function appendJockey(host,r,p,shut){
  }else j.append(create('p','Jockey opcional conforme configuração e norma. Para prever uma, selecione o acionamento correspondente na Aba 03.','sm-note'));
  host.append(j);
 }
-function paintCalculated(rows){try{document.getElementById('sar-aba04-frame')?.contentWindow?.SARHidrantesAba04?.mostrarCalculo?.(rows);}catch(_){}}
+function paintCalculated(rows,cat){try{const tubes=new Map((cat?.tubos||[]).map(t=>[String(t.id),t]));const display=(rows||[]).map(r=>({...r,material_exibicao:tubes.get(String(r.tubo_id))?.material||null}));document.getElementById('sar-aba04-frame')?.contentWindow?.SARHidrantesAba04?.mostrarCalculo?.(display);}catch(_){}}
 async function quickRun(g,cat,sig,cs,p){
  if(busy)return;const qs=quickSignature();busy=true;open.disabled=true;clearResult();content.replaceChildren(create('p','Dimensionando a rede e analisando todos os cenários no Railway…','sm-note'));try{
   const rti=rtiCriteria(g);if(rti){p={...p,nivel_agua_m:rti.nivel_agua_m,saida_rti:rti.saida_rti};}
@@ -281,7 +281,7 @@ async function quickRun(g,cat,sig,cs,p){
   await calcularRamaisPotenciais(r,()=>dlg.open&&sig===signature()&&qs===quickSignature());
   if(!dlg.open||sig!==signature()||qs!==quickSignature())throw Error('Rede alterada ou janela fechada. Resultado descartado.');
   quickSaved={key:qs,p};criteriosImportados=structuredClone(p);last={sig,payload:request,r,cat:{tubos:cat.tubos,perdas:cat.perdas,esguichos:cat.esguichos},salvo_em:new Date().toISOString()};badge.textContent='REV03A · '+r.quantidade_cenarios+' cenários · '+fmt(r.altura_comum_mca)+' m.c.a.';
-  if(originalTable)originalTable.hidden=true;showMulti(resultHost,r,request);renderAutoAudit(resultHost,r);renderPranchas(resultHost,r,cat);showMulti(content,r,request);renderAutoAudit(content,r);showPump(r,p,cat);paintCalculated(r.rede_comum);
+  if(originalTable)originalTable.hidden=true;showMulti(resultHost,r,request);renderAutoAudit(resultHost,r);renderPranchas(resultHost,r,cat);showMulti(content,r,request);renderAutoAudit(content,r);showPump(r,p,cat);paintCalculated(r.rede_comum,cat);
   content.prepend(button('Alterar critérios gerais',()=>{quickSaved=null;quickForm(g,cat,sig);}),button('Corrigir conexões e recalcular',()=>editarConexoes(g,cat,sig,cs,p,r)),button('Configurações avançadas',()=>montar(g,cat,sig)));
  }catch(e){quickSaved=null;clearResult();content.replaceChildren(create('p',e.message,'sm-err'),button('Rever critérios gerais',()=>{try{quickForm(g,cat,sig);}catch(err){content.prepend(create('p',err.message,'sm-err'));}}),button('Configurações avançadas',()=>montar(g,cat,sig)));}finally{busy=false;open.disabled=false;}
 }

@@ -437,7 +437,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 </section>
 <section id="aba4" class="aba" aria-label="Rede Isométrica — Aba 04">
   <iframe id="sar-aba04-frame"
-    src="redes-hidrantes-aba04.html?v=3e3"
+    src="redes-hidrantes-aba04.html?v=3e5"
     title="SAR — Ambiente de lançamento da Rede Isométrica"
     loading="eager"
     referrerpolicy="same-origin"></iframe>
@@ -505,7 +505,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 <script src="../../../js/redes-hidrantes-aba02.js" defer></script>
 <script src="../../../js/redes-hidrantes-aba03.js?v=3d2" defer></script>
 <script src="../../../js/redes-hidrantes-aba04.js" defer></script>
-<script src="../../../js/redes-hidrantes-motor.js?v=3e2" defer></script>
+<script src="../../../js/redes-hidrantes-motor.js?v=3e5" defer></script>
 <script>
 // Integração preparada para futura barra de ferramentas PADRÃO do SAR.
 // Nenhum botão ou mensagem de JSON nesta aba; apenas métodos internos acessíveis pelo futuro cabeçalho.
@@ -733,6 +733,8 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
   const hide=ready&&!workspace.hidden;
   if(bar&&bar.hidden!==hide){bar.hidden=hide;medir();}
  }
+ // Impede envio de geometria DXF preliminar, ainda sem cotas hidráulicas verificadas.
+ document.addEventListener('click',e=>{if(!e.target.closest('#sar-motor-bar .sm-btn'))return;const rede=window.SARHidrantesRede?.coletar?.();if(rede?.meta?.importacao_preliminar){e.preventDefault();e.stopImmediatePropagation();window.SARCabecalhoModulo?.avisar('Importação preliminar: finalize a conferência de cotas, componentes e topologia antes de calcular. Esta revisão ainda não libera o cálculo da rede importada.',true);}},true);
  function conectarFaixa(){
   childObserver?.disconnect();childObserver=null;childCalc=null;childFocus=null;
   try{
