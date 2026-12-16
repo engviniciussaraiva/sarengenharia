@@ -15,7 +15,7 @@
   const numBR=v=>{const raw=String(v??'').trim().replace(/\s/g,'');if(!raw)return null;const n=Number(raw.includes(',')?raw.replace(/\./g,'').replace(',','.'):raw);return Number.isFinite(n)&&n>=0?n:null;};
   const opt=(label,value)=>new Option(String(label),String(value));
   const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
-  const novo=(id,nome)=>({id,nome,area:'',grupo:'',divisao:'',atividade:'',produtos:[],ajuste:false,cargaManual:'',justificativa:'',ocupacaoUnica:true,ocupacoes:[]});
+  const novo=(id,nome)=>({id,nome,area:'',grupo:'',divisao:'',atividade:'',produtos:[],ajuste:false,cargaManual:'',justificativa:'',ocupacaoUnica:true,ocupacoes:[],dados_complementares:{}});
   let eds=[],ativo=null,nextEd=1,nextOcc=1;
   let catalogo=[],grupos=[],pronto=false,apiSeq=0,temporizador=null;
   let promiseClient=null;
@@ -43,8 +43,48 @@
     $('ed-count').textContent=String(eds.length);$('ed-total').hidden=eds.length===0;
     $('ed-list').hidden=eds.length===0;$('ed-topline').classList.toggle('empty',eds.length===0);
   }
+  // Metadados retornados pelo motor. Os campos são por edificação e não
+  // contêm tabelas, regras de aplicabilidade ou valores normativos locais.
+  const chaveComplementar=k=>typeof k==='string'&&/^[a-z][a-z0-9_]{0,63}$/.test(k);
+  function validarComplementares(valores){
+    if(!valores||typeof valores!=='object'||Array.isArray(valores))throw new Error('JSON: dados complementares inválidos.');
+    const entradas=Object.entries(valores);
+    if(entradas.length>20||entradas.some(([k,v])=>!chaveComplementar(k)||typeof v!=='string'||v.length>30))throw new Error('JSON: valor complementar inválido.');
+    return Object.fromEntries(entradas);
+  }
+  function renderComplementares(){
+    const holder=$('ed-complementares'),ed=buscar();holder.replaceChildren();
+    const campos=resultadoAtual?.campos_complementares||[];
+    if(ed&&Array.isArray(campos))for(const f of campos){
+      if(!chaveComplementar(f.chave)||!['area_m2','confirmacao'].includes(f.tipo))continue;
+      const box=document.createElement('div');box.className='ed-complementar';
+      const input=document.createElement(f.tipo==='confirmacao'?'select':'input');
+      if(f.tipo==='confirmacao')input.append(opt('— Confirmar —',''),opt('Sim','sim'),opt('Não','nao'));
+      else{input.type='text';input.inputMode='decimal';input.maxLength=30;input.placeholder='Informe a área (m²)';}
+      input.id='ed-complementar-'+ed.id+'-'+f.chave;input.required=!!f.obrigatorio;
+      input.value=ed.dados_complementares[f.chave]??'';
+      const label=document.createElement('label');label.htmlFor=input.id;label.textContent=f.rotulo;
+      const ajuda=document.createElement('small');ajuda.id=input.id+'-ajuda';ajuda.textContent=f.ajuda||'';
+      input.setAttribute('aria-describedby',ajuda.id);
+      input.addEventListener(f.tipo==='confirmacao'?'change':'input',()=>{ed.dados_complementares={...ed.dados_complementares,[f.chave]:input.value};});
+      box.append(label,input,ajuda);holder.append(box);
+    }
+    holder.hidden=!holder.childElementCount;
+  }
+  function importarComplementares(legados){
+    if(!Array.isArray(legados)||legados.length>30)throw new Error('JSON: dados complementares inválidos.');
+    const ids=new Set();
+    for(const item of legados){
+      if(!item||!Number.isSafeInteger(item.edificacao_id)||item.edificacao_id<=0||ids.has(item.edificacao_id))throw new Error('JSON: campo complementar inválido.');
+      ids.add(item.edificacao_id);
+      const vals=validarComplementares(item.valores);
+      const ed=eds.find(e=>e.id===item.edificacao_id);
+      if(ed)ed.dados_complementares={...vals,...ed.dados_complementares};
+    }
+    renderComplementares();
+  }
   function limparResultado(){
-    resultadoAtual=null;
+    resultadoAtual=null;renderComplementares();
     $('ed-resultado-divisao').textContent='Não classificada';
     $('ed-resultado-risco').textContent='A determinar';$('ed-resultado-risco').className='ed-risk';
     $('ed-resultado-carga').textContent='—';$('ed-carga').value='';
@@ -57,8 +97,14 @@
     $('ed-resultado-risco').className='ed-risk '+({'Baixo':'baixo','Médio':'medio','Alto':'alto'}[risco]||'');
     $('ed-resultado-carga').textContent=q==null?'—':fmt(q);
     $('ed-carga').value=q==null?'':fmt(q);
-    const ed=buscar();if(ed)ed.divisao=div==='A determinar'?'':div;
-    renderLista();
+    const ed=buscar();if(ed){
+      ed.divisao=div==='A determinar'?'':div;
+      if(res?.resultado_final_validado&&Array.isArray(res.campos_complementares)){
+        const chaves=new Set(res.campos_complementares.map(f=>f.chave));
+        ed.dados_complementares=Object.fromEntries(Object.entries(ed.dados_complementares).filter(([k])=>chaves.has(k)));
+      }
+    }
+    renderLista();renderComplementares();
   }
   const registrosPorUso=uso=>catalogo.filter(r=>r.grupo===uso);
   const alturaExigida=r=>!!r && r.grupo==='J' && r.divisao_direta!=='J-1' && (Number(r.carga_incendio_m)||r.metodo_calculo_mj==='por_metro');
@@ -181,7 +227,7 @@
       const btn=el('button','✕','ed-oc-excluir');btn.type='button';
       btn.setAttribute('aria-label','Remover ocupação '+(o.descricao||''));
       btn.addEventListener('click',()=>{
-        ed.ocupacoes.splice(i,1);sincronizarTecnicos(ed);
+        ed.ocupacoes.splice(i,1);ed.dados_complementares={};sincronizarTecnicos(ed);
         limparResultado();renderLista();agendarClassificacao();
       });tdAcao.append(btn);
       tr.append(el('td',r?.pavimento||o.pavimento||'Toda a edificação'),
@@ -221,7 +267,7 @@
   function alternarModo(atualizar=true){
     const unico=$('ed-ocupacao-unica').checked;
     $('ed-bloco-unico').hidden=!unico;$('ed-bloco-misto').hidden=unico;
-    if(atualizar){const ed=buscar();if(ed){ed.ocupacaoUnica=unico;agendarClassificacao();}limparRascunho();}
+    if(atualizar){const ed=buscar();if(ed){if(ed.ocupacaoUnica!==unico)ed.dados_complementares={};ed.ocupacaoUnica=unico;agendarClassificacao();}limparRascunho();}
   }
   $('ed-ocupacao-unica').addEventListener('change',()=>alternarModo());
   function adicionarOcupacao(modo){
@@ -251,7 +297,7 @@
       mensagem('Esta ocupação já foi adicionada com os mesmos parâmetros.',true);return;
     }
     ed.ocupacoes.push({id:nextOcc++,grupo:r.grupo,atividade:String(r.id),descricao:r.descricao,divisao:r.divisao_direta||r.divisao_referencia||'',altura,pavimento,area:area?fmt(numBR(area)):''});
-    sincronizarTecnicos(ed);limparResultado();renderLista();agendarClassificacao();
+    ed.dados_complementares={};sincronizarTecnicos(ed);limparResultado();renderLista();agendarClassificacao();
     limparBusca(cfg);mensagem('Ocupação adicionada à edificação.');
   }
   $('ed-add-ocupacao').addEventListener('click',()=>adicionarOcupacao('unico'));
@@ -259,7 +305,7 @@
   $('ed-limpar-ocupacoes').addEventListener('click',()=>{
     const ed=buscar();if(!ed?.ocupacoes.length)return;
     if(!confirm('Remover todas as ocupações cadastradas nesta edificação?'))return;
-    ed.ocupacoes=[];sincronizarTecnicos(ed);limparResultado();renderLista();agendarClassificacao();
+    ed.ocupacoes=[];ed.dados_complementares={};sincronizarTecnicos(ed);limparResultado();renderLista();agendarClassificacao();
   });
   async function getClient(){
     if(!promiseClient)promiseClient=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(m=>m.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
@@ -286,7 +332,7 @@
       if(!catalogo.length)throw new Error('O Cadastro Central está vazio ou indisponível.');
       pronto=true;estadoFonte('Cadastro Central SAR: '+catalogo.length+' atividades e produtos. Classificações efetuadas somente pelo backend oficial.');
       optionsUso($('ed-grupo'));optionsUso($('ed-grupo-misto'));
-      mensagem('Ocupações disponíveis. Clique em + Cadastrar Edificação.');
+      mensagem('Ocupações disponíveis. Clique em + Cadastrar Edificação.');if(buscar()?.ocupacoes.length)agendarClassificacao();
     }catch(e){pronto=false;estadoFonte('API oficial indisponível ou acesso não autorizado; nenhuma classificação local foi feita.');mensagem(e.message||'Falha ao carregar o catálogo.',true);}
   }
   function agendarClassificacao(){
@@ -346,7 +392,8 @@
     produtos:e.produtos.map(p=>({id:p.id,produto:String(p.produto),altura:String(p.altura)})),
     ajuste:!!e.ajuste,cargaManual:e.cargaManual,justificativa:e.justificativa,
     ocupacaoUnica:e.ocupacaoUnica!==false,
-    ocupacoes:e.ocupacoes.map(o=>({...o}))
+    ocupacoes:e.ocupacoes.map(o=>({...o})),
+    ...(Object.keys(e.dados_complementares).length?{dados_complementares:{...e.dados_complementares}}:{})
   }))};}
   function aplicar(dados){
     if(!dados||!Array.isArray(dados.edificacoes)||dados.edificacoes.length>30)throw new Error('JSON: cadastro de edificações inválido.');
@@ -355,7 +402,7 @@
       if(!Number.isSafeInteger(e.id)||e.id<=0||ids.has(e.id))throw new Error('JSON: ID de edificação duplicado/inválido.');ids.add(e.id);
       for(const k of ['nome','area','grupo','divisao','atividade','cargaManual','justificativa'])if(typeof e[k]!=='string'||e[k].length>5000)throw new Error('JSON: campo inválido: '+k);
       if(typeof e.ajuste!=='boolean'||!Array.isArray(e.produtos)||e.produtos.length>40)throw new Error('JSON: produtos inválidos.');
-      const n=novo(e.id,e.nome);
+      const n=novo(e.id,e.nome);if(e.dados_complementares!==undefined)n.dados_complementares=validarComplementares(e.dados_complementares);
       Object.assign(n,{area:e.area,grupo:e.grupo,divisao:e.divisao,atividade:e.atividade,ajuste:e.ajuste,cargaManual:e.cargaManual,justificativa:e.justificativa,ocupacaoUnica:e.ocupacaoUnica!==false});
       if(Array.isArray(e.ocupacoes)){
         if(e.ocupacoes.length>40)throw new Error('JSON: quantidade de ocupações inválida.');
@@ -379,7 +426,7 @@
     nextEd=Math.max(0,...eds.map(e=>e.id))+1;nextOcc=Math.max(nextOcc,1,...eds.flatMap(e=>e.ocupacoes.map(o=>o.id+1)));
     render();
   }
-  window.SARHidrantesEdificacoes=Object.freeze({coletar,aplicar});
+  window.SARHidrantesEdificacoes=Object.freeze({coletar,aplicar,importarComplementares});
   render();
   if(document.documentElement.getAttribute('data-sar-autorizado')==='true')carregarReferencias();
   else window.addEventListener('sar:pagina-autorizada',carregarReferencias,{once:true});

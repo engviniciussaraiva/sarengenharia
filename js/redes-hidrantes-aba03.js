@@ -11,10 +11,8 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_E1Oxs2VdHcNrVbb7yIGnsg_zd6EYMvM';
 const campos=['tipo','esguicho','k','volume','expedicao','vazao','pressao','diam_esguicho','diam_mangueira','quantidade'];
 const personalizadosEditaveis=['expedicao','vazao','pressao','diam_esguicho','diam_mangueira'];
 let clientPromise=null, resposta=null, configuracoes=[], atual=null, seq=0, calculando=false, assinatura='', manualSalvo=[];
-let selecoesSalvas=[], extrasSalvos=[], listaCatalogo=[], esguichosSalvos=new Map();
-let complementares=new Map(), pendentesComplementares=new Set();
-const chaveComplementar=k=>typeof k==='string'&&/^[a-z][a-z0-9_]{0,63}$/.test(k);
-const configPendente=c=>c?.kind==='auto'&&pendentesComplementares.has(c.edificacao_id);
+let vinculosSalvos=[],listaCatalogo=[];
+const configPendente=c=>c?.kind==='auto'&&(!resposta||assinatura!==fingerprint());
 const normaVisivel=d=>d?.normas_enquadramento||d?.norma||'';
 const br=n=>n===null||n===undefined||n===''?'':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
 const toNumber=v=>{const s=String(v??'').trim();if(!s)return null;const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return Number.isFinite(n)?n:null;};
@@ -37,67 +35,52 @@ async function enviar(operacao,dados,endpoint=ENDPOINT){
 function dadosAba02(){
  const referencia=window.SARHidrantesReferencia?.coletar?.()||{};
  const edificacoes=window.SARHidrantesEdificacoes?.coletar?.()?.edificacoes||[];
- return {uf:referencia.estado||'',edificacoes:edificacoes.map(ed=>complementares.has(ed.id)?
-   {...ed,dados_complementares:{...complementares.get(ed.id)}}:ed)};
+ // Apenas entradas efetivamente lidas pela API: a divisão retornada pela
+ // Aba 02 não altera a assinatura nem provoca consulta redundante.
+ return {uf:referencia.estado||'',edificacoes:edificacoes.map(ed=>({
+   id:ed.id,nome:ed.nome,area:ed.area,ocupacaoUnica:ed.ocupacaoUnica,
+   ajuste:ed.ajuste,cargaManual:ed.cargaManual,justificativa:ed.justificativa,
+   ocupacoes:(ed.ocupacoes||[]).map(o=>({id:o.id,grupo:o.grupo,atividade:o.atividade,altura:o.altura,pavimento:o.pavimento,area:o.area})),
+   ...(ed.dados_complementares?{dados_complementares:{...ed.dados_complementares}}:{})
+ }))};
 }
 function fingerprint(){return JSON.stringify(dadosAba02());}
-// Campos solicitados pelo motor; nenhuma divisão, volume ou regra normativa no navegador.
-function renderComplementares(result){
- const holder=$('h3-complementares');holder.replaceChildren();
- for(const ed of result?.edificacoes||[]){
-  for(const f of ed.campos_complementares||[]){
-   if(!chaveComplementar(f.chave)||!['area_m2','confirmacao'].includes(f.tipo)||!Number.isSafeInteger(ed.edificacao_id))continue;
-   const box=document.createElement('div');box.className='h3-field';box.style.maxWidth='720px';
-   const input=document.createElement(f.tipo==='confirmacao'?'select':'input');
-   if(f.tipo==='confirmacao')input.append(opt('— Confirmar —',''),opt('Sim','sim'),opt('Não','nao'));
-   else{input.type='text';input.inputMode='decimal';input.maxLength=30;input.placeholder='Informe a área (m²)';}
-   input.id='h3-complementar-'+ed.edificacao_id+'-'+f.chave;
-   input.required=!!f.obrigatorio;
-   input.value=complementares.get(ed.edificacao_id)?.[f.chave]??'';
-   const label=document.createElement('label');label.htmlFor=input.id;
-   label.textContent=ed.nome+' — '+f.rotulo;
-   const ajuda=document.createElement('small');ajuda.id=input.id+'-ajuda';ajuda.textContent=f.ajuda||'';
-   input.setAttribute('aria-describedby',ajuda.id);
-   input.addEventListener(f.tipo==='confirmacao'?'change':'input',()=>{
-    complementares.set(ed.edificacao_id,{...complementares.get(ed.edificacao_id),[f.chave]:input.value});
-    pendentesComplementares.add(ed.edificacao_id);assinatura='';
-    $('h3-adicionar-auto').disabled=!(resposta?.edificacoes||[]).some(e=>!pendentesComplementares.has(e.edificacao_id)&&(e.opcoes||[]).length);
-    aviso('Dados complementares alterados. Clique em Atualizar enquadramento.',true);mostrar();
-   });
-   box.append(label,input,ajuda);holder.append(box);
-  }
- }
- holder.hidden=!holder.childElementCount;
-}
 const idAuto=o=>`auto:${o.edificacao_id}:${o.chave}:${o.ocupacao_id??''}`;
 function novaAuto(o,ed){const id=idAuto({...o,edificacao_id:ed.edificacao_id});return {id,source_id:id,kind:'auto',edificacao_id:ed.edificacao_id,nomeEd:ed.nome,data:o,esguicho:'',validated:false};}
+function fontes(result=resposta){return (result?.edificacoes||[]).flatMap(ed=>(ed.opcoes||[]).map(o=>novaAuto(o,ed)));}
+function novoIdExtra(){let id;do{id='auto-extra:'+(++seq);}while(configuracoes.some(c=>c.id===id));return id;}
 function reconstituir(result){
- const antigos=new Map(configuracoes.map(c=>[c.id,c]));
- const disponiveis=[];
- for(const ed of result.edificacoes||[]){for(const o of ed.opcoes||[])disponiveis.push(novaAuto(o,ed));}
- const selecionadas=new Set(selecoesSalvas.length?selecoesSalvas:configuracoes.filter(c=>c.kind==='auto').map(c=>c.id));
- let autom=[];
+ const disponiveis=fontes(result);
+ const anteriores=resposta&&configuracoes.some(c=>c.kind==='auto')?
+   configuracoes.filter(c=>c.kind==='auto'):vinculosSalvos;
+ const autom=[],ids=new Set();
  for(const ed of result.edificacoes||[]){
-  const itens=disponiveis.filter(c=>c.edificacao_id===ed.edificacao_id);
-  const presentes=itens.filter(c=>selecionadas.has(c.id));
-  if(presentes.length)autom.push(...presentes);
-  else if(itens.length)autom.push(itens[0]);
- }
- for(const c of autom){const old=antigos.get(c.id);if(old)c.esguicho=old.esguicho||'';else if(esguichosSalvos.has(c.id))c.esguicho=esguichosSalvos.get(c.id);}
- // Reconstituir cópias de configurações automáticas para esguichos distintos,
- // atualizando SEMPRE os parâmetros normativos a partir da resposta do motor.
- const outros=[...configuracoes.filter(c=>c.kind==='auto' && c.source_id && c.id!==c.source_id),...extrasSalvos];
- const ids=new Set(autom.map(c=>c.id));
- for(const c of outros){
-   const fonte=disponiveis.find(x=>x.id===c.source_id);
-   if(fonte&&!ids.has(c.id)){autom.push({...fonte,id:c.id,source_id:fonte.id,esguicho:c.esguicho||''});ids.add(c.id);}
+   const itens=disponiveis.filter(c=>c.edificacao_id===ed.edificacao_id);
+   let presentes=0;
+   for(const prev of anteriores){
+     const fonte=itens.find(x=>x.id===(prev.source_id||prev.id));
+     if(!fonte||ids.has(prev.id))continue;
+     autom.push({...fonte,id:prev.id,source_id:fonte.id,esguicho:prev.esguicho||''});ids.add(prev.id);presentes++;
+   }
+   if(!presentes&&itens.length&&!ids.has(itens[0].id)){autom.push(itens[0]);ids.add(itens[0].id);}
  }
  const custom=configuracoes.filter(c=>c.kind==='custom');
  const salvos=manualSalvo.filter(x=>!custom.some(y=>y.id===x.id));
- configuracoes=[...autom,...custom,...salvos];manualSalvo=[];extrasSalvos=[];
+ configuracoes=[...autom,...custom,...salvos];manualSalvo=[];vinculosSalvos=[];
  if(!configuracoes.some(c=>c.id===atual))atual=configuracoes[0]?.id||null;
- selecoesSalvas=[];esguichosSalvos.clear();
  $('h3-adicionar-auto').disabled=!disponiveis.length;
+}
+function variantes(c){
+ if(c?.kind!=='auto'||configPendente(c)||c.data?.permite_selecionar_variante!==true)return [];
+ return fontes().filter(f=>f.edificacao_id===c.edificacao_id&&f.data.permite_selecionar_variante===true&&
+   f.data.enquadramento_id===c.data.enquadramento_id&&f.data.ocupacao_id===c.data.ocupacao_id);
+}
+function trocarVariante(){
+ const c=sel(),f=variantes(c).find(x=>x.source_id===$('h3-tipo').value);
+ if(!c||!f||f.source_id===c.source_id)return;
+ // Preservar o identificador da configuração vinculada à rede.
+ // Todas as propriedades vêm em conjunto da nova opção retornada pela API.
+ c.source_id=f.source_id;c.data=f.data;c.esguicho='';c.validated=false;mostrar();atualizarAcionamento();
 }
 function dnEsguicho(valor){
  const raw=String(valor??'').trim().toLowerCase();
@@ -150,9 +133,9 @@ function mostrar(){
   $('h3-origem').textContent='';
   $('h3-modo').textContent='Configuração automática';$('h3-modo').classList.toggle('custom',false);
   $('h3-ajuda').textContent='Aguardando conclusão do enquadramento.';
-  $('h3-vazio').textContent=configPendente(selecionada)||$('h3-complementares').childElementCount?
-   'Informe os dados complementares e atualize o enquadramento.':
-   'Cadastre uma edificação na Aba 02 ou crie uma configuração personalizada.';
+  $('h3-vazio').textContent=configPendente(selecionada)?
+   'Dados da Aba 02 alterados. Atualize o enquadramento.':
+   'Confira os dados da edificação na Aba 02 ou crie uma configuração personalizada.';
   cards();return;
  }
  $('h3-modo').textContent=personalizado?'Configuração personalizada':'Configuração automática';
@@ -161,7 +144,14 @@ function mostrar(){
  $('h3-origem').textContent=personalizado?'Configuração informada pelo projetista; sem enquadramento normativo automático.':
     `${c.nomeEd} · ${c.data.divisao} · carga ${br(c.data.carga_mj_m2)} MJ/m² · ${normaVisivel(c.data)} · ${c.data.grupo_enquadramento} · alternativa ${c.data.opcao_sistema}`;
  const d=personalizado?c.data:{...c.data,esguicho:c.esguicho};
- $('h3-tipo').replaceChildren(opt(personalizado?'Personalizada':d.tipo||'A determinar',d.tipo||''));
+ const alternativas=variantes(c),tipoEl=$('h3-tipo');
+ if(alternativas.length>1){
+   tipoEl.replaceChildren(...alternativas.map(a=>opt(a.data.tipo,a.source_id)));
+   tipoEl.value=c.source_id;tipoEl.disabled=false;
+ }else{
+   tipoEl.replaceChildren(opt(personalizado?'Personalizada':d.tipo||'A determinar',d.tipo||''));
+   tipoEl.disabled=true;
+ }
  $('h3-expedicao').value=d.expedicao||'';
  $('h3-volume').value=br(d.volume);
  for(const f of ['vazao','pressao','diam_esguicho','diam_mangueira'])$('h3-'+f).value=br(d[f]);
@@ -177,25 +167,32 @@ function mostrar(){
    `RTI determinada por ${c.data.referencia_rti}, área de referência: ${br(c.data.area_rti_m2)} m².`:'Reserva determinada pela tabela normativa.');
  cards();
 }
-let atualizacaoPendente=null;
-function atualizar(forcar=false){if(atualizacaoPendente)return atualizacaoPendente;const p=atualizarInterno(forcar);atualizacaoPendente=p.finally(()=>{atualizacaoPendente=null;});return atualizacaoPendente;}
+let atualizacaoPendente=null,assinaturaEmConsulta='';
+function atualizar(forcar=false){
+ const prevista=fingerprint();
+ if(atualizacaoPendente)return assinaturaEmConsulta===prevista?atualizacaoPendente:atualizacaoPendente.then(()=>atualizar(forcar));
+ assinaturaEmConsulta=prevista;
+ const p=atualizarInterno(forcar);
+ atualizacaoPendente=p.finally(()=>{atualizacaoPendente=null;assinaturaEmConsulta='';});
+ return atualizacaoPendente;
+}
 async function atualizarInterno(forcar=false){
  if(calculando)return;
  const dados=dadosAba02(),assin=JSON.stringify(dados);
  if(!forcar&&resposta&&assin===assinatura){atualizarAcionamento();return;}
- if(!dados.edificacoes.length){resposta=null;assinatura='';configuracoes=configuracoes.filter(c=>c.kind==='custom');$('h3-pendencias').replaceChildren();renderComplementares(null);complementares.clear();pendentesComplementares.clear();mostrar();aviso('Cadastre a edificação e a ocupação na Aba 02 para obter os parâmetros automáticos.');return;}
+ if(!dados.edificacoes.length){resposta=null;assinatura='';configuracoes=configuracoes.filter(c=>c.kind==='custom');$('h3-pendencias').replaceChildren();mostrar();aviso('Cadastre a edificação e a ocupação na Aba 02 para obter os parâmetros automáticos.');return;}
  if(dados.uf!=='SP'){aviso('A configuração automática está disponível somente para SP — IT 22. Preencha a UF na Aba 01.',true);return;}
- calculando=true;$('h3-atualizar').disabled=true;aviso('Consultando os bancos de enquadramento, sistemas e reserva no Railway...');
+ calculando=true;$('h3-atualizar').disabled=true;mostrar();aviso('Consultando os bancos de enquadramento, sistemas e reserva no Railway...');
  try{
   const inicio=performance.now();const r=await enviar('obter_configuracoes',dados);const duracao=((performance.now()-inicio)/1000).toLocaleString('pt-BR',{maximumFractionDigits:2});
   // Evitar exibir resultados de uma edificação alterada enquanto a API respondia.
   if(fingerprint()!==assin){aviso('Os dados da Aba 02 foram modificados. Clique em Atualizar enquadramento.',true);return;}
   resposta=r;assinatura=assin;listaCatalogo=Array.isArray(r.catalogo_esguichos)?r.catalogo_esguichos.filter(esguichoCompactoFixo):[];
   reconstituir(r);
-  pendentesComplementares.clear();
-  const idsEd=new Set(dados.edificacoes.map(e=>e.id));for(const id of complementares.keys())if(!idsEd.has(id))complementares.delete(id);
-  renderComplementares(r);
+
   const alertas=(r.edificacoes||[]).flatMap(e=>(e.alertas||[]).map(a=>`${e.nome}: ${a}`));
+  if((r.edificacoes||[]).some(e=>e.status==='pendente'&&(e.campos_complementares||[]).length))
+    alertas.push('Confira os campos complementares da edificação na Aba 02 e atualize o enquadramento.');
   const pend=$('h3-pendencias');pend.replaceChildren();
   for(const t of alertas){const p=document.createElement('p');p.textContent=t;pend.append(p);}
   if(!listaCatalogo.length){const p=document.createElement('p');p.textContent='Cadastro Central sem esguichos disponíveis. O fator K permanece vazio até o cadastramento dos modelos.';pend.append(p);}
@@ -211,33 +208,30 @@ function criarPersonalizada(){
 }
 function adicionarAuto(){
  if(!resposta){aviso('Atualize o enquadramento antes de adicionar configurações normativas.',true);return;}
- const disponiveis=(resposta.edificacoes||[]).filter(ed=>!pendentesComplementares.has(ed.edificacao_id)).flatMap(ed=>(ed.opcoes||[]).map(o=>novaAuto(o,ed)));
- let proxima=disponiveis.find(c=>!configuracoes.some(x=>x.id===c.id));
+ if(assinatura!==fingerprint()){aviso('Atualize o enquadramento antes de adicionar configurações normativas.',true);return;}
+ const disponiveis=fontes();
+ let proxima=disponiveis.find(c=>!configuracoes.some(x=>x.kind==='auto'&&(x.source_id||x.id)===c.source_id));
+ if(proxima&&configuracoes.some(x=>x.id===proxima.id))proxima={...proxima,id:novoIdExtra()};
  if(!proxima){
    const base=sel()?.kind==='auto'&&!configPendente(sel())?sel():configuracoes.find(c=>c.kind==='auto'&&!configPendente(c));
    if(!base){aviso('Não existem sistemas automáticos disponíveis para duplicar.',true);return;}
-   proxima={...base,id:'auto-extra:'+(++seq),source_id:base.source_id||base.id,esguicho:''};
+   proxima={...base,id:novoIdExtra(),source_id:base.source_id||base.id,esguicho:''};
  }
  configuracoes.push(proxima);atual=proxima.id;mostrar();
  $('h3-adicionar-auto').disabled=!disponiveis.length;
 }
 function atualizarAcionamento(){const e=$('h3-acionamento');const g=window.SARHidrantesRede?.coletar?.();const hs=g?.nodes?.filter(n=>n.type==='H')||[];let saidas=0,pendente=false;for(const h of hs){const c=configuracoes.find(x=>x.id===h.configId&&!configPendente(x));const exp=String(c?.data?.expedicao||'').trim().toLowerCase();if(exp==='simples')saidas++;else if(exp==='dupla')saidas+=2;else pendente=true;}const sp=window.SARHidrantesReferencia?.coletar?.()?.estado==='SP';const obrigatorio=sp&&!pendente&&saidas>6;const opt=e.querySelector('option[value="manual"]');opt.disabled=obrigatorio;if(obrigatorio)e.value='jockey';const n=$('h3-acionamento-info');if(n)n.textContent=pendente?'Quantidade de saídas a confirmar pelas configurações.':`${saidas} saída(s) identificada(s). ${obrigatorio?'Critério conservador SP: Jockey prevista; exceção de RTI elevada ainda não modelada.':'Jockey pode ser escolhida pelo projetista; conferir exigência aplicável.'}`;return e.value;}
-function coletar(){const ids=new Set((window.SARHidrantesEdificacoes?.coletar?.()?.edificacoes||[]).map(e=>e.id));
- const dadosComplementares=[...complementares].filter(([id])=>ids.has(id)).map(([edificacao_id,valores])=>({edificacao_id,valores:{...valores}}));
- return {versao:1,...(dadosComplementares.length?{dados_complementares:dadosComplementares}:{}),acionamento:atualizarAcionamento(),automaticas:resposta?configuracoes.filter(c=>c.kind==='auto').map(c=>({id:c.id,source_id:c.source_id||c.id,esguicho:c.esguicho||''})):[...selecoesSalvas.map(id=>({id,source_id:id,esguicho:esguichosSalvos.get(id)||''})),...extrasSalvos],personalizadas:configuracoes.filter(c=>c.kind==='custom').map(c=>({id:c.id,nome:c.nome,ref:c.ref,esguicho:c.esguicho||'',data:{...c.data}}))};}
+function coletar(){
+ return {versao:1,acionamento:atualizarAcionamento(),automaticas:resposta?
+   configuracoes.filter(c=>c.kind==='auto').map(c=>({id:c.id,source_id:c.source_id||c.id,esguicho:c.esguicho||''})):
+   vinculosSalvos.map(c=>({...c})),
+   personalizadas:configuracoes.filter(c=>c.kind==='custom').map(c=>({id:c.id,nome:c.nome,ref:c.ref,esguicho:c.esguicho||'',data:{...c.data}}))};
+}
 function aplicar(dados){
  if(dados==null){novo();return;}
  if(typeof dados!=='object'||dados.versao!==1||!Array.isArray(dados.personalizadas)||!Array.isArray(dados.automaticas)||dados.personalizadas.length>100)throw new Error('JSON: configurações da Aba 03 inválidas.');
- const valoresSalvos=dados.dados_complementares??[];
- if(!Array.isArray(valoresSalvos)||valoresSalvos.length>30)throw new Error('JSON: dados complementares inválidos.');
- const comp=new Map();
- for(const e of valoresSalvos){
-  if(!e||!Number.isSafeInteger(e.edificacao_id)||e.edificacao_id<=0||comp.has(e.edificacao_id)||!e.valores||typeof e.valores!=='object'||Array.isArray(e.valores))throw new Error('JSON: campo complementar inválido.');
-  const valores=Object.entries(e.valores);
-  if(valores.length>20||valores.some(([k,v])=>!chaveComplementar(k)||typeof v!=='string'||v.length>30))throw new Error('JSON: valor complementar inválido.');
-  comp.set(e.edificacao_id,Object.fromEntries(valores));
- }
- complementares=comp;pendentesComplementares.clear();renderComplementares(null);
+ // Migração de estudos REV03E5K7: os valores passam a pertencer à Aba 02.
+ if(dados.dados_complementares!==undefined)window.SARHidrantesEdificacoes?.importarComplementares?.(dados.dados_complementares);
  $('h3-acionamento').value=['manual','jockey'].includes(dados.acionamento)?dados.acionamento:'';
  manualSalvo=dados.personalizadas.map((d,i)=>{
    if(!d||typeof d!=='object'||typeof d.data!=='object')throw new Error('JSON: configuração personalizada inválida.');
@@ -247,14 +241,15 @@ function aplicar(dados){
  // Corrigir prefixo duplo sem carregar dados não verificados de classificação antiga.
  for(const c of manualSalvo){c.id='custom:'+c.id.replace(/^(custom:)+/,'');}
  configuracoes=[...manualSalvo];manualSalvo=[];
- esguichosSalvos=new Map(dados.automaticas.filter(o=>o&&typeof o.id==='string').map(o=>[o.id,String(o.esguicho||'').slice(0,100)]));
- selecoesSalvas=dados.automaticas.filter(o=>o&&typeof o.id==='string'&&!o.id.startsWith('auto-extra:')).map(o=>o.id);
- extrasSalvos=dados.automaticas.filter(o=>o&&typeof o.id==='string'&&o.id.startsWith('auto-extra:')&&typeof o.source_id==='string')
-    .slice(0,60).map(o=>({id:o.id.slice(0,100),source_id:o.source_id.slice(0,150),esguicho:String(o.esguicho||'').slice(0,100)}));
- seq=Math.max(seq,configuracoes.length);
+ const ids=new Set();
+ vinculosSalvos=dados.automaticas.filter(o=>o&&typeof o.id==='string'&&
+   /^(auto:|auto-extra:)/.test(o.id)&&o.id.length<=150&&!ids.has(o.id)&&ids.add(o.id))
+   .map(o=>({id:o.id,source_id:typeof o.source_id==='string'&&o.source_id.startsWith('auto:')?o.source_id.slice(0,150):o.id,esguicho:String(o.esguicho||'').slice(0,100)}));
+ seq=Math.max(seq,configuracoes.length,...vinculosSalvos.map(o=>Number(/^auto-extra:(\d+)$/.exec(o.id)?.[1])||0));
  resposta=null;assinatura='';atual=configuracoes[0]?.id||null;mostrar();
 }
-function novo(){$('h3-acionamento').value='';resposta=null;assinatura='';configuracoes=[];manualSalvo=[];selecoesSalvas=[];extrasSalvos=[];listaCatalogo=[];esguichosSalvos.clear();atual=null;seq=0;complementares.clear();pendentesComplementares.clear();renderComplementares(null);$('h3-pendencias').replaceChildren();aviso('');mostrar();}
+function novo(){$('h3-acionamento').value='';resposta=null;assinatura='';configuracoes=[];manualSalvo=[];vinculosSalvos=[];listaCatalogo=[];atual=null;seq=0;$('h3-pendencias').replaceChildren();aviso('');mostrar();}
+$('h3-tipo').addEventListener('change',trocarVariante);
 $('h3-atualizar').addEventListener('click',()=>atualizar(true));
 $('h3-adicionar-auto').addEventListener('click',adicionarAuto);
 $('h3-adicionar-personalizada').addEventListener('click',criarPersonalizada);

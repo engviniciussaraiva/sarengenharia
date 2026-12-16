@@ -42,6 +42,8 @@
 #aba2 .ed-check input{width:19px;height:19px;flex-shrink:0;margin:0;accent-color:#006400}
 #aba2 #ed-ajuste-conteudo{margin-top:14px}
 #aba2 textarea{width:100%;font-family:Arial,sans-serif;font-size:15px;border-radius:6px;border:1px solid #ccc;padding:9px;resize:vertical}
+#aba2 .ed-complementar{max-width:720px;margin-top:14px}
+#aba2 .ed-complementar small{display:block;margin-top:4px;font-size:13px;color:#555}
 #aba2 .ed-resultado{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:15px;background:#edf5ee;border:1px solid #cfdbd0;border-radius:7px;margin-top:17px}
 #aba2 .ed-resultado div{border-right:1px solid #d4e0d5;min-width:0;display:flex;flex-direction:column;gap:6px}
 #aba2 .ed-resultado div:last-child{border:0}
@@ -397,6 +399,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
         <input id="ed-carga" type="hidden" aria-hidden="true">
       </div>
     </details>
+    <div id="ed-complementares" hidden></div>
   </div>
 </section>
 <section id="aba3" class="aba" aria-label="Configurações do Sistema de Hidrantes">
@@ -404,7 +407,6 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 <div class="h3-contexto"><strong>Dados da Aba 02 e critérios normativos</strong><span>Classificação e parâmetros: motor SAR / Railway</span><button type="button" class="h3-action secondary" id="h3-atualizar">Atualizar enquadramento</button></div>
 <div id="h3-aviso" class="h3-aviso" role="status" hidden></div>
 <div id="h3-pendencias" class="h3-avisos" aria-live="polite"></div>
-<div id="h3-complementares" hidden></div>
 <div class="h3-modo-linha"><span class="h3-pill" id="h3-modo">Configuração automática</span><span id="h3-ajuda">Aguardando dados da Aba 02.</span></div>
 <div class="h3-origem" id="h3-origem"></div>
 <div id="h3-vazio" class="h3-vazio">Cadastre uma edificação na Aba 02 para determinar o tipo de sistema.</div>
@@ -503,8 +505,8 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
   window.SARHidrantesReferencia=Object.freeze({coletar,aplicar});
 })();
 </script>
-<script src="../../../js/redes-hidrantes-aba02.js" defer></script>
-<script src="../../../js/redes-hidrantes-aba03.js?v=3e5k7" defer></script>
+<script src="../../../js/redes-hidrantes-aba02.js?v=3e5k8" defer></script>
+<script src="../../../js/redes-hidrantes-aba03.js?v=3e5k8" defer></script>
 <script src="../../../js/redes-hidrantes-aba04.js" defer></script>
 <script src="../../../js/redes-hidrantes-motor.js?v=3e5k6" defer></script>
 <script>
