@@ -288,7 +288,6 @@ body.sar-dxf-tela #aba4.ativa #sar-aba04-frame{position:fixed!important;inset:0!
     <div class="sar-modulo-subline">SAR · ESTUDO DE REDE HIDRÁULICA</div>
   </div>
   <div class="sar-modulo-acoes" aria-label="Ações do estudo">
-    <button type="button" class="sar-modulo-botao" id="sar-estado" title="Reabrir seleção de estado sem reiniciar o estudo">Estado</button>
     <button type="button" class="sar-modulo-botao" id="sar-novo">Novo</button>
     <button type="button" class="sar-modulo-botao" id="sar-abrir">Abrir JSON</button>
     <button type="button" class="sar-modulo-botao destaque" id="sar-salvar">Salvar JSON</button><button type="button" class="sar-modulo-botao" id="sar-salvar-como">Salvar como</button>
@@ -454,7 +453,7 @@ body.sar-dxf-tela #aba4.ativa #sar-aba04-frame{position:fixed!important;inset:0!
 </section>
 <section id="aba4" class="aba" aria-label="Rede Isométrica — Aba 04">
   <iframe id="sar-aba04-frame"
-    src="redes-hidrantes-aba04.html?v=3e5k12"
+    src="redes-hidrantes-aba04.html?v=3e5k13"
     title="SAR — Ambiente de lançamento da Rede Isométrica"
     loading="eager"
     referrerpolicy="same-origin"></iframe>
@@ -503,14 +502,13 @@ body.sar-dxf-tela #aba4.ativa #sar-aba04-frame{position:fixed!important;inset:0!
   });
   el('areaConstruidaTotal').addEventListener('input',()=>el('areaConstruidaTotal').setCustomValidity(''));
   const ufDialog=document.getElementById('sar-uf-start');
-  function informarUf(){document.getElementById('sar-estado').textContent=el('estado').value==='SP'?'Estado: SP':'Estado';window.dispatchEvent(new CustomEvent('sar:uf-alterada',{detail:{uf:el('estado').value}}));}
+  function informarUf(){window.dispatchEvent(new CustomEvent('sar:uf-alterada',{detail:{uf:el('estado').value}}));}
   function abrirSeletor(){
     document.getElementById('sar-uf-voltar').hidden=el('estado').value!=='SP';
     document.getElementById('sar-uf-error').textContent='';
     if(!ufDialog.open)ufDialog.showModal();
   }
   function abrirSeNecessario(){if(el('estado').value!=='SP'&&!ufDialog.open)abrirSeletor();}
-  document.getElementById('sar-estado').onclick=abrirSeletor;
   document.getElementById('sar-uf-voltar').onclick=()=>{if(el('estado').value==='SP')ufDialog.close();};
   function validarUF(uf){if(uf&&uf!=='SP')throw new Error('Este estudo informa a UF '+uf+'. Esta versão do SAR está disponível somente para São Paulo (SP). O estudo atual não foi alterado.');}
   for(const [sigla,nome] of [...ufs.filter(x=>x[0]==='SP'),...ufs.filter(x=>x[0]!=='SP')]){
@@ -543,7 +541,7 @@ body.sar-dxf-tela #aba4.ativa #sar-aba04-frame{position:fixed!important;inset:0!
 <script src="../../../js/redes-hidrantes-aba02.js?v=3e5k11" defer></script>
 <script src="../../../js/redes-hidrantes-aba03.js?v=3e5k8" defer></script>
 <script src="../../../js/redes-hidrantes-aba04.js" defer></script>
-<script src="../../../js/redes-hidrantes-motor.js?v=3e5k10" defer></script>
+<script src="../../../js/redes-hidrantes-motor.js?v=3e5k13" defer></script>
 <script>
 // Integração preparada para futura barra de ferramentas PADRÃO do SAR.
 // Nenhum botão ou mensagem de JSON nesta aba; apenas métodos internos acessíveis pelo futuro cabeçalho.
@@ -800,6 +798,7 @@ body.sar-dxf-tela #aba4.ativa #sar-aba04-frame{position:fixed!important;inset:0!
 })();
 </script><script src="/js/sar.cadastro-rt.js?v=2" defer></script>
 </body></html>
+
 
 
 
