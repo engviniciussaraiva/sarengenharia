@@ -147,7 +147,7 @@
 /* V12 — RTI aplicada em um nó, tal como a bomba (sem círculo de reservatório). */
 .toolstrip button[data-mode="rti"]{border-color:#a7cbd2;color:#23616c;background:#f5fbfc}
 .toolstrip button[data-mode="rti"].active{background:#247f90;color:#fff;border-color:#247f90}
-#drawing.marking-rti, #drawing.marking-rti .svg-node{cursor:crosshair}
+#drawing.marking-rti, #drawing.marking-rti .svg-node,#drawing.marking-hidrante,#drawing.marking-hidrante .svg-node{cursor:crosshair}
 .svg-rti{cursor:pointer}
 .svg-rti .rti-body{stroke:#28798a;stroke-width:1.5;stroke-linejoin:round}
 .svg-rti.selected .rti-body{stroke:#285c36;stroke-width:2.5}
@@ -292,7 +292,7 @@ body:has(#buildingWorkspace:not([hidden]))>.top-context{display:none}
  <div id="buildingLandingNote" class="building-landing-note">Escolha um card para abrir o ambiente isométrico.</div>
 </section>
 <div class="building-workspace" id="buildingWorkspace" hidden>
-<div class="toolstrip" id="toolStrip"><button data-mode="hidrante">+ Hidrante</button><button data-mode="trecho">+ Trecho</button><button type="button" id="cadDxfSite">Importar DXF</button><button type="button" id="cadBatchMode" aria-pressed="false">Selecionar trechos</button><button type="button" id="cadBatch">Material em lote</button><details class="cad-menu"><summary>Lançamento ▾</summary><div class="cad-menu-content"><button data-mode="hidranteNo">Hidrante a partir do nó</button><button type="button" id="cadDxfHidrante">Identificar hidrante no DXF</button><button type="button" id="cadDxfRefs">Referências do DXF</button><button data-mode="derivacao">Derivação (formulário)</button></div></details><details class="cad-menu"><summary>Componentes ▾</summary><div class="cad-menu-content"><button data-mode="equipamento">Adicionar equipamento</button><button data-mode="bomba" id="markPumpBtn" title="Marque um nó já criado para posicionar a motobomba, sem criar tubulação">Indicar posição da bomba</button><button data-mode="rti" id="markRTIBtn" title="Vincular a RTI ao nó da tubulação já lançada, sem criar outro nó ou trecho">Inserir / configurar RTI</button></div></details><details class="cad-menu"><summary>Editar ▾</summary><div class="cad-menu-content"><button id="inspectBtn">Editar selecionado</button><button type="button" id="cadDelete">Excluir selecionado…</button><button type="button" id="cadClear">Limpar seleção</button><button type="button" id="cadProporcao">Ajustar proporção real</button><button type="button" id="cadOrganizarTextos">Organizar textos automaticamente</button><button type="button" id="cadMoverTexto">Mover texto (arrastar)</button><button type="button" id="cadRestaurarTexto">Restaurar posição do texto</button><button type="button" id="cadOcultarNos" aria-pressed="false">Ocultar nós</button><button type="button" id="cadOcultarIds" aria-pressed="false">Ocultar identificação dos trechos</button><button type="button" id="cadOcultarPendencias" aria-pressed="false">Ocultar informações pendentes</button><button type="button" id="cadUnirNos">Unir nós próximos</button><button type="button" id="cadConectarTubos">Conectar tubulações interrompidas</button><button type="button" id="cadAssociarCotas">Associar textos e cotas</button><button type="button" id="cadEliminarNo">Eliminar nó desnecessário</button><button type="button" id="cadDesfazerImport">Desfazer organização</button></div></details><div class="selected-building-bar"><button type="button" class="swap-building" id="switchBuilding" title="Trocar edificação"><strong id="currentBuildingName">—</strong> ▾</button><small id="currentBuildingExtra" hidden></small></div><button type="button" id="cadCalc" hidden>▶ Calcular rede</button><div class="canvas-actions"><button id="planeBtn" class="plane-switch" type="button" title="F5 opcional — Livre / XY / XZ" aria-label="Alternar plano livre, XY e XZ">Plano <b id="planeLabel">XY</b> <kbd>F5</kbd></button><button id="flowBtn" class="flow-switch active" type="button" aria-pressed="true" title="Mostrar ou ocultar o sentido previsto da água, calculado apenas pela topologia da rede">→ Fluxo</button><button id="gridBtn" title="Mostrar/ocultar a grade">Grade</button><button id="zoomOut" title="Diminuir">−</button><button id="zoomText" title="Ampliação">100%</button><button id="zoomIn" title="Aumentar">+</button><button id="fitBtn" title="Enquadrar desenho">Enquadrar</button><button type="button" id="cadSchematic" aria-pressed="false" title="Separa pontos próximos somente no desenho, sem mudar as medidas do cálculo">Conferência</button>
+<div class="toolstrip" id="toolStrip"><button data-mode="hidrantePonto" title="Configure o hidrante e clique no nó existente">+ Hidrante</button><button data-mode="trecho">+ Trecho</button><button type="button" id="cadDxfSite">Importar DXF</button><button type="button" id="cadBatchMode" aria-pressed="false">Selecionar trechos</button><button type="button" id="cadBatch">Material em lote</button><details class="cad-menu"><summary>Lançamento ▾</summary><div class="cad-menu-content"><button data-mode="hidrante">Iniciar rede pelo hidrante</button><button data-mode="hidranteNo">Criar ramal até hidrante</button><button type="button" id="cadDxfHidrante">Identificar hidrante no DXF</button><button type="button" id="cadDxfRefs">Referências do DXF</button><button data-mode="derivacao">Derivação (formulário)</button></div></details><details class="cad-menu"><summary>Componentes ▾</summary><div class="cad-menu-content"><button data-mode="equipamento">Adicionar equipamento</button><button data-mode="bomba" id="markPumpBtn" title="Marque um nó já criado para posicionar a motobomba, sem criar tubulação">Indicar posição da bomba</button><button data-mode="rti" id="markRTIBtn" title="Vincular a RTI ao nó da tubulação já lançada, sem criar outro nó ou trecho">Inserir / configurar RTI</button></div></details><details class="cad-menu"><summary>Editar ▾</summary><div class="cad-menu-content"><button id="inspectBtn">Editar selecionado</button><button type="button" id="cadDelete">Excluir selecionado…</button><button type="button" id="cadClear">Limpar seleção</button><button type="button" id="cadProporcao">Ajustar proporção real</button><button type="button" id="cadOrganizarTextos">Organizar textos automaticamente</button><button type="button" id="cadMoverTexto">Mover texto (arrastar)</button><button type="button" id="cadRestaurarTexto">Restaurar posição do texto</button><button type="button" id="cadOcultarNos" aria-pressed="false">Ocultar nós</button><button type="button" id="cadOcultarIds" aria-pressed="false">Ocultar identificação dos trechos</button><button type="button" id="cadOcultarPendencias" aria-pressed="false">Ocultar informações pendentes</button><button type="button" id="cadUnirNos">Unir nós próximos</button><button type="button" id="cadConectarTubos">Conectar tubulações interrompidas</button><button type="button" id="cadAssociarCotas">Associar textos e cotas</button><button type="button" id="cadEliminarNo">Eliminar nó desnecessário</button><button type="button" id="cadDesfazerImport">Desfazer organização</button></div></details><div class="selected-building-bar"><button type="button" class="swap-building" id="switchBuilding" title="Trocar edificação"><strong id="currentBuildingName">—</strong> ▾</button><small id="currentBuildingExtra" hidden></small></div><button type="button" id="cadCalc" hidden>▶ Calcular rede</button><div class="canvas-actions"><button id="planeBtn" class="plane-switch" type="button" title="F5 opcional — Livre / XY / XZ" aria-label="Alternar plano livre, XY e XZ">Plano <b id="planeLabel">XY</b> <kbd>F5</kbd></button><button id="flowBtn" class="flow-switch active" type="button" aria-pressed="true" title="Mostrar ou ocultar o sentido previsto da água, calculado apenas pela topologia da rede">→ Fluxo</button><button id="gridBtn" title="Mostrar/ocultar a grade">Grade</button><button id="zoomOut" title="Diminuir">−</button><button id="zoomText" title="Ampliação">100%</button><button id="zoomIn" title="Aumentar">+</button><button id="fitBtn" title="Enquadrar desenho">Enquadrar</button><button type="button" id="cadSchematic" aria-pressed="false" title="Separa pontos próximos somente no desenho, sem mudar as medidas do cálculo">Conferência</button>
 <select id="cadLocalizar" aria-label="Localizar e editar um elemento da rede" title="Localizar e editar hidrante, trecho ou componente" style="max-width:180px;min-height:29px"><option value="">Localizar / editar…</option></select></div><button type="button" id="cadFocus" hidden aria-pressed="false" title="Ampliar área de desenho">⛶ Modo desenho</button></div>
 <main class="workspace">
   <aside class="sidebar"><div class="card editor"><div class="section-head"><strong id="editorHeading">Lançamento de hidrante</strong><button class="mini close-editor" id="closeEditorBtn" type="button" title="Fechar formulário e ampliar desenho" aria-label="Fechar formulário">Fechar ×</button></div><div class="body" id="editorBody"></div><div class="help-overlay">Nós são pontos de ligação; conexões, bomba e RTI são componentes associados aos nós quando necessários.<br>Formato numérico brasileiro: <b>1.234,50</b> · comprimento e desnível em metros. A orientação do trecho indica o traçado no desenho, não altera seu comprimento físico informado.</div></div></aside>
@@ -425,6 +425,7 @@ function comprimentoMangueira(valor){
  return c;
 }
 function atualizarPainelEditor(){
+ $('drawing').classList.toggle('marking-hidrante',mode==='hidrantePonto');
  const aberto=mode!=='nenhum';
  const work=document.querySelector('.workspace');
  work.classList.toggle('panel-closed',!aberto);
@@ -465,6 +466,65 @@ function hydrantAnchorFields(d){
  // Para evitar ambiguidades, a ligação em um nó existente é feita exclusivamente
  // pelo novo comando 'Hidrante a partir do nó', que cria um trecho físico.
  return '';
+}
+let hydrantPlacementDraft=null;
+function placementConfigs(list,building){
+ const id=String(building??'');
+ return list.filter(c=>String(c.edificacao_id??'')===id||String(c.id).startsWith('auto:'+id+':')||(!c.edificacao_id&&(c.tipo==='Personalizada'||c.kind==='custom')));
+}
+function nextHydrantId(rede){
+ const usados=new Set([...rede.nodes,...rede.equipment].map(n=>n.id));let i=1;
+ while(usados.has('H-'+String(i).padStart(2,'0')))i++;
+ return 'H-'+String(i).padStart(2,'0');
+}
+function anexarHidranteAoNo(rede,nodeId,building,dados,validConfigs){
+ const n=rede.nodes.find(n=>n.id===nodeId);
+ if(!n||n.type!=='N')throw Error('Selecione um nó vermelho N da rede.');
+ if(!building)throw Error('Selecione a edificação.');
+ if(!rede.segments.some(t=>t.from===nodeId||t.to===nodeId))throw Error('O nó ainda não está ligado a uma tubulação.');
+ if(rede.nodes.some(h=>h.type==='H'&&h.attachedToNode===nodeId))throw Error('Este nó já possui hidrante.');
+ if(rede.equipment.some(e=>e.targetKind==='node'&&e.targetId===nodeId&&['bomba','rti'].includes(e.tipo)))throw Error('O nó está ocupado pela bomba ou RTI.');
+ if(rede.nodes.length>=600)throw Error('Limite de 600 nós/elementos da rede atingido.');
+ const cfg=String(dados.configId||'');
+ if(cfg&&!validConfigs.some(c=>String(c.id)===cfg))throw Error('A configuração não pertence à edificação selecionada. Revise a Aba 03.');
+ const hose=Number(dados.mangueiraComprimentoM);
+ if(![30,60].includes(hose))throw Error('Selecione o comprimento da mangueira (30 m ou 60 m).');
+ const id=nextHydrantId(rede);
+ const h={id,type:'H',nome:id,x:n.x,y:n.y,z:n.z,attachedToNode:n.id,edificacao:String(building),configId:cfg,mangueiraComprimentoM:hose,setor:String(dados.setor||'').slice(0,100),obs:String(dados.obs||'').slice(0,140),padraoSaida:'nenhum'};
+ rede.nodes.push(h);rede.ids=rede.ids||{H:0,N:0,B:0,R:0,T:0,E:0};rede.ids.H=Math.max(rede.ids.H||0,Number(id.slice(2)));rede.lastNode=n.id;
+ return h;
+}
+function draftHidrante(){
+ const valid=placementConfigs(configs,activeBuilding);
+ if(!hydrantPlacementDraft)hydrantPlacementDraft={configId:valid.length===1?String(valid[0].id):'',mangueiraComprimentoM:'30',setor:'Térreo',obs:''};
+ if(hydrantPlacementDraft.configId&&!valid.some(c=>String(c.id)===hydrantPlacementDraft.configId))hydrantPlacementDraft.configId='';
+ return hydrantPlacementDraft;
+}
+function formHydrantPlacement(){
+ const d=draftHidrante(),valid=placementConfigs(configs,activeBuilding),free=freeHydrantAnchors().filter(n=>!pumpAtNode(n.id)&&!rtiAtNode(n.id)&&state.segments.some(t=>t.from===n.id||t.to===n.id));
+ return `<form id="entityForm" data-form="hidrantePonto">
+ ${field('Identificação do próximo hidrante','nome',nextHydrantId(state),'readonly')}
+ ${select('Configuração da Aba 03','configId',[['','Definir na Aba 03'],...valid.map(c=>[c.id,c.nome||c.tipo||c.id])],d.configId)}
+ <div class="grid2">${field('DN da mangueira','mangueiraDN',mangueiraDN(d.configId),'readonly tabindex="-1"')}${select('Mangueira (m)','mangueiraComprimentoM',[['30','30,00 m'],['60','60,00 m']],d.mangueiraComprimentoM)}</div>
+ ${field('Pavimento / setor','setor',d.setor,'maxlength="100"')}
+ ${field('Observações / posição','obs',d.obs,'maxlength="140"')}
+ <div class="block-note"><b>Clique no nó vermelho N do desenho</b> para instalar o hidrante com estas configurações. A cota será a do nó; nenhum trecho será acrescentado.</div>
+ <div class="hose-tip">${free.length?free.length+' nó(s) disponível(is). Continue clicando nos demais pontos ou encerre a inserção.':'Nenhum nó livre conectado à rede. Use Lançamento → Iniciar rede pelo hidrante para começar um traçado.'}</div>
+ <div class="form-actions"><button type="button" class="btn" data-act="cancel">Concluir inserção</button></div></form>`;
+}
+function capturarHidrantePonto(){
+ const f=$('entityForm');if(f?.dataset.form!=='hidrantePonto')return;
+ const d=draftHidrante();
+ for(const k of ['configId','mangueiraComprimentoM','setor','obs'])d[k]=f.elements[k].value;
+ f.elements.mangueiraDN.value=mangueiraDN(d.configId);
+}
+function indicarHidrantePonto(nodeId){
+ try{
+  capturarHidrantePonto();
+  const next=structuredClone(state),h=anexarHidranteAoNo(next,nodeId,activeBuilding,draftHidrante(),placementConfigs(configs,activeBuilding));
+  verifyData(next);state=next;calculadosSAR.clear();sel={kind:'node',id:h.id};onChange();
+  toast(h.id+' instalado em '+nodeId+'. Clique em outro nó para continuar.');
+ }catch(e){toast(e.message||'Não foi possível inserir o hidrante.',true);}
 }
 function syncHydrantAnchors(){
  for(const h of state.nodes){
@@ -604,7 +664,7 @@ function formSupply(d){let selected=selectedNodeId();let tipo=d?.type||'R';let b
 function editor(){atualizarPainelEditor();if(mode==='nenhum'){return;}const edited=mode==='editar'&&sel;const item=edited?getSelected():null;if(edited&&!item){mode='nenhum';sel=null;atualizarPainelEditor();return;}if(edited){if(sel.kind==='node'){
   docForm(item.type==='H'?formHydrant(item):item.type==='N'?`<form id="entityForm" data-form="no">${field('Identificação','nome',item.nome||item.id)}${field('Cota do nó (m)','z',fmt(item.z),'inputmode="decimal"')}<div class="block-note">Nó interno da topologia. O ID não muda quando você renomeia o elemento.</div>${btnSubmit('Salvar nó')}</form>`:formSupply(item),'Editar '+nodeTypes[item.type],item.id);
 }else if(sel.kind==='seg'){docForm(formSegment(item),'Editar trecho',item.id);}else if(item.tipo==='bomba'){docForm(formPump(item),'Editar posição da bomba',item.id)}else if(item.tipo==='rti'){docForm(formRTI(item),'Editar posição da RTI',item.id)}else{docForm(formEquipment(item),'Editar componente',item.id)}}else{
- const forms={hidrante:()=>formHydrant(),hidranteNo:()=>formHydrantFromNode(),trecho:()=>formSegment(),derivacao:()=>formBranch(),equipamento:()=>formEquipment(),bomba:()=>formPumpPlacement(),rti:()=>formRTIPlacement(),fonte:()=>formSupply()}; const title={hidrante:'Cadastrar hidrante',hidranteNo:'Hidrante a partir do nó',trecho:'Lançar trecho',derivacao:'Criar derivação',equipamento:'Cadastrar equipamento',bomba:'Indicar posição da bomba',rti:'Indicar posição da RTI',fonte:'Reservatório de incêndio'};docForm(`<div class="form-title">${title[mode]}</div><p class="form-caption">${{hidrante:'Crie o hidrante inicial, com ou sem saída para a rede.',hidranteNo:'Novo ramal com tubo real: selecione um nó e termine no hidrante.',trecho:'Lance do nó de jusante (hidrante) para o nó de montante (reservatório).',derivacao:'Conecte um novo hidrante a um nó já lançado.',equipamento:'Insira componentes independentes em nós ou tubulações.',bomba:'Com a rede lançada, clique diretamente no nó reservado para a bomba.',rti:'Com a rede lançada, clique no nó que representa a conexão com a RTI.',fonte:'Inclua a origem de abastecimento da rede.'}[mode]}</p>${forms[mode]()}`,title[mode],'Novo elemento');}
+ const forms={hidrantePonto:()=>formHydrantPlacement(),hidrante:()=>formHydrant(),hidranteNo:()=>formHydrantFromNode(),trecho:()=>formSegment(),derivacao:()=>formBranch(),equipamento:()=>formEquipment(),bomba:()=>formPumpPlacement(),rti:()=>formRTIPlacement(),fonte:()=>formSupply()}; const title={hidrantePonto:'Posicionar hidrante',hidrante:'Cadastrar hidrante inicial',hidranteNo:'Hidrante a partir do nó',trecho:'Lançar trecho',derivacao:'Criar derivação',equipamento:'Cadastrar equipamento',bomba:'Indicar posição da bomba',rti:'Indicar posição da RTI',fonte:'Reservatório de incêndio'};docForm(`<div class="form-title">${title[mode]}</div><p class="form-caption">${{hidrantePonto:'Defina os dados e clique nos nós da rede.',hidrante:'Crie o hidrante inicial, com ou sem saída para a rede.',hidranteNo:'Novo ramal com tubo real: selecione um nó e termine no hidrante.',trecho:'Lance do nó de jusante (hidrante) para o nó de montante (reservatório).',derivacao:'Conecte um novo hidrante a um nó já lançado.',equipamento:'Insira componentes independentes em nós ou tubulações.',bomba:'Com a rede lançada, clique diretamente no nó reservado para a bomba.',rti:'Com a rede lançada, clique no nó que representa a conexão com a RTI.',fonte:'Inclua a origem de abastecimento da rede.'}[mode]}</p>${forms[mode]()}`,title[mode],'Novo elemento');}
  $('editorBody').querySelectorAll('[name="padraoSaida"]').forEach(r=>r.addEventListener('change',toggleHydrantOutlet));
  $('editorBody').querySelector('[name="attachNode"]')?.addEventListener('change',toggleHydrantAnchor);
  $('editorBody').querySelector('[name="to"]')?.addEventListener('change',toggleDirection);
@@ -620,6 +680,7 @@ function hasLink(a,b,except){return state.segments.some(t=>t.id!==except&&((t.fr
 function displacement(dir,length){let r=Number(length);let table={NE:[0,-r],NW:[-r,0],SE:[r,0],SW:[0,r],Z:[0,0]};const v=table[dir]||table.NE;return {dx:v[0],dy:v[1]};}
 function placeNodeNextTo(node,direction,length,rise){const v=displacement(direction,length);return {x:node.x+v.dx,y:node.y+v.dy,z:node.z+rise}}
 function saveForm(ev){ev.preventDefault();const form=ev.currentTarget,kind=form.dataset.form;const values=Object.fromEntries(new FormData(form).entries()), editing=mode==='editar',item=editing?getSelected():null;
+ if(kind==='hidrantePonto'){toast('Clique no nó vermelho da rede para inserir o hidrante.');return;}
  if(kind==='hidranteNo'){if(!quick){toast('Primeiro clique em um nó vermelho da rede; depois aponte a direção.',true);return;}return confirmQuick();}
  try{
   if(kind==='hidrante'){
@@ -687,7 +748,7 @@ function setMode(m){
  if(quick)cancelQuick(true);
  if(m==='editar'&&!getSelected()){toast('Selecione um elemento no desenho antes de editar.',true);return;}
  // Clicar no mesmo comando recolhe o formulário e libera a área de desenho.
- const novo=(m!=='editar'&&mode===m)?'nenhum':m;if(novo!=='nenhum')batchPick=false;
+ const novo=(m!=='editar'&&mode===m)?'nenhum':m;if(novo!=='nenhum')batchPick=false;if(novo==='hidrantePonto'&&mode!=='hidrantePonto')hydrantPlacementDraft=null;
  const sairConferencia=Boolean(mapaConferencia)&&!['nenhum','editar'].includes(novo);mode=novo;
  if(sairConferencia)setVisualCAD({vista_conferencia:false});
  $('drawing').classList.toggle('marking-pump',novo==='bomba');
@@ -1271,6 +1332,10 @@ svg.addEventListener('pointerdown',e=>{
  const label=e.target.closest('[data-label-for]');
  if(label&&mode==='nenhum'&&!quick&&e.target.closest('.cad-label-hit')){const id=label.getAttribute('data-label-for'),t=bySeg(id);if(!t)return;e.preventDefault();const p=toSvg(e),mid=ptOnEdge(t);sel={kind:'seg',id};updateSelected();ptr={id:e.pointerId,kind:'label',segId:id,start:p,group:label,dx:Number(label.dataset.labelX)-mid.x,dy:Number(label.dataset.labelY)-mid.y,parallel:label.dataset.labelParallel==='true',dragging:false};svg.setPointerCapture(e.pointerId);return;}
  const hit=e.target.closest('[data-kind][data-id]'),p=toSvg(e);
+ if(mode==='hidrantePonto'){
+   if(hit?.getAttribute('data-kind')==='node'){e.preventDefault();indicarHidrantePonto(hit.getAttribute('data-id'));return;}
+   if(hit){e.preventDefault();toast('Clique em um nó vermelho N da tubulação.',true);return;}
+ }
  if(mode==='rti'){
    if(hit?.getAttribute('data-kind')==='node'){e.preventDefault();indicarRTI(hit.getAttribute('data-id'));return;}
    if(hit?.getAttribute('data-kind')==='eq'&&byEq(hit.getAttribute('data-id'))?.tipo==='rti'){
@@ -1385,6 +1450,7 @@ $('landingImport').addEventListener('click',()=>$('fileInput').click());
 $('toolStrip').querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $('toolStrip').addEventListener('click',e=>{if(e.target.id==='inspectBtn')setMode('editar');});
 $('editorBody').addEventListener('click',e=>{if(e.target.dataset.act==='cancel')setMode('nenhum');});
+$('editorBody').addEventListener('input',capturarHidrantePonto);$('editorBody').addEventListener('change',capturarHidrantePonto);
 $('closeEditorBtn').addEventListener('click',()=>setMode('nenhum'));
 $('clearSelection').onclick=()=>{sel=null;if(mode==='editar')mode='nenhum';onChange();};
 $('flowBtn').onclick=()=>{mostrarFluxo=!mostrarFluxo;$('flowBtn').classList.toggle('active',mostrarFluxo);$('flowBtn').setAttribute('aria-pressed',String(mostrarFluxo));renderSvg();};
@@ -1447,7 +1513,33 @@ $('toolStrip').addEventListener('click',e=>{if(e.target.closest('button'))docume
 
 // REV03E4 — saneamento assistido de redes importadas. Não infere medidas hidráulicas pela escala gráfica.
 const impDlg=document.createElement('dialog');impDlg.id='sar-import-edit';document.body.append(impDlg);
-const impCss=document.createElement('style');impCss.textContent=`#sar-import-edit{position:fixed;inset:0;margin:auto;width:min(730px,94vw);max-height:88vh;overflow:auto;border:1px solid #9eb9a5;border-radius:10px;padding:0;background:#f7faf7;color:#173c2b;font:14px 'Segoe UI',Arial,sans-serif}#sar-import-edit:has(#dxfPreviewSite){width:min(1050px,96vw);max-height:94vh}#sar-import-edit::backdrop{background:#092c1d99}#sar-import-edit header{background:#103f2d;color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2}#sar-import-edit header strong{font-size:17px}#sar-import-edit .imp-body{padding:16px}#sar-import-edit .imp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}#sar-import-edit label{display:block;font-weight:600;margin:8px 0}#sar-import-edit input:not([type=checkbox]),#sar-import-edit select{width:100%;min-width:0;margin-top:5px;padding:8px;border:1px solid #b3c8b7;border-radius:5px;background:white;color:#173c2b}#sar-import-edit button{padding:8px 12px;border:1px solid #9bb8a2;border-radius:5px;background:#14553b;color:white;cursor:pointer}#sar-import-edit .imp-note{background:#fff3d9;padding:10px;border-radius:6px;color:#774915}#sar-import-edit .imp-status{white-space:pre-wrap;color:#a22d26;min-height:20px}#sar-import-edit .imp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#sar-import-edit input[type=file]{font-size:12px}#sar-import-edit p{line-height:1.45}`;document.head.append(impCss);
+function dxfTelaAmpliada(ativa){
+ impDlg.classList.toggle('dxf-full',ativa);
+ try{if(window.parent!==window)window.parent.SARHidrantesImportadorTela?.definir(ativa);}catch(_){}
+}
+impDlg.addEventListener('close',()=>{if(!impDlg.open||!$('dxfPreviewSite'))dxfTelaAmpliada(false);});
+window.addEventListener('pagehide',()=>dxfTelaAmpliada(false));
+const impCss=document.createElement('style');impCss.textContent=`#sar-import-edit{position:fixed;inset:0;margin:auto;width:min(730px,94vw);max-height:88vh;overflow:auto;border:1px solid #9eb9a5;border-radius:10px;padding:0;background:#f7faf7;color:#173c2b;font:14px 'Segoe UI',Arial,sans-serif}#sar-import-edit.dxf-full[open]{width:calc(100vw - 12px);height:calc(100dvh - 12px);max-width:none;max-height:none;display:flex;flex-direction:column;overflow:hidden}
+#sar-import-edit.dxf-full header{flex:none}
+#sar-import-edit.dxf-full .imp-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:9px 13px;overflow:hidden}
+#sar-import-edit .dxf-work{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(340px,1fr);gap:12px}
+#sar-import-edit .dxf-canvas{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid #cbdcce;border-radius:7px;background:#fff;padding:10px;gap:6px}
+#sar-import-edit .dxf-config{overflow:auto;min-height:0;min-width:0;padding:0 7px 4px 0}
+#sar-import-edit .dxf-config details,#sar-import-edit .dxf-file{border:1px solid #d5e2d8;border-radius:6px;background:#fff;padding:10px;margin-bottom:9px}
+#sar-import-edit .dxf-config summary{cursor:pointer;color:#174c34}
+#sar-import-edit .dxf-config .imp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px}
+#sar-import-edit .dxf-config p{margin:6px 0;font-size:12px}
+#sar-import-edit #dxfScroll{flex:1;min-height:0;overflow:auto;border:1px solid #bdcdbf;border-radius:6px;background:#fff}
+#sar-import-edit #dxfPreviewSite{display:block;width:100%;height:100%;background:#fff}
+#sar-import-edit #dxfInfoSite{font-size:12px;line-height:1.4;color:#315e45}
+#sar-import-edit .dxf-legend{font-size:11px;line-height:1.3;margin:0}
+#sar-import-edit.dxf-full .imp-status{flex:none;margin:0;min-height:0;max-height:45px;overflow:auto}
+#sar-import-edit.dxf-full .imp-status:empty{display:none}
+#sar-import-edit.dxf-full .imp-actions{flex:none;margin:0;justify-content:flex-end}
+#sar-import-edit .dxf-ack{flex:none;border-top:1px solid #d2e0d4;margin:0;padding-top:6px;font-size:12px;line-height:1.4}
+#sar-import-edit #dxfPlaceHint{display:block;font-size:12px;min-height:17px;margin:6px 0;color:#195b36}
+#sar-import-edit #dxfPointAdd[aria-pressed="true"]{background:#e1f2dc;color:#174c34;border-color:#38814c}
+@media(max-width:840px){#sar-import-edit.dxf-full .imp-body{overflow:auto}#sar-import-edit .dxf-work{display:flex;flex-direction:column;flex:none;min-height:auto}#sar-import-edit .dxf-canvas{height:55dvh;min-height:310px}#sar-import-edit .dxf-config{overflow:visible;padding:0}#sar-import-edit.dxf-full .imp-actions{position:sticky;bottom:0;background:#f7faf7;padding:5px 0}}#sar-import-edit::backdrop{background:#092c1d99}#sar-import-edit header{background:#103f2d;color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2}#sar-import-edit header strong{font-size:17px}#sar-import-edit .imp-body{padding:16px}#sar-import-edit .imp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}#sar-import-edit label{display:block;font-weight:600;margin:8px 0}#sar-import-edit input:not([type=checkbox]),#sar-import-edit select{width:100%;min-width:0;margin-top:5px;padding:8px;border:1px solid #b3c8b7;border-radius:5px;background:white;color:#173c2b}#sar-import-edit button{padding:8px 12px;border:1px solid #9bb8a2;border-radius:5px;background:#14553b;color:white;cursor:pointer}#sar-import-edit .imp-note{background:#fff3d9;padding:10px;border-radius:6px;color:#774915}#sar-import-edit .imp-status{white-space:pre-wrap;color:#a22d26;min-height:20px}#sar-import-edit .imp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#sar-import-edit input[type=file]{font-size:12px}#sar-import-edit p{line-height:1.45}`;document.head.append(impCss);
 let impUndo=null;
 const impNum=(v,label,{min=-100000,max=100000,optional=false}={})=>{const s=String(v??'').trim();if(!s&&optional)return null;if(!s||!/^[-+]?\d+(?:[.,]\d+)?$/.test(s))throw Error(label+': informe um número válido.');const x=Number(s.replace(',','.'));if(!Number.isFinite(x)||x<min||x>max)throw Error(label+': valor fora do intervalo.');return x;};
 const impInc=(id)=>state.segments.filter(t=>t.from===id||t.to===id);
@@ -1460,7 +1552,7 @@ const impDist=(a,b)=>{const p=project(a),q=project(b);return Math.hypot(p.x-q.x,
 function impReach(a,b){const seen=new Set([a]),q=[a];for(const id of q){if(id===b)return true;for(const t of impInc(id)){const v=impOther(t,id);if(!seen.has(v)){seen.add(v);q.push(v);}}}return false;}
 function impSnapshot(){return structuredClone(state);}
 function impCommit(next,selection,message){verifyData(next);if(next.meta?.importacao_preliminar){const adj=new Map(next.nodes.map(n=>[n.id,[]]));for(const t of next.segments){adj.get(t.from).push(t.to);adj.get(t.to).push(t.from);}for(const n of next.nodes)if(n.attachedToNode){adj.get(n.id).push(n.attachedToNode);adj.get(n.attachedToNode).push(n.id);}const seen=new Set();let groups=0;for(const id of adj.keys()){if(seen.has(id))continue;groups++;seen.add(id);const q=[id];for(const v of q)for(const w of adj.get(v))if(!seen.has(w)){seen.add(w);q.push(w);}}next.meta.grupos_desconectados=groups;}const before=impSnapshot();state=next;rebuildIds();calculadosSAR.clear();sel=selection;mode='nenhum';$('drawing').classList.remove('marking-pump','marking-rti');onChange();impUndo={before,after:JSON.stringify(state)};impDlg.close();toast(message);}
-function impStart(title,html,handler){if(quick||mode!=='nenhum'){setMode('nenhum');}impDlg.innerHTML=`<header><strong>${esc(title)}</strong><button type="button" id="impClose">Fechar ×</button></header><div class="imp-body">${html}<p class="imp-status" id="impStatus" role="status"></p><div class="imp-actions"><button type="button" id="impApply">Aplicar</button><button type="button" id="impCancel">Cancelar</button></div></div>`;const cancel=()=>impDlg.close();$('impClose').onclick=cancel;$('impCancel').onclick=cancel;$('impApply').onclick=()=>{try{handler();}catch(e){$('impStatus').textContent=e.message||String(e);}};if(!impDlg.open)impDlg.showModal();}
+function impStart(title,html,handler){if(title!=='Importar isométrico DXF'&&impDlg.classList.contains('dxf-full'))dxfTelaAmpliada(false);if(quick||mode!=='nenhum'){setMode('nenhum');}impDlg.innerHTML=`<header><strong>${esc(title)}</strong><button type="button" id="impClose">Fechar ×</button></header><div class="imp-body">${html}<p class="imp-status" id="impStatus" role="status"></p><div class="imp-actions"><button type="button" id="impApply">Aplicar</button><button type="button" id="impCancel">Cancelar</button></div></div>`;const cancel=()=>impDlg.close();$('impClose').onclick=cancel;$('impCancel').onclick=cancel;$('impApply').onclick=()=>{try{handler();}catch(e){$('impStatus').textContent=e.message||String(e);}};if(!impDlg.open)impDlg.showModal();}
 function impOpt(items,value=''){return '<option value="">— Selecionar —</option>'+items.map(([v,l])=>`<option value="${esc(v)}" ${v===value?'selected':''}>${esc(l)}</option>`).join('');}
 function impNodeList(){return state.nodes.filter(n=>n.type==='N'&&!n.attachedToNode);}
 function impPair(kind){const nodes=impNodeList();if(nodes.length<2)return toast('É necessário ter dois nós N na rede.',true);const first=sel?.kind==='node'&&nodes.some(n=>n.id===sel.id)?sel.id:nodes[0].id;
@@ -1716,25 +1808,37 @@ function montarPreviaDxf(parsed,layers,split,filename,labels){
 function importarDxfSite(){
  if(!activeBuilding)return toast('Selecione a edificação antes de importar.',true);
  let parsed=null,labels=[],candidate=null,filename='',epoch=0,marks=[],pointFn=null,selectedNode='';
- impStart('Importar isométrico DXF',`<p>Selecione os layers de tubos. O SAR procura cotas textuais em metros próximas e paralelas ao trecho, sem usar o comprimento gráfico.</p><label>Arquivo DXF<input type="file" id="dxfFileSite" accept=".dxf"></label><div id="dxfLayersSite" style="max-height:130px;overflow:auto"></div><label><input id="dxfSplitSite" type="checkbox" style="width:auto"> Dividir tubos onde uma extremidade coincide exatamente com o interior de outro tubo (confirmar tês).</label><div id="dxfInfoSite" aria-live="polite"></div>
- <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0"><button type="button" id="dxfZoomIn">+ Zoom</button><button type="button" id="dxfZoomOut">− Zoom</button><button type="button" id="dxfFit">Enquadrar</button><small>Role ou arraste as barras para navegar.</small></div>
- <div id="dxfScroll" style="width:100%;max-height:380px;overflow:auto;border:1px solid #bdcdbf;border-radius:6px;background:white"><svg id="dxfPreviewSite" viewBox="0 0 650 320" style="display:block;width:100%;min-height:320px;background:#fff" aria-label="Prévia interativa da rede"></svg></div>
- <p style="font-size:12px">Verde: tubos com cotas sugeridas · cinza: comprimento pendente · círculos vermelhos: nós selecionáveis · roxo: referências de blocos DXF (não são ligações confirmadas).</p>
- <details open><summary><b>Comprimentos reconhecidos</b></summary><div id="dxfLengths" style="max-height:220px;overflow:auto"></div><div class="imp-grid"><label>Trecho (ou clique na linha)<select id="dxfLengthPipe"></select></label><label>Cota original não vinculada<select id="dxfLengthText"></select></label></div><button type="button" id="dxfLengthLink">Associar cota selecionada</button><small>Para chamadas deslocadas, escolha a cota existente no desenho. Não é necessário digitar o valor.</small></details>
- <details open><summary><b>Identificar hidrantes, bomba e RTI</b></summary><p>Clique no ponto da prévia ou escolha o nó abaixo. Os blocos e textos são referências; confirme o ponto de ligação real.</p><label>Nó da rede<select id="dxfPointNode"></select></label><label>Tipo<select id="dxfPointType"><option value="H">Hidrante</option><option value="B">Bomba</option><option value="R">Reservatório (RTI)</option></select></label><div id="dxfHFields" class="imp-grid"><label>Identificação<input id="dxfPointId" value="H-01" maxlength="6"></label><label>Mangueira<select id="dxfPointHose"><option value="">— Selecionar —</option><option value="30">30 m</option><option value="60">60 m</option></select></label><label>Setor<input id="dxfPointSector" maxlength="100"></label><label>Configuração<select id="dxfPointConfig"></select></label></div><button type="button" id="dxfPointAdd">Marcar ponto</button><div id="dxfPointList" role="status"></div></details>
- <label><input id="dxfAckSite" type="checkbox" style="width:auto"> Conferi as cotas marcadas e os pontos indicados na prancha. Vou revisar topologia, desníveis, componentes e parâmetros antes de calcular.</label>`,()=>{
+ impStart('Importar isométrico DXF',`<div class="dxf-work">
+ <section class="dxf-canvas" aria-label="Área de desenho">
+ <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><button type="button" id="dxfZoomIn">+ Zoom</button><button type="button" id="dxfZoomOut">− Zoom</button><button type="button" id="dxfFit">Enquadrar</button><small>Use as barras para navegar após ampliar.</small></div>
+ <div id="dxfInfoSite" aria-live="polite">Selecione o arquivo e os layers de tubulação.</div>
+ <div id="dxfScroll"><svg id="dxfPreviewSite" viewBox="0 0 650 320" aria-label="Prévia interativa da rede"></svg></div>
+ <p class="dxf-legend">Verde: cota selecionada · Cinza: comprimento pendente · Vermelho: nó · Roxo: referência do DXF.</p>
+ </section><aside class="dxf-config" aria-label="Configurações da importação">
+ <div class="dxf-file"><label>Arquivo DXF<input type="file" id="dxfFileSite" accept=".dxf"></label><div id="dxfLayersSite" style="max-height:145px;overflow:auto"></div><label><input id="dxfSplitSite" type="checkbox" style="width:auto"> Dividir tubos em extremidades coincidentes (confirmar tês).</label></div>
+ <details open><summary><b>Identificar hidrantes, bomba e RTI</b></summary>
+ <p>Configure, ative a inserção e clique diretamente no nó vermelho (terminal para hidrantes). As referências roxas servem somente para localização.</p>
+ <label>Tipo<select id="dxfPointType"><option value="H">Hidrante</option><option value="B">Bomba</option><option value="R">Reservatório (RTI)</option></select></label>
+ <div id="dxfHFields" class="imp-grid"><label>Identificação<input id="dxfPointId" value="H-01" maxlength="6"></label><label>Mangueira<select id="dxfPointHose"><option value="">— Selecionar —</option><option value="30">30 m</option><option value="60">60 m</option></select></label><label>Setor<input id="dxfPointSector" maxlength="100"></label><label>Configuração<select id="dxfPointConfig"></select></label></div>
+ <button type="button" id="dxfPointAdd" aria-pressed="false">Posicionar no desenho</button><span id="dxfPlaceHint" role="status"></span>
+ <label>Nó selecionado<select id="dxfPointNode"></select></label><button type="button" id="dxfPointConfirm">Marcar nó selecionado</button>
+ <div id="dxfPointList" role="status"></div></details>
+ <details open><summary><b>Comprimentos reconhecidos</b></summary><div id="dxfLengths" style="max-height:200px;overflow:auto"></div><label>Trecho (ou clique na linha)<select id="dxfLengthPipe"></select></label><label>Cota original não vinculada<select id="dxfLengthText"></select></label><button type="button" id="dxfLengthLink">Associar cota selecionada</button><p>Use os textos existentes para chamadas deslocadas.</p></details>
+ </aside></div>
+ <label class="dxf-ack"><input id="dxfAckSite" type="checkbox" style="width:auto"> Conferi as cotas marcadas e os pontos indicados. Vou revisar topologia, desníveis, componentes e parâmetros antes de calcular.</label>`,()=>{
   if(!candidate||!$('dxfAckSite').checked)throw Error('Selecione os layers e confirme a revisão da importação.');
   const next=structuredClone(candidate.rede),accepted=[...$('dxfLengths').querySelectorAll('input[type=checkbox]:checked')].map(e=>candidate.suggestions[Number(e.value)]);
   dxfAplicarCotas(next,accepted);dxfMarcarPontos(next,marks,activeBuilding,'');verifyData(next);
   if(state.nodes.length&&!confirm('Substituir a rede atual pela prévia DXF? As Abas 01, 02 e 03 não serão alteradas. Salve antes se desejar manter a rede.'))return;
   batchReset();impCommit(next,null,'DXF importado: '+accepted.length+' cotas e '+marks.length+' pontos indicados. Revise desníveis e ligações.');fit();
  });
+ dxfTelaAmpliada(true);
  const file=$('dxfFileSite'),box=$('dxfLayersSite'),info=$('dxfInfoSite'),preview=$('dxfPreviewSite'),ack=$('dxfAckSite'),apply=$('impApply'),point=$('dxfPointNode'),list=$('dxfPointList'),lengths=$('dxfLengths');apply.disabled=true;
  const current=()=>impDlg.open&&$('dxfFileSite')===file;
- const availableConfigs=configs.filter(c=>String(c.edificacao_id??'')===String(activeBuilding)||c.kind==='custom'&&!c.edificacao_id);
+ const availableConfigs=placementConfigs(configs,activeBuilding);
  $('dxfPointConfig').innerHTML=impOpt(availableConfigs.map(c=>[String(c.id),c.nome||c.tipo||c.id]));
  $('dxfPointConfig').options[0].textContent='Pendente — definir na Aba 03';if(availableConfigs.length===1)$('dxfPointConfig').value=String(availableConfigs[0].id);
- let zoomPreview=1,selectedPipe='';function setZoom(){preview.style.width=(zoomPreview*100)+'%';preview.style.minHeight=(zoomPreview*320)+'px';}
+ let zoomPreview=1,selectedPipe='',placingDxf=false;function setZoom(){preview.style.width=(zoomPreview*100)+'%';preview.style.height=(zoomPreview*100)+'%';}
  $('dxfZoomIn').onclick=()=>{zoomPreview=Math.min(5,zoomPreview*1.35);setZoom();};$('dxfZoomOut').onclick=()=>{zoomPreview=Math.max(1,zoomPreview/1.35);setZoom();};$('dxfFit').onclick=()=>{zoomPreview=1;setZoom();$('dxfScroll').scrollTo(0,0);};
  function changed(){ack.checked=false;apply.disabled=true;}
  function renderPoints(){
@@ -1763,18 +1867,36 @@ function importarDxfSite(){
    g.append(svgel('circle',{cx:p.x,cy:p.y,r:8,fill:'transparent',stroke:'none'}));
    g.append(svgel('circle',{cx:p.x,cy:p.y,r:n.id===selectedNode?4:3,fill:m?'#115b3f':'#c52f35',stroke:n.id===selectedNode?'#153f31':'white','stroke-width':1}));
    if(m||n.id===selectedNode)g.append(svgel('text',{x:p.x+5,y:p.y-5,'font-size':10,fill:'#173d2d'},m?(m.name||m.type):n.id));g.append(svgel('title',{},n.id));
-   const choose=()=>{selectedNode=n.id;point.value=n.id;renderPoints();};g.onclick=choose;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}};preview.append(g);
+   const choose=()=>{selectedNode=n.id;point.value=n.id;if(placingDxf)markDxfPoint(n.id);else renderPoints();};g.onclick=choose;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}};preview.append(g);
   }
  }
  function renderMarks(){
   list.replaceChildren();for(const m of marks){const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;margin:5px 0';row.append(document.createTextNode((m.name||({B:'Bomba',R:'RTI'}[m.type]))+' → '+m.node));const rm=document.createElement('button');rm.type='button';rm.textContent='Remover';rm.onclick=()=>{marks=marks.filter(x=>x!==m);changed();renderMarks();renderPoints();};row.append(rm);list.append(row);}
   let n=1;while(marks.some(x=>x.name==='H-'+String(n).padStart(2,'0')))n++;$('dxfPointId').value='H-'+String(n).padStart(2,'0');
  }
- point.onchange=()=>{selectedNode=point.value;renderPoints();};$('dxfPointType').onchange=()=>{$('dxfHFields').style.display=$('dxfPointType').value==='H'?'':'none';};
- $('dxfPointAdd').onclick=()=>{try{
-   if(!candidate||!point.value)throw Error('Selecione um nó na prévia.');const type=$('dxfPointType').value,m={node:point.value,type,name:type==='H'?$('dxfPointId').value.trim().toUpperCase():'',hose:Number($('dxfPointHose').value),sector:$('dxfPointSector').value.trim(),config:$('dxfPointConfig').value};
-   const next=marks.filter(x=>x.node!==m.node&&!(type!=='H'&&x.type===type));next.push(m);dxfMarcarPontos(structuredClone(candidate.rede),next,activeBuilding,'');marks=next;changed();renderMarks();renderPoints();$('impStatus').textContent='';
-  }catch(e){$('impStatus').textContent=e.message;}};
+ function setDxfPlacement(active){
+  placingDxf=!!active;$('dxfPointAdd').setAttribute('aria-pressed',String(placingDxf));$('dxfPointAdd').textContent=placingDxf?'Concluir posicionamento':'Posicionar no desenho';
+  $('dxfPlaceHint').textContent=placingDxf?'Clique no nó vermelho da rede. A configuração será aplicada imediatamente.':'';
+  preview.style.cursor=placingDxf?'crosshair':'default';
+ }
+ function dxfMarkValues(node){
+  const type=$('dxfPointType').value,m={node,type,name:type==='H'?$('dxfPointId').value.trim().toUpperCase():'',hose:Number($('dxfPointHose').value),sector:$('dxfPointSector').value.trim(),config:$('dxfPointConfig').value};
+  if(type==='H'&&(!/^H-\d{2,4}$/.test(m.name)||![30,60].includes(m.hose)))throw Error('Defina a identificação e o comprimento da mangueira antes de posicionar.');
+  return m;
+ }
+ function markDxfPoint(node){try{
+   if(!candidate||!node)throw Error('Selecione um nó na prévia.');
+   const m=dxfMarkValues(node);
+   if(marks.some(x=>x.node===node))throw Error('Este nó já foi marcado. Remova a marca anterior para alterá-la.');
+   if(m.type!=='H'&&marks.some(x=>x.type===m.type)&&!confirm('Reposicionar '+(m.type==='B'?'a bomba':'a RTI')+' neste nó?'))return;
+   const next=marks.filter(x=>!(m.type!=='H'&&x.type===m.type));next.push(m);
+   dxfMarcarPontos(structuredClone(candidate.rede),next,activeBuilding,'');marks=next;changed();renderMarks();renderPoints();
+   $('impStatus').textContent=(m.name||({B:'Bomba',R:'RTI'}[m.type]))+' marcado(a) em '+node+'.';
+  }catch(e){$('impStatus').textContent=e.message;renderPoints();}}
+ point.onchange=()=>{selectedNode=point.value;renderPoints();};
+ $('dxfPointType').onchange=()=>{$('dxfHFields').style.display=$('dxfPointType').value==='H'?'':'none';setDxfPlacement(false);};
+ $('dxfPointAdd').onclick=()=>{try{if(placingDxf)return setDxfPlacement(false);if(!candidate)throw Error('Selecione os layers da rede antes de posicionar.');dxfMarkValues('');setDxfPlacement(true);$('impStatus').textContent='';}catch(e){$('impStatus').textContent=e.message;}};
+ $('dxfPointConfirm').onclick=()=>markDxfPoint(point.value);
  function refreshCotaOptions(){
   const el=$('dxfLengthText');if(!candidate){el.replaceChildren();return;}
   const t=candidate.rede.segments.find(x=>x.id===selectedPipe),nodes=new Map(candidate.rede.nodes.map(n=>[n.id,n.importacao_dxf_xy]));
@@ -1793,7 +1915,7 @@ function importarDxfSite(){
  $('dxfLengthPipe').onchange=()=>{selectedPipe=$('dxfLengthPipe').value;refreshCotaOptions();renderPoints();};
  $('dxfLengthLink').onclick=()=>{try{const v=$('dxfLengthText').value;if(!candidate||!selectedPipe||v==='')throw Error('Selecione o trecho e a cota original.');const index=Number(v),l=candidate.rede.meta.importacao_textos_dxf[index],length=dxfCotaMetros(l?.text);if(length===null)throw Error('Cota inválida.');if(candidate.suggestions.some(x=>x.index===index&&x.id!==selectedPipe))throw Error('Cota já vinculada a outro trecho.');candidate.suggestions=candidate.suggestions.filter(x=>x.id!==selectedPipe);candidate.suggestions.push({id:selectedPipe,index,length,text:l.text,handle:l.handle||'',manual:true});changed();renderLengths();refreshCotaOptions();renderPoints();$('impStatus').textContent='Cota vinculada; confira no desenho.';}catch(e){$('impStatus').textContent=e.message;}};
  function refresh(){
-  candidate=null;changed();preview.replaceChildren();marks=[];selectedNode='';selectedPipe='';point.replaceChildren();lengths.replaceChildren();$('dxfLengthPipe').replaceChildren();$('dxfLengthText').replaceChildren();renderMarks();if(!parsed)return;
+  candidate=null;setDxfPlacement(false);changed();preview.replaceChildren();marks=[];selectedNode='';selectedPipe='';point.replaceChildren();lengths.replaceChildren();$('dxfLengthPipe').replaceChildren();$('dxfLengthText').replaceChildren();renderMarks();if(!parsed)return;
   try{const picked=[...box.querySelectorAll('input:checked')].map(e=>e.value);candidate=montarPreviaDxf(parsed,picked,$('dxfSplitSite').checked,filename,labels);
    const {rede,points,ignored,suggestions}=candidate,xs=points.map(p=>p.x),ys=points.map(p=>p.y),w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys),s=Math.min(610/Math.max(w,1),280/Math.max(h,1)),center={x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2};
    const raw=rede.nodes.map(n=>n.importacao_dxf_xy),span=Math.max(Math.max(...raw.map(p=>p[0]))-Math.min(...raw.map(p=>p[0])),Math.max(...raw.map(p=>p[1]))-Math.min(...raw.map(p=>p[1]))),fac=900/span;
@@ -1805,7 +1927,7 @@ function importarDxfSite(){
   }catch(e){info.textContent=e.message;}
  }
  ack.onchange=()=>apply.disabled=!(candidate&&ack.checked);$('dxfSplitSite').onchange=refresh;
- file.onchange=async()=>{const id=++epoch;parsed=null;candidate=null;box.replaceChildren();preview.replaceChildren();lengths.replaceChildren();point.replaceChildren();marks=[];selectedPipe='';$('dxfLengthPipe').replaceChildren();$('dxfLengthText').replaceChildren();renderMarks();changed();
+ file.onchange=async()=>{const id=++epoch;parsed=null;candidate=null;setDxfPlacement(false);box.replaceChildren();preview.replaceChildren();lengths.replaceChildren();point.replaceChildren();marks=[];selectedPipe='';$('dxfLengthPipe').replaceChildren();$('dxfLengthText').replaceChildren();renderMarks();changed();
   try{const f=file.files[0];if(!f||!(/\.dxf$/i.test(f.name))||f.size>25*1024*1024)throw Error('Selecione um DXF ASCII de até 25 MB.');info.textContent='Lendo o arquivo…';const buffer=await f.arrayBuffer();if(!current()||id!==epoch)return;
    parsed=dxfAscii(buffer);labels=impParseDxf(buffer);filename=f.name.slice(0,200);
    for(const [layer,n] of parsed.layers){const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:8px;font-weight:500';const c=document.createElement('input');c.type='checkbox';c.value=layer;c.style.width='auto';c.onchange=refresh;l.append(c,document.createTextNode(layer+' · '+n+' segmentos'));box.append(l);}
@@ -1830,7 +1952,7 @@ function identificarHidranteDxf(){
   impCommit(next,{kind:'node',id},id+' identificado no DXF, sem criar trecho.');
  });
 }
-$('cadDxfHidrante').onclick=identificarHidranteDxf;
+$('cadDxfHidrante').onclick=()=>{if(!state.meta?.importacao_preliminar)return toast('Comando destinado a redes importadas em conferência.',true);setMode('hidrantePonto');};
 
 // A edição individual mantém o material de estudos anteriores, mas opções novas vêm da API.
 function materialEditorOptions(t){
@@ -1875,5 +1997,6 @@ $('cadDxfRefs').onclick=localizarReferenciaDxf;
 onChange();renderSvg();showBuildings();
 })();
 </script></body></html>
+
 
 

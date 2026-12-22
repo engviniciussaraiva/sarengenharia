@@ -4,9 +4,10 @@
 #sar-uf-start header h2{font-size:22px;margin:0 0 5px;color:white}#sar-uf-start header p{margin:0;color:#d8e8dc;font-size:14px}
 #sar-uf-content{padding:20px 24px}#sar-uf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}
 #sar-uf-grid button{border:1px solid #d6e2da;background:#f7faf7;color:#15382a;text-align:left;padding:11px;border-radius:7px;cursor:pointer;font:inherit;min-height:52px}
-#sar-uf-grid button:hover,#sar-uf-grid button:focus-visible{border-color:#236640;background:#e6f3e8}#sar-uf-grid button[data-uf="SP"]{background:#e7f3e6;border-color:#3c8754}
+#sar-uf-grid button:not(:disabled):hover,#sar-uf-grid button:not(:disabled):focus-visible{border-color:#236640;background:#e6f3e8}#sar-uf-grid button[data-uf="SP"]{background:#e7f3e6;border-color:#3c8754}
+#sar-uf-grid button:disabled{background:#eee;color:#8b8f8c;border-color:#dedfde;cursor:not-allowed;opacity:1}#sar-uf-grid button:disabled small{color:#959995}
 #sar-uf-grid strong{display:block;font-size:16px}#sar-uf-grid small{display:block;font-size:12px;color:#476052}
-#sar-uf-content .uf-note{font-size:13px;color:#536b5a;margin:12px 0}#sar-uf-content .uf-actions{display:flex;justify-content:flex-end;margin-top:15px}
+#sar-uf-content .uf-note{font-size:13px;color:#536b5a;margin:12px 0}#sar-uf-content .uf-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:15px}
 #sar-uf-content .uf-actions button{border:1px solid #296345;background:#fff;color:#184a32;padding:10px 15px;border-radius:5px;cursor:pointer}
 
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f8f8f8;color:#000}h1{text-align:center;color:#006400;font-size:30px;margin:25px 0 10px;font-weight:700}.topnav{display:flex;background:#006400;overflow-x:auto}.topnav button{flex:1 0 145px;background:#006400;color:#fff;padding:15px 10px;font-size:16px;border:0;border-bottom:4px solid transparent;cursor:pointer;min-height:102px;line-height:1.2}.topnav button.active{background:#004d00;border-bottom:4px solid #00cc66;font-weight:700}.topnav button:hover:not(.active){background:#005500}.aba{display:none;padding:25px}.aba.ativa{display:block}h2{font-size:24px;color:#006400;margin:0 0 14px}.linha{display:flex;gap:20px;flex-wrap:wrap}.coluna{flex:1;min-width:220px}label{font-weight:700;display:block;margin-bottom:6px}input,select{width:100%;padding:8px;font-size:16px;border-radius:6px;border:1px solid #ccc;background:#fff;margin-bottom:12px;height:43px}input[readonly]{background:#fff}.linha-titulo{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:16px;flex-wrap:wrap}.botoes-cadastro button{background:darkgreen;color:#fff;font-size:16px;border:0;padding:10px 16px;margin:0 8px 8px 0;border-radius:8px;cursor:pointer}.botoes-cadastro .remover-tudo{background:#b71c1c}.bloco{border:1px solid #ccc;border-radius:12px;padding:18px;background:#fff;margin-bottom:22px}summary{font-weight:bold;cursor:pointer}.muted{color:#666}.table{border-collapse:collapse;width:100%;background:white}.table th,.table td{border:1px solid #aaa;padding:8px;text-align:center}.table th{background:#f0f0f0}.hint{margin-top:12px;color:#555;font-size:14px}@media(max-width:800px){h1{font-size:24px}.topnav button{font-size:14px;min-height:85px;flex-basis:130px}.aba{padding:18px}}
@@ -277,6 +278,8 @@ body.sar-rede-ativa .topnav button{min-height:37px;font-size:11px;padding:3px 6p
 #aba4.ativa #sar-aba04-frame{min-height:0;height:calc(100dvh - 126px)}
 #sar-foco-desenho{margin-left:auto;background:#fff;color:#174e37;border:1px solid #b5cdbb;padding:5px 10px;border-radius:4px;font-size:12px;font-weight:650;cursor:pointer}
 body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none}
+body.sar-dxf-tela{overflow:hidden!important}
+body.sar-dxf-tela #aba4.ativa #sar-aba04-frame{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:none!important;z-index:9999!important;margin:0!important;border:0!important}
 @media(max-width:680px){#aba4.ativa #sar-motor-bar span{display:none}}
 </style></head><body>
 <header class="sar-modulo-cabecalho" aria-label="Cabeçalho do módulo SAR">
@@ -285,6 +288,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
     <div class="sar-modulo-subline">SAR · ESTUDO DE REDE HIDRÁULICA</div>
   </div>
   <div class="sar-modulo-acoes" aria-label="Ações do estudo">
+    <button type="button" class="sar-modulo-botao" id="sar-estado" title="Reabrir seleção de estado sem reiniciar o estudo">Estado</button>
     <button type="button" class="sar-modulo-botao" id="sar-novo">Novo</button>
     <button type="button" class="sar-modulo-botao" id="sar-abrir">Abrir JSON</button>
     <button type="button" class="sar-modulo-botao destaque" id="sar-salvar">Salvar JSON</button><button type="button" class="sar-modulo-botao" id="sar-salvar-como">Salvar como</button>
@@ -450,7 +454,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 </section>
 <section id="aba4" class="aba" aria-label="Rede Isométrica — Aba 04">
   <iframe id="sar-aba04-frame"
-    src="redes-hidrantes-aba04.html?v=3e5k11"
+    src="redes-hidrantes-aba04.html?v=3e5k12"
     title="SAR — Ambiente de lançamento da Rede Isométrica"
     loading="eager"
     referrerpolicy="same-origin"></iframe>
@@ -459,7 +463,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 <section id="aba5" class="aba"><h2>✏️ Memória de Cálculo</h2><table class="table"><thead><tr><th>Trecho</th><th>Vazão (lpm)</th><th>DN</th><th>Comprimento (m)</th><th>Perda (m.c.a.)</th><th>Velocidade (m/s)</th></tr></thead><tbody><tr><td colspan="6">Sem resultados</td></tr></tbody></table></section>
 <section id="aba7" class="aba"><h2>🧾 Memorial Descritivo</h2><div class="bloco"><p class="muted">Área reservada ao memorial descritivo.</p></div></section>
 <script>document.querySelectorAll('.topnav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.topnav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.aba').forEach(x=>x.classList.toggle('ativa',x.id===b.dataset.tab));}));</script>
-<dialog id="sar-uf-start" aria-labelledby="sar-uf-title"><header><h2 id="sar-uf-title">Em qual estado está o projeto?</h2><p>Escolha a UF para iniciar o estudo de hidrantes.</p></header><div id="sar-uf-content"><p class="uf-note">Enquadramento automático disponível para São Paulo. Nas demais UFs, utilize configuração personalizada e confira a referência normativa local.</p><div id="sar-uf-grid"></div><p id="sar-uf-error" class="uf-note" role="status"></p><div class="uf-actions"><button type="button" id="sar-uf-open-json">Abrir estudo JSON salvo</button></div></div></dialog>
+<dialog id="sar-uf-start" aria-labelledby="sar-uf-title"><header><h2 id="sar-uf-title">Em qual estado está o projeto?</h2><p>Escolha a UF para iniciar o estudo de hidrantes.</p></header><div id="sar-uf-content"><p class="uf-note">Disponível nesta versão: São Paulo (SP). Os demais estados serão habilitados nas próximas etapas.</p><div id="sar-uf-grid"></div><p id="sar-uf-error" class="uf-note" role="status"></p><div class="uf-actions"><button type="button" id="sar-uf-voltar" hidden>Voltar ao estudo</button><button type="button" id="sar-uf-open-json">Abrir estudo JSON salvo</button></div></div></dialog>
 <script>
 // Referência do projeto: acesso aos dados para futuro comando JSON compartilhado entre módulos.
 (function(){
@@ -467,7 +471,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
   const ids=['cliente','cpfCnpj','endereco','estado','municipio','referencia','projetoCobom','data','obra','areaConstruidaTotal','rt','crea','art','notas'];
   const ufs=[['AC','Acre'],['AL','Alagoas'],['AP','Amapá'],['AM','Amazonas'],['BA','Bahia'],['CE','Ceará'],['DF','Distrito Federal'],['ES','Espírito Santo'],['GO','Goiás'],['MA','Maranhão'],['MT','Mato Grosso'],['MS','Mato Grosso do Sul'],['MG','Minas Gerais'],['PA','Pará'],['PB','Paraíba'],['PR','Paraná'],['PE','Pernambuco'],['PI','Piauí'],['RJ','Rio de Janeiro'],['RN','Rio Grande do Norte'],['RS','Rio Grande do Sul'],['RO','Rondônia'],['RR','Roraima'],['SC','Santa Catarina'],['SP','São Paulo'],['SE','Sergipe'],['TO','Tocantins']];
   const el = k => document.getElementById('av-'+k);
-  ufs.forEach(([sigla,nome])=>el('estado').add(new Option(nome+' ('+sigla+')',sigla)));
+  ufs.forEach(([sigla,nome])=>{const opt=new Option(nome+' ('+sigla+')',sigla);opt.disabled=sigla!=='SP';el('estado').add(opt);});
   el('data').value = new Date().toLocaleDateString('pt-BR');
   function formatarCpfCnpj(valor){
     const d=String(valor||'').replace(/\D/g,'').slice(0,14);
@@ -499,16 +503,24 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
   });
   el('areaConstruidaTotal').addEventListener('input',()=>el('areaConstruidaTotal').setCustomValidity(''));
   const ufDialog=document.getElementById('sar-uf-start');
-  function informarUf(){window.dispatchEvent(new CustomEvent('sar:uf-alterada',{detail:{uf:el('estado').value}}));}
-  function abrirSeNecessario(){if(!el('estado').value&&!ufDialog.open)ufDialog.showModal();}
-  for(const [sigla,nome] of [...ufs.filter(x=>x[0]==='SP'),...ufs.filter(x=>x[0]!=='SP')]){
-    const b=document.createElement('button');b.type='button';b.dataset.uf=sigla;
-    const strong=document.createElement('strong');strong.textContent=sigla;const small=document.createElement('small');small.textContent=nome;b.append(strong,small);
-    b.onclick=()=>{el('estado').value=sigla;el('estado').dispatchEvent(new Event('change',{bubbles:true}));ufDialog.close();};document.getElementById('sar-uf-grid').append(b);
+  function informarUf(){document.getElementById('sar-estado').textContent=el('estado').value==='SP'?'Estado: SP':'Estado';window.dispatchEvent(new CustomEvent('sar:uf-alterada',{detail:{uf:el('estado').value}}));}
+  function abrirSeletor(){
+    document.getElementById('sar-uf-voltar').hidden=el('estado').value!=='SP';
+    document.getElementById('sar-uf-error').textContent='';
+    if(!ufDialog.open)ufDialog.showModal();
   }
-  ufDialog.addEventListener('cancel',e=>e.preventDefault());
-  document.getElementById('sar-uf-open-json').onclick=()=>window.SARHidrantesEstudo?.abrirArquivo();
-  el('estado').addEventListener('change',()=>{atualizarMunicipio(true);informarUf();abrirSeNecessario();});
+  function abrirSeNecessario(){if(el('estado').value!=='SP'&&!ufDialog.open)abrirSeletor();}
+  document.getElementById('sar-estado').onclick=abrirSeletor;
+  document.getElementById('sar-uf-voltar').onclick=()=>{if(el('estado').value==='SP')ufDialog.close();};
+  function validarUF(uf){if(uf&&uf!=='SP')throw new Error('Este estudo informa a UF '+uf+'. Esta versão do SAR está disponível somente para São Paulo (SP). O estudo atual não foi alterado.');}
+  for(const [sigla,nome] of [...ufs.filter(x=>x[0]==='SP'),...ufs.filter(x=>x[0]!=='SP')]){
+    const b=document.createElement('button');b.type='button';b.dataset.uf=sigla;b.disabled=sigla!=='SP';if(b.disabled)b.title='Em breve';
+    const strong=document.createElement('strong');strong.textContent=sigla;const small=document.createElement('small');small.textContent=nome;b.append(strong,small);
+    b.onclick=()=>{if(sigla!=='SP')return;if(el('estado').value!=='SP'){el('estado').value='SP';el('estado').dispatchEvent(new Event('change',{bubbles:true}));}ufDialog.close();};document.getElementById('sar-uf-grid').append(b);
+  }
+  ufDialog.addEventListener('cancel',e=>{if(el('estado').value!=='SP')e.preventDefault();});
+  document.getElementById('sar-uf-open-json').onclick=()=>{if(el('estado').value==='SP'&&!confirm('Abrir arquivo JSON? Os dados atuais do estudo serão substituídos.'))return;window.SARHidrantesEstudo?.abrirArquivo();};
+  el('estado').addEventListener('change',()=>{if(el('estado').value!=='SP'){el('estado').value='';}atualizarMunicipio(true);informarUf();abrirSeNecessario();});
   if(document.documentElement.getAttribute('data-sar-autorizado')==='true')setTimeout(abrirSeNecessario,0);
   else window.addEventListener('sar:pagina-autorizada',abrirSeNecessario,{once:true});
   atualizarMunicipio();
@@ -516,7 +528,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
   function aplicar(dados){
     if(!dados||typeof dados!=='object'||Array.isArray(dados))throw new Error('Referência do projeto inválida.');
     if(ids.some(k=>k in dados&&typeof dados[k]!=='string'))throw new Error('Campo de referência com tipo inválido.');
-    const estado=dados.estado||'';if(estado&&!ufs.some(([uf])=>uf===estado))throw new Error('Estado inválido.');
+    const estado=dados.estado||'';if(estado&&!ufs.some(([uf])=>uf===estado))throw new Error('Estado inválido.');validarUF(estado);
     ids.forEach(k=>{
       const anterior=(k==='cliente'&&typeof dados.responsavelUso==='string')?dados.responsavelUso:'';
       const value=typeof dados[k]==='string'?dados[k]:anterior;
@@ -525,7 +537,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
     el('cpfCnpj').value=formatarCpfCnpj(el('cpfCnpj').value);
     atualizarMunicipio();informarUf();if(el('estado').value&&ufDialog.open)ufDialog.close();else abrirSeNecessario();
   }
-  window.SARHidrantesReferencia=Object.freeze({coletar,aplicar});
+  window.SARHidrantesReferencia=Object.freeze({coletar,aplicar,validarUF,abrirSeletor});
 })();
 </script>
 <script src="../../../js/redes-hidrantes-aba02.js?v=3e5k11" defer></script>
@@ -564,6 +576,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
   }
   function aplicar(conteudo){
     const dados=normalizar(conteudo);
+    window.SARHidrantesReferencia.validarUF(dados.referenciaProjeto?.estado||'');
     // Validar a referência antes de aplicar; edificação também validada no próprio método.
     if(dados.edificacoes)window.SARHidrantesEdificacoes.aplicar(dados.edificacoes);
     window.SARHidrantesReferencia.aplicar(dados.referenciaProjeto);
@@ -737,8 +750,9 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
   const disponivel=Math.floor(window.innerHeight-top-1);
   frame.style.height=Math.max(260,disponivel)+'px';
  });}
+ window.SARHidrantesImportadorTela=Object.freeze({definir(ativa){document.body.classList.toggle('sar-dxf-tela',!!ativa&&aba.classList.contains('ativa'));medir();}});
  function foco(on){document.body.classList.toggle('sar-rede-foco',on);btn.textContent=on?'× Sair do modo desenho':'⛶ Modo desenho';btn.setAttribute('aria-pressed',String(on));medir();}
- function sync(){const ativo=aba.classList.contains('ativa'),antes=document.body.classList.contains('sar-rede-ativa');document.body.classList.toggle('sar-rede-ativa',ativo);if(!ativo)foco(false);else{if(!antes)window.scrollTo(0,0);medir();}}
+ function sync(){const ativo=aba.classList.contains('ativa'),antes=document.body.classList.contains('sar-rede-ativa');document.body.classList.toggle('sar-rede-ativa',ativo);if(!ativo){document.body.classList.remove('sar-dxf-tela');foco(false);}else{if(!antes)window.scrollTo(0,0);medir();}}
  // Os botões reais e o diálogo permanecem no documento principal. A faixa CAD
  // chama os mesmos handlers por proxies de mesma origem, sem duplicar autenticação.
  let childObserver=null,barObserver=null,childCalc=null,childFocus=null;
@@ -763,6 +777,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
  // Impede envio de geometria DXF preliminar, ainda sem cotas hidráulicas verificadas.
  document.addEventListener('click',e=>{if(!e.target.closest('#sar-motor-bar .sm-btn'))return;const rede=window.SARHidrantesRede?.coletar?.();if(rede?.meta?.importacao_preliminar){e.preventDefault();e.stopImmediatePropagation();window.SARCabecalhoModulo?.avisar('Importação preliminar: finalize a conferência de cotas, componentes e topologia antes de calcular. Esta revisão ainda não libera o cálculo da rede importada.',true);}},true);
  function conectarFaixa(){
+  document.body.classList.remove('sar-dxf-tela');
   childObserver?.disconnect();childObserver=null;childCalc=null;childFocus=null;
   try{
    const doc=frame.contentDocument,workspace=doc?.getElementById('buildingWorkspace');
@@ -785,5 +800,6 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 })();
 </script><script src="/js/sar.cadastro-rt.js?v=2" defer></script>
 </body></html>
+
 
 
