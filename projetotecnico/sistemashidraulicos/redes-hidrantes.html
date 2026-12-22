@@ -1,4 +1,14 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="sar-recurso-codigo" content="MODULO_HIDRAULICO_REDE_HIDRANTE"><script src="/js/sar.page-guard.js"></script><script src="/js/sar.api-config.js"></script><meta name="viewport" content="width=device-width, initial-scale=1"><title>SAR | Dimensionamento de Redes de Hidrantes</title><style>
+#sar-uf-start{width:min(820px,94vw);max-height:90vh;padding:0;border:0;border-radius:12px;box-shadow:0 20px 70px #0005;color:#143629;background:white}
+#sar-uf-start::backdrop{background:#092b22c9}#sar-uf-start header{background:#123d2d;color:white;padding:20px 24px;border-bottom:3px solid #9dd532}
+#sar-uf-start header h2{font-size:22px;margin:0 0 5px;color:white}#sar-uf-start header p{margin:0;color:#d8e8dc;font-size:14px}
+#sar-uf-content{padding:20px 24px}#sar-uf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}
+#sar-uf-grid button{border:1px solid #d6e2da;background:#f7faf7;color:#15382a;text-align:left;padding:11px;border-radius:7px;cursor:pointer;font:inherit;min-height:52px}
+#sar-uf-grid button:hover,#sar-uf-grid button:focus-visible{border-color:#236640;background:#e6f3e8}#sar-uf-grid button[data-uf="SP"]{background:#e7f3e6;border-color:#3c8754}
+#sar-uf-grid strong{display:block;font-size:16px}#sar-uf-grid small{display:block;font-size:12px;color:#476052}
+#sar-uf-content .uf-note{font-size:13px;color:#536b5a;margin:12px 0}#sar-uf-content .uf-actions{display:flex;justify-content:flex-end;margin-top:15px}
+#sar-uf-content .uf-actions button{border:1px solid #296345;background:#fff;color:#184a32;padding:10px 15px;border-radius:5px;cursor:pointer}
+
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f8f8f8;color:#000}h1{text-align:center;color:#006400;font-size:30px;margin:25px 0 10px;font-weight:700}.topnav{display:flex;background:#006400;overflow-x:auto}.topnav button{flex:1 0 145px;background:#006400;color:#fff;padding:15px 10px;font-size:16px;border:0;border-bottom:4px solid transparent;cursor:pointer;min-height:102px;line-height:1.2}.topnav button.active{background:#004d00;border-bottom:4px solid #00cc66;font-weight:700}.topnav button:hover:not(.active){background:#005500}.aba{display:none;padding:25px}.aba.ativa{display:block}h2{font-size:24px;color:#006400;margin:0 0 14px}.linha{display:flex;gap:20px;flex-wrap:wrap}.coluna{flex:1;min-width:220px}label{font-weight:700;display:block;margin-bottom:6px}input,select{width:100%;padding:8px;font-size:16px;border-radius:6px;border:1px solid #ccc;background:#fff;margin-bottom:12px;height:43px}input[readonly]{background:#fff}.linha-titulo{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:16px;flex-wrap:wrap}.botoes-cadastro button{background:darkgreen;color:#fff;font-size:16px;border:0;padding:10px 16px;margin:0 8px 8px 0;border-radius:8px;cursor:pointer}.botoes-cadastro .remover-tudo{background:#b71c1c}.bloco{border:1px solid #ccc;border-radius:12px;padding:18px;background:#fff;margin-bottom:22px}summary{font-weight:bold;cursor:pointer}.muted{color:#666}.table{border-collapse:collapse;width:100%;background:white}.table th,.table td{border:1px solid #aaa;padding:8px;text-align:center}.table th{background:#f0f0f0}.hint{margin-top:12px;color:#555;font-size:14px}@media(max-width:800px){h1{font-size:24px}.topnav button{font-size:14px;min-height:85px;flex-basis:130px}.aba{padding:18px}}
 
 /* Somente a Aba 01: referência de projeto avulso com arquivo local */
@@ -440,7 +450,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 </section>
 <section id="aba4" class="aba" aria-label="Rede Isométrica — Aba 04">
   <iframe id="sar-aba04-frame"
-    src="redes-hidrantes-aba04.html?v=3e5k10"
+    src="redes-hidrantes-aba04.html?v=3e5k11"
     title="SAR — Ambiente de lançamento da Rede Isométrica"
     loading="eager"
     referrerpolicy="same-origin"></iframe>
@@ -449,6 +459,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 <section id="aba5" class="aba"><h2>✏️ Memória de Cálculo</h2><table class="table"><thead><tr><th>Trecho</th><th>Vazão (lpm)</th><th>DN</th><th>Comprimento (m)</th><th>Perda (m.c.a.)</th><th>Velocidade (m/s)</th></tr></thead><tbody><tr><td colspan="6">Sem resultados</td></tr></tbody></table></section>
 <section id="aba7" class="aba"><h2>🧾 Memorial Descritivo</h2><div class="bloco"><p class="muted">Área reservada ao memorial descritivo.</p></div></section>
 <script>document.querySelectorAll('.topnav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.topnav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.aba').forEach(x=>x.classList.toggle('ativa',x.id===b.dataset.tab));}));</script>
+<dialog id="sar-uf-start" aria-labelledby="sar-uf-title"><header><h2 id="sar-uf-title">Em qual estado está o projeto?</h2><p>Escolha a UF para iniciar o estudo de hidrantes.</p></header><div id="sar-uf-content"><p class="uf-note">Enquadramento automático disponível para São Paulo. Nas demais UFs, utilize configuração personalizada e confira a referência normativa local.</p><div id="sar-uf-grid"></div><p id="sar-uf-error" class="uf-note" role="status"></p><div class="uf-actions"><button type="button" id="sar-uf-open-json">Abrir estudo JSON salvo</button></div></div></dialog>
 <script>
 // Referência do projeto: acesso aos dados para futuro comando JSON compartilhado entre módulos.
 (function(){
@@ -487,7 +498,19 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
     el('areaConstruidaTotal').value=v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
   });
   el('areaConstruidaTotal').addEventListener('input',()=>el('areaConstruidaTotal').setCustomValidity(''));
-  el('estado').addEventListener('change',()=>atualizarMunicipio(true));
+  const ufDialog=document.getElementById('sar-uf-start');
+  function informarUf(){window.dispatchEvent(new CustomEvent('sar:uf-alterada',{detail:{uf:el('estado').value}}));}
+  function abrirSeNecessario(){if(!el('estado').value&&!ufDialog.open)ufDialog.showModal();}
+  for(const [sigla,nome] of [...ufs.filter(x=>x[0]==='SP'),...ufs.filter(x=>x[0]!=='SP')]){
+    const b=document.createElement('button');b.type='button';b.dataset.uf=sigla;
+    const strong=document.createElement('strong');strong.textContent=sigla;const small=document.createElement('small');small.textContent=nome;b.append(strong,small);
+    b.onclick=()=>{el('estado').value=sigla;el('estado').dispatchEvent(new Event('change',{bubbles:true}));ufDialog.close();};document.getElementById('sar-uf-grid').append(b);
+  }
+  ufDialog.addEventListener('cancel',e=>e.preventDefault());
+  document.getElementById('sar-uf-open-json').onclick=()=>window.SARHidrantesEstudo?.abrirArquivo();
+  el('estado').addEventListener('change',()=>{atualizarMunicipio(true);informarUf();abrirSeNecessario();});
+  if(document.documentElement.getAttribute('data-sar-autorizado')==='true')setTimeout(abrirSeNecessario,0);
+  else window.addEventListener('sar:pagina-autorizada',abrirSeNecessario,{once:true});
   atualizarMunicipio();
   function coletar(){const dados={};ids.forEach(k=>dados[k]=el(k).value);return dados;}
   function aplicar(dados){
@@ -500,12 +523,12 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
       el(k).value=value.slice(0,el(k).maxLength>0?el(k).maxLength:2000);
     });
     el('cpfCnpj').value=formatarCpfCnpj(el('cpfCnpj').value);
-    atualizarMunicipio();
+    atualizarMunicipio();informarUf();if(el('estado').value&&ufDialog.open)ufDialog.close();else abrirSeNecessario();
   }
   window.SARHidrantesReferencia=Object.freeze({coletar,aplicar});
 })();
 </script>
-<script src="../../../js/redes-hidrantes-aba02.js?v=3e5k8" defer></script>
+<script src="../../../js/redes-hidrantes-aba02.js?v=3e5k11" defer></script>
 <script src="../../../js/redes-hidrantes-aba03.js?v=3e5k8" defer></script>
 <script src="../../../js/redes-hidrantes-aba04.js" defer></script>
 <script src="../../../js/redes-hidrantes-motor.js?v=3e5k10" defer></script>
@@ -658,6 +681,7 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
   function avisar(texto,erro=false){
     const el=$('sar-aviso');
     el.textContent=String(texto);
+    if($('sar-uf-start').open)$('sar-uf-error').textContent=erro?String(texto):'';
     el.style.borderLeftColor=erro?'#f3a5a0':'#9dd532';
     el.hidden=false;
     clearTimeout(avisoTimer);
@@ -761,4 +785,5 @@ body.sar-rede-foco .sar-modulo-cabecalho,body.sar-rede-foco .topnav{display:none
 })();
 </script><script src="/js/sar.cadastro-rt.js?v=2" defer></script>
 </body></html>
+
 

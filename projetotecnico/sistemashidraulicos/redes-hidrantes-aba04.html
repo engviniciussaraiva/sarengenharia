@@ -623,7 +623,7 @@ function saveForm(ev){ev.preventDefault();const form=ev.currentTarget,kind=form.
  if(kind==='hidranteNo'){if(!quick){toast('Primeiro clique em um nó vermelho da rede; depois aponte a direção.',true);return;}return confirmQuick();}
  try{
   if(kind==='hidrante'){
-   const autoConfig=selectedHydrantConfig(editing?item:null);const autoConfigId=autoConfig?.id||'';const z=num(values.z),mangueiraComprimentoM=comprimentoMangueira(values.mangueiraComprimentoM);if(editing){Object.assign(item,{mangueiraComprimentoM,setor:values.setor,z:item.attachedToNode?byNode(item.attachedToNode)?.z??item.z:z,obs:values.obs});}else{
+   const autoConfig=selectedHydrantConfig(editing?item:null);const autoConfigId=autoConfig?.id||'';const z=num(values.z),mangueiraComprimentoM=comprimentoMangueira(values.mangueiraComprimentoM);if(editing){Object.assign(item,{configId:item.configId||autoConfigId,mangueiraComprimentoM,setor:values.setor,z:item.attachedToNode?byNode(item.attachedToNode)?.z??item.z:z,obs:values.obs});}else{
     const anchor=values.attachNode?byNode(values.attachNode):null;
     if(values.attachNode&&(!anchor||anchor.type!=='N'))throw Error('O nó selecionado para o hidrante não existe mais.');
     if(anchor&&hydrantAtNode(anchor.id))throw Error(`O nó ${anchor.id} já possui hidrante. Selecione outro nó.`);
@@ -1447,7 +1447,7 @@ $('toolStrip').addEventListener('click',e=>{if(e.target.closest('button'))docume
 
 // REV03E4 — saneamento assistido de redes importadas. Não infere medidas hidráulicas pela escala gráfica.
 const impDlg=document.createElement('dialog');impDlg.id='sar-import-edit';document.body.append(impDlg);
-const impCss=document.createElement('style');impCss.textContent=`#sar-import-edit{position:fixed;inset:0;margin:auto;width:min(730px,94vw);max-height:88vh;overflow:auto;border:1px solid #9eb9a5;border-radius:10px;padding:0;background:#f7faf7;color:#173c2b;font:14px 'Segoe UI',Arial,sans-serif}#sar-import-edit::backdrop{background:#092c1d99}#sar-import-edit header{background:#103f2d;color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2}#sar-import-edit header strong{font-size:17px}#sar-import-edit .imp-body{padding:16px}#sar-import-edit .imp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}#sar-import-edit label{display:block;font-weight:600;margin:8px 0}#sar-import-edit input:not([type=checkbox]),#sar-import-edit select{width:100%;min-width:0;margin-top:5px;padding:8px;border:1px solid #b3c8b7;border-radius:5px;background:white;color:#173c2b}#sar-import-edit button{padding:8px 12px;border:1px solid #9bb8a2;border-radius:5px;background:#14553b;color:white;cursor:pointer}#sar-import-edit .imp-note{background:#fff3d9;padding:10px;border-radius:6px;color:#774915}#sar-import-edit .imp-status{white-space:pre-wrap;color:#a22d26;min-height:20px}#sar-import-edit .imp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#sar-import-edit input[type=file]{font-size:12px}#sar-import-edit p{line-height:1.45}`;document.head.append(impCss);
+const impCss=document.createElement('style');impCss.textContent=`#sar-import-edit{position:fixed;inset:0;margin:auto;width:min(730px,94vw);max-height:88vh;overflow:auto;border:1px solid #9eb9a5;border-radius:10px;padding:0;background:#f7faf7;color:#173c2b;font:14px 'Segoe UI',Arial,sans-serif}#sar-import-edit:has(#dxfPreviewSite){width:min(1050px,96vw);max-height:94vh}#sar-import-edit::backdrop{background:#092c1d99}#sar-import-edit header{background:#103f2d;color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2}#sar-import-edit header strong{font-size:17px}#sar-import-edit .imp-body{padding:16px}#sar-import-edit .imp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}#sar-import-edit label{display:block;font-weight:600;margin:8px 0}#sar-import-edit input:not([type=checkbox]),#sar-import-edit select{width:100%;min-width:0;margin-top:5px;padding:8px;border:1px solid #b3c8b7;border-radius:5px;background:white;color:#173c2b}#sar-import-edit button{padding:8px 12px;border:1px solid #9bb8a2;border-radius:5px;background:#14553b;color:white;cursor:pointer}#sar-import-edit .imp-note{background:#fff3d9;padding:10px;border-radius:6px;color:#774915}#sar-import-edit .imp-status{white-space:pre-wrap;color:#a22d26;min-height:20px}#sar-import-edit .imp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#sar-import-edit input[type=file]{font-size:12px}#sar-import-edit p{line-height:1.45}`;document.head.append(impCss);
 let impUndo=null;
 const impNum=(v,label,{min=-100000,max=100000,optional=false}={})=>{const s=String(v??'').trim();if(!s&&optional)return null;if(!s||!/^[-+]?\d+(?:[.,]\d+)?$/.test(s))throw Error(label+': informe um número válido.');const x=Number(s.replace(',','.'));if(!Number.isFinite(x)||x<min||x>max)throw Error(label+': valor fora do intervalo.');return x;};
 const impInc=(id)=>state.segments.filter(t=>t.from===id||t.to===id);
@@ -1472,7 +1472,28 @@ function impPair(kind){const nodes=impNodeList();if(nodes.length<2)return toast(
  if(!join){const m=$('impMat');m.options[0].textContent='Definir depois (Material em lote)';carregarMateriais().then(rows=>{if(!impDlg.open||$('impMat')!==m)return;const old=m.value;m.innerHTML=impOpt(opcoesMateriais(rows).map(v=>[v,v]),old);m.options[0].textContent='Definir depois (Material em lote)';}).catch(()=>{if($('impMat')===m)m.options[0].textContent='Biblioteca indisponível — definir depois';});}
  const refresh=()=>{const a=byNode($('impA').value),prev=$('impB').value;const opts=nodes.filter(n=>n.id!==a?.id).sort((u,v)=>a?impDist(a,u)-impDist(a,v):0);$('impB').innerHTML=impOpt(opts.map((n,i)=>[n.id,n.id+(i<5?' · próximo graficamente':'')]),opts.some(n=>n.id===prev)?prev:opts[0]?.id);info();};const info=()=>{const a=byNode($('impA').value),b=byNode($('impB').value);$('impPairInfo').textContent=a&&b?`${a.id} (${impInc(a.id).length} trecho(s)) ↔ ${b.id} (${impInc(b.id).length} trecho(s)) · ${impReach(a.id,b.id)?'já interligados':'grupos distintos'}.`:'';$('impAck').checked=false;};$('impA').onchange=refresh;$('impB').onchange=info;refresh();
 }
-function impParseDxf(buffer){let s=new TextDecoder('utf-8').decode(buffer);if(/ANSI_1252/i.test(s)||s.includes('\uFFFD'))s=new TextDecoder('windows-1252').decode(buffer);if(s.startsWith('AutoCAD Binary DXF'))throw Error('DXF binário não suportado. Salve como DXF ASCII.');const a=s.split(/\r?\n/);let section='',entity=null,out=[];const flush=()=>{if(!entity||!['TEXT','MTEXT'].includes(entity.kind)||entity.paper||!Number.isFinite(entity.x)||!Number.isFinite(entity.y))return;const txt=entity.parts.join('').replace(/\\P/g,' ').replace(/%%[cC]/g,'Ø').replace(/\\U\+([0-9a-f]{4})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\[AaCcFfHhQqTtWw][^;]*;/g,'').replace(/[{}]/g,'').trim();if(txt)out.push({handle:entity.handle||'',x:entity.x,y:entity.y,text:txt.slice(0,500),layer:entity.layer||''});};for(let i=0;i+1<a.length;i+=2){const k=Number(a[i].trim()),v=a[i+1].trim();if(k===0){flush();entity=null;if(v==='SECTION'){section='';if(a[i+2]?.trim()==='2'){section=a[i+3]?.trim();i+=2;}}else if(v==='ENDSEC')section='';else if(section==='ENTITIES')entity={kind:v,parts:[],paper:false};}else if(entity){if(k===1||k===3)entity.parts.push(v);else if(k===5)entity.handle=v;else if(k===8)entity.layer=v;else if(k===10)entity.x=Number(v);else if(k===20)entity.y=Number(v);else if(k===67&&v==='1')entity.paper=true;else if(k===410&&v.toLowerCase()!=='model')entity.paper=true;}}flush();return out;}
+function impParseDxf(buffer){
+ let s=new TextDecoder('utf-8').decode(buffer);if(/ANSI_1252/i.test(s)&&s.includes('\uFFFD'))s=new TextDecoder('windows-1252').decode(buffer);if(s.startsWith('AutoCAD Binary DXF'))throw Error('DXF binário não suportado. Salve como DXF ASCII.');
+ const a=s.split(/\r?\n/);let section='',entity=null,out=[];
+ const flush=()=>{if(!entity||!['TEXT','MTEXT','DIMENSION'].includes(entity.kind)||entity.paper)return;const e=entity,v=k=>e.pairs.find(x=>x[0]===k)?.[1],n=k=>v(k)==null?NaN:Number(v(k));
+  const txt=e.pairs.filter(x=>x[0]===1||e.kind==='MTEXT'&&x[0]===3).map(x=>x[1]).join('').replace(/\\P/g,' ').replace(/%%[cC]/g,'Ø').replace(/\\U\+([0-9a-f]{4})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\[AaCcFfHhQqTtWw][^;]*;/g,'').replace(/[{}]/g,'').trim();
+  let x=n(10),y=n(20),rot=n(50),height=n(40),ends=null;
+  if(e.kind==='TEXT'){
+   if((n(72)||n(73))&&Number.isFinite(n(11))&&Number.isFinite(n(21))){x=n(11);y=n(21);}
+   if(!Number.isFinite(rot))rot=0;
+  }else if(e.kind==='MTEXT'){
+   if(Number.isFinite(n(11))&&Number.isFinite(n(21)))rot=Math.atan2(n(21),n(11))*180/Math.PI;
+   if(!Number.isFinite(rot))rot=0;
+  }else{
+   x=n(11);y=n(21);ends=[[n(13),n(23)],[n(14),n(24)]];
+   // Cotas DIMENSION: aceitar apenas texto explícito em metros e pontos de extensão válidos.
+   if(!ends.flat().every(Number.isFinite))ends=null;rot=NaN;height=NaN;
+  }
+  if(txt&&Number.isFinite(x)&&Number.isFinite(y))out.push({handle:v(5)||'',x,y,text:txt.slice(0,500),layer:v(8)||'',kind:e.kind,rot:Number.isFinite(rot)?rot:null,height:Number.isFinite(height)&&height>0?height:null,ends});
+ };
+ for(let i=0;i+1<a.length;i+=2){const k=Number(a[i].trim()),v=a[i+1].trim();if(k===0){flush();entity=null;if(v==='SECTION'){section='';if(a[i+2]?.trim()==='2'){section=a[i+3]?.trim();i+=2;}}else if(v==='ENDSEC')section='';else if(section==='ENTITIES')entity={kind:v,pairs:[],paper:false};}else if(entity){entity.pairs.push([k,v]);if(k===67&&v==='1'||k===410&&v.toLowerCase()!=='model')entity.paper=true;}}
+ flush();return out;
+}
 function impTextDistance(t,l){const a=byNode(t.from)?.importacao_dxf_xy,b=byNode(t.to)?.importacao_dxf_xy;if(!a||!b)return Infinity;const dx=b[0]-a[0],dy=b[1]-a[1],d=dx*dx+dy*dy,k=d?Math.max(0,Math.min(1,((l.x-a[0])*dx+(l.y-a[1])*dy)/d)):0;return Math.hypot(l.x-a[0]-k*dx,l.y-a[1]-k*dy);}
 function impExtractLabel(text){const s=String(text);if(/mangueira|m\.c\.a|mca|m³|m3|l\s*\/\s*min|retorno.*vazão/i.test(s))return {};const lengths=[...s.matchAll(/(?:^|[^\w.,])([0-9]+(?:[.,][0-9]+)?)\s*m\b/gi)];const dia=s.match(/(?:Ø|ø|∅|DN\s*)\s*([\d.,\/ ]+)(["″”])?/i);return {length:lengths.length===1?Number(lengths[0][1].replace(',','.')):null,bitola:dia?dia[0].trim():null};}
 function impAssociate(){if(!state.segments.length)return toast('Não há trechos na rede.',true);const chosen=sel?.kind==='seg'?sel.id:state.segments[0].id;let labels=Array.isArray(state.meta?.importacao_textos_dxf)?structuredClone(state.meta.importacao_textos_dxf):[],source=state.meta?.importacao_textos_arquivo||'';let candidate=null;
@@ -1598,6 +1619,67 @@ function dxfAscii(buffer){
  flush();if(!hasEntities||!ended)throw Error('Arquivo DXF ASCII inválido ou seção ENTITIES incompleta.');if(!strokes.length)throw Error('Não há LINE ou LWPOLYLINE retos compatíveis no model space.');
  return {strokes,blocks,layers:[...layers].sort((a,b)=>a[0].localeCompare(b[0],'pt-BR')),ignored:[...ignored]};
 }
+// Comprimentos explícitos da anotação, sem converter distância isométrica em medida.
+function dxfCotaMetros(text){
+ const v=String(text).trim();
+ // Somente cota isolada ou diâmetro seguido de cota. Exclui mangueira, pressão, volume, textos gerais.
+ const m=v.match(/^(?:(?:Ø|ø|∅|DN\s*)\s*[\d.,\/ ]+(?:["″”]|mm)?\s*[-–—:]\s*)?(\d+(?:[.,]\d+)?)\s*m$/i);
+ if(!m)return null;const q=Number(m[1].replace(',','.'));return Number.isFinite(q)&&q>0?q:null;
+}
+function dxfSugestoesCotas(rede){
+ const nodes=new Map(rede.nodes.map(n=>[n.id,n.importacao_dxf_xy]));
+ const edges=rede.segments.map(t=>({t,a:nodes.get(t.from),b:nodes.get(t.to)})).filter(e=>e.a&&e.b);
+ const labels=rede.meta.importacao_textos_dxf||[],tol=rede.meta.importacao_tolerancia_grafica||1e-8,proposals=[];
+ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ for(const [index,l] of labels.entries()){
+  const length=dxfCotaMetros(l.text);if(length===null)continue;
+  const ranked=[];
+  for(const {t,a,b} of edges){
+   const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(d<=tol)continue;
+   if(l.kind==='DIMENSION'){
+    if(l.ends&&(dist(a,l.ends[0])<=tol&&dist(b,l.ends[1])<=tol||dist(a,l.ends[1])<=tol&&dist(b,l.ends[0])<=tol))ranked.push({id:t.id,score:0});
+    continue;
+   }
+   if(t.importacao_dxf?.fonte_subdividida||l.rot===null||!l.height)continue;
+   const theta=l.rot*Math.PI/180,cos=Math.abs((dx*Math.cos(theta)+dy*Math.sin(theta))/d);
+   if(cos<Math.cos(12*Math.PI/180))continue;
+   const k=((l.x-a[0])*dx+(l.y-a[1])*dy)/(d*d),off=Math.abs((l.x-a[0])*dy-(l.y-a[1])*dx)/d;
+   if(k<.02||k>.98||off>l.height*4.5)continue;
+   ranked.push({id:t.id,score:off/l.height+Math.abs(k-.5)*.7+(1-cos)*8});
+  }
+  ranked.sort((a,b)=>a.score-b.score);
+  if(ranked.length&&(!ranked[1]||ranked[1].score-ranked[0].score>=.65))proposals.push({id:ranked[0].id,index,length,text:l.text,handle:l.handle||'',score:ranked[0].score});
+ }
+ // Uma cota por trecho; duas cotas concorrentes não são adotadas automaticamente.
+ const counts=new Map();for(const x of proposals)counts.set(x.id,(counts.get(x.id)||0)+1);
+ return proposals.filter(x=>counts.get(x.id)===1);
+}
+function dxfAplicarCotas(rede,rows){
+ const used=new Set(),trechos=new Set();
+ for(const r of rows){
+  const t=rede.segments.find(x=>x.id===r.id);if(!t||!Number.isFinite(r.length)||r.length<=0)throw Error('Comprimento inválido em '+r.id);
+  const key=r.handle||('text:'+r.index);if(trechos.has(r.id))throw Error('Um trecho não pode receber duas cotas.');trechos.add(r.id);if(used.has(key))throw Error('Uma mesma cota não pode ser aplicada a dois trechos.');used.add(key);
+  t.comprimento=r.length;t.importacao_dxf={...t.importacao_dxf,comprimento_pendente:false,texto_confirmado:r.text,label_handle:r.handle||null,bitola:impExtractLabel(r.text).bitola||null,origem_comprimento:'Cota textual DXF conferida na importação'};
+ }
+ return rede;
+}
+function dxfMarcarPontos(rede,marks,building,config){
+ const ids=new Set(rede.nodes.map(n=>n.id)),occupied=new Set(),names=new Set();
+ for(const m of marks){
+  const n=rede.nodes.find(x=>x.id===m.node);
+  if(!n||n.type!=='N'||occupied.has(n.id))throw Error('Ponto duplicado ou inválido.');occupied.add(n.id);
+  if(m.type==='H'){
+   const id=m.name.toUpperCase().trim();if(!/^H-\d{2,4}$/.test(id)||ids.has(id)||names.has(id)||![30,60].includes(m.hose))throw Error('Hidrante: informe ID e mangueira.');
+   if(rede.segments.filter(t=>t.from===n.id||t.to===n.id).length!==1)throw Error('Hidrante: selecione um nó terminal.');
+   const old=n.id;Object.assign(n,{id,type:'H',nome:id,edificacao:String(building),configId:m.config||config||'',mangueiraComprimentoM:m.hose,setor:m.sector||''});
+   for(const t of rede.segments){if(t.from===old)t.from=id;if(t.to===old)t.to=id;}if(rede.lastNode===old)rede.lastNode=id;names.add(id);ids.add(id);
+  }else{
+   if(!['B','R'].includes(m.type)||names.has(m.type))throw Error('Marque somente uma bomba e uma RTI nesta prévia.');
+   names.add(m.type);const id=m.type+'-01';rede.equipment.push({id,tipo:m.type==='B'?'bomba':'rti',nome:id,targetKind:'node',targetId:n.id,k:null,leq:null,obs:'Posição indicada pelo projetista na prévia DXF; parâmetros hidráulicos pendentes.'});
+  }
+ }
+ return rede;
+}
 function montarPreviaDxf(parsed,layers,split,filename,labels){
  const strokes=parsed.strokes.filter(t=>layers.includes(t.layer));
  if(!strokes.length)throw Error('Selecione pelo menos um layer com tubulações.');
@@ -1626,35 +1708,108 @@ function montarPreviaDxf(parsed,layers,split,filename,labels){
  }
  const id=i=>'N-'+String(i+1).padStart(2,'0'),result=emptyState();
  result.nodes=rawNodes.map((p,i)=>{const [x,y,z]=coords.get(i);return {id:id(i),type:'N',nome:id(i),x,y,z,importacao_dxf_xy:p,importacao_cota_pendente:true};});
- result.segments=rawEdges.map((e,i)=>({id:'T-'+String(i+1).padStart(3,'0'),from:id(e.i),to:id(e.j),comprimento:null,desnivel:null,material:'Outro',serie:'',diam:'',di:0,travado:false,direcao:direction(p2[e.i],p2[e.j]).dir,plano:'XYZ',importacao_dxf:{layer:e.source.layer,handle:e.source.handle,comprimento_pendente:true,desnivel_pendente:true}}));
+ result.segments=rawEdges.map((e,i)=>({id:'T-'+String(i+1).padStart(3,'0'),from:id(e.i),to:id(e.j),comprimento:null,desnivel:null,material:'Outro',serie:'',diam:'',di:0,travado:false,direcao:direction(p2[e.i],p2[e.j]).dir,plano:'XYZ',importacao_dxf:{layer:e.source.layer,handle:e.source.handle,comprimento_pendente:true,desnivel_pendente:true,fonte_subdividida:Math.hypot(rawNodes[e.i][0]-rawNodes[e.j][0],rawNodes[e.i][1]-rawNodes[e.j][1])<Math.hypot(e.source.a[0]-e.source.b[0],e.source.a[1]-e.source.b[1])-tol}}));
  const pad=span*.25,inside=p=>p[0]>=xmin-pad&&p[0]<=xmax+pad&&p[1]>=ymin-pad&&p[1]<=ymax+pad;
  result.meta={fonte:'Importação DXF ASCII',importacao_preliminar:true,importacao_textos_arquivo:filename,importacao_layers:layers,importacao_tolerancia_grafica:tol,grupos_desconectados:groups,importacao_textos_dxf:labels.filter(t=>inside([t.x,t.y])).slice(0,2500),importacao_blocos_dxf:parsed.blocks.filter(b=>inside(b.xy)).slice(0,500),aviso:'Cotas e coordenadas exclusivamente gráficas; todos os comprimentos e desníveis reais pendentes. Não calcular.',apresentacao_cad:{vista_conferencia:false}};
- result.lastNode=result.nodes.at(-1)?.id||null;verifyData(result);return {rede:result,points:p2,rawEdges,ignored:parsed.ignored.filter(([l])=>layers.includes(l)).reduce((s,x)=>s+x[1],0)};
+ result.meta.aviso='Rede preliminar: comprimentos por cotas textuais conferidas; desníveis e topologia ainda pendentes. Não calcular.';result.lastNode=result.nodes.at(-1)?.id||null;verifyData(result);return {rede:result,points:p2,rawEdges,suggestions:dxfSugestoesCotas(result),ignored:parsed.ignored.filter(([l])=>layers.includes(l)).reduce((s,x)=>s+x[1],0)};
 }
 function importarDxfSite(){
  if(!activeBuilding)return toast('Selecione a edificação antes de importar.',true);
- let parsed=null,labels=[],candidate=null,filename='',epoch=0;
- impStart('Importar isométrico DXF',`<p>Carregue o DXF ASCII e marque somente os layers que representam tubos (LINE e LWPOLYLINE retos). O desenho é uma prévia; não use a distância gráfica como comprimento real.</p><label>Arquivo DXF<input type="file" id="dxfFileSite" accept=".dxf"></label><div id="dxfLayersSite" style="max-height:160px;overflow:auto"></div><label><input id="dxfSplitSite" type="checkbox" style="width:auto"> Dividir tubos onde uma extremidade coincide exatamente com o interior de outro tubo (confirmar tês no desenho).</label><div id="dxfInfoSite" aria-live="polite"></div><svg id="dxfPreviewSite" viewBox="0 0 650 260" style="width:100%;height:260px;background:#fff;border:1px solid #bdcdbf;border-radius:6px" aria-label="Prévia dos layers selecionados"></svg><label><input id="dxfAckSite" type="checkbox" style="width:auto"> Confirmo os layers selecionados e que verificarei a topologia, cotas hidráulicas, hidrantes, bomba, RTI e acessórios antes de calcular.</label>`,()=>{
+ let parsed=null,labels=[],candidate=null,filename='',epoch=0,marks=[],pointFn=null,selectedNode='';
+ impStart('Importar isométrico DXF',`<p>Selecione os layers de tubos. O SAR procura cotas textuais em metros próximas e paralelas ao trecho, sem usar o comprimento gráfico.</p><label>Arquivo DXF<input type="file" id="dxfFileSite" accept=".dxf"></label><div id="dxfLayersSite" style="max-height:130px;overflow:auto"></div><label><input id="dxfSplitSite" type="checkbox" style="width:auto"> Dividir tubos onde uma extremidade coincide exatamente com o interior de outro tubo (confirmar tês).</label><div id="dxfInfoSite" aria-live="polite"></div>
+ <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0"><button type="button" id="dxfZoomIn">+ Zoom</button><button type="button" id="dxfZoomOut">− Zoom</button><button type="button" id="dxfFit">Enquadrar</button><small>Role ou arraste as barras para navegar.</small></div>
+ <div id="dxfScroll" style="width:100%;max-height:380px;overflow:auto;border:1px solid #bdcdbf;border-radius:6px;background:white"><svg id="dxfPreviewSite" viewBox="0 0 650 320" style="display:block;width:100%;min-height:320px;background:#fff" aria-label="Prévia interativa da rede"></svg></div>
+ <p style="font-size:12px">Verde: tubos com cotas sugeridas · cinza: comprimento pendente · círculos vermelhos: nós selecionáveis · roxo: referências de blocos DXF (não são ligações confirmadas).</p>
+ <details open><summary><b>Comprimentos reconhecidos</b></summary><div id="dxfLengths" style="max-height:220px;overflow:auto"></div><div class="imp-grid"><label>Trecho (ou clique na linha)<select id="dxfLengthPipe"></select></label><label>Cota original não vinculada<select id="dxfLengthText"></select></label></div><button type="button" id="dxfLengthLink">Associar cota selecionada</button><small>Para chamadas deslocadas, escolha a cota existente no desenho. Não é necessário digitar o valor.</small></details>
+ <details open><summary><b>Identificar hidrantes, bomba e RTI</b></summary><p>Clique no ponto da prévia ou escolha o nó abaixo. Os blocos e textos são referências; confirme o ponto de ligação real.</p><label>Nó da rede<select id="dxfPointNode"></select></label><label>Tipo<select id="dxfPointType"><option value="H">Hidrante</option><option value="B">Bomba</option><option value="R">Reservatório (RTI)</option></select></label><div id="dxfHFields" class="imp-grid"><label>Identificação<input id="dxfPointId" value="H-01" maxlength="6"></label><label>Mangueira<select id="dxfPointHose"><option value="">— Selecionar —</option><option value="30">30 m</option><option value="60">60 m</option></select></label><label>Setor<input id="dxfPointSector" maxlength="100"></label><label>Configuração<select id="dxfPointConfig"></select></label></div><button type="button" id="dxfPointAdd">Marcar ponto</button><div id="dxfPointList" role="status"></div></details>
+ <label><input id="dxfAckSite" type="checkbox" style="width:auto"> Conferi as cotas marcadas e os pontos indicados na prancha. Vou revisar topologia, desníveis, componentes e parâmetros antes de calcular.</label>`,()=>{
   if(!candidate||!$('dxfAckSite').checked)throw Error('Selecione os layers e confirme a revisão da importação.');
-  if(state.nodes.length&&!confirm('Substituir a rede atual pela prévia DXF? As Abas 01, 02 e 03 não serão alteradas. Use Salvar antes, se desejar manter o traçado atual.'))return;
-  batchReset();impCommit(candidate.rede,null,'DXF importado como prévia. Revise e identifique os equipamentos.');fit();
+  const next=structuredClone(candidate.rede),accepted=[...$('dxfLengths').querySelectorAll('input[type=checkbox]:checked')].map(e=>candidate.suggestions[Number(e.value)]);
+  dxfAplicarCotas(next,accepted);dxfMarcarPontos(next,marks,activeBuilding,'');verifyData(next);
+  if(state.nodes.length&&!confirm('Substituir a rede atual pela prévia DXF? As Abas 01, 02 e 03 não serão alteradas. Salve antes se desejar manter a rede.'))return;
+  batchReset();impCommit(next,null,'DXF importado: '+accepted.length+' cotas e '+marks.length+' pontos indicados. Revise desníveis e ligações.');fit();
  });
- const file=$('dxfFileSite'),box=$('dxfLayersSite'),info=$('dxfInfoSite'),preview=$('dxfPreviewSite'),ack=$('dxfAckSite'),apply=$('impApply');apply.disabled=true;
+ const file=$('dxfFileSite'),box=$('dxfLayersSite'),info=$('dxfInfoSite'),preview=$('dxfPreviewSite'),ack=$('dxfAckSite'),apply=$('impApply'),point=$('dxfPointNode'),list=$('dxfPointList'),lengths=$('dxfLengths');apply.disabled=true;
  const current=()=>impDlg.open&&$('dxfFileSite')===file;
+ const availableConfigs=configs.filter(c=>String(c.edificacao_id??'')===String(activeBuilding)||c.kind==='custom'&&!c.edificacao_id);
+ $('dxfPointConfig').innerHTML=impOpt(availableConfigs.map(c=>[String(c.id),c.nome||c.tipo||c.id]));
+ $('dxfPointConfig').options[0].textContent='Pendente — definir na Aba 03';if(availableConfigs.length===1)$('dxfPointConfig').value=String(availableConfigs[0].id);
+ let zoomPreview=1,selectedPipe='';function setZoom(){preview.style.width=(zoomPreview*100)+'%';preview.style.minHeight=(zoomPreview*320)+'px';}
+ $('dxfZoomIn').onclick=()=>{zoomPreview=Math.min(5,zoomPreview*1.35);setZoom();};$('dxfZoomOut').onclick=()=>{zoomPreview=Math.max(1,zoomPreview/1.35);setZoom();};$('dxfFit').onclick=()=>{zoomPreview=1;setZoom();$('dxfScroll').scrollTo(0,0);};
+ function changed(){ack.checked=false;apply.disabled=true;}
+ function renderPoints(){
+  if(!candidate||!pointFn)return;preview.replaceChildren();
+  const {rede,rawEdges,points,suggestions,ignored}=candidate,checked=new Set([...lengths.querySelectorAll('input:checked')].map(e=>suggestions[Number(e.value)].id));
+  info.textContent=rede.nodes.length+' nós · '+rede.segments.length+' trechos · '+checked.size+' cotas selecionadas · '+(rede.segments.length-checked.size)+' comprimentos pendentes · '+rede.meta.grupos_desconectados+' grupo(s) separados · '+marks.length+' ponto(s) marcado(s). '+(ignored?ignored+' entidade(s) curva/3D não importada(s). ':'')+'Não foram fechadas folgas entre tubos.';
+  for(const [i,e] of rawEdges.entries()){
+   const a=pointFn(e.i),b=pointFn(e.j),t=rede.segments[i],ok=checked.has(t.id);
+   const line=svgel('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:t.id===selectedPipe?'#1465a0':ok?'#218956':'#87938e','stroke-width':t.id===selectedPipe?3:ok?2:1.4});line.append(svgel('title',{},t.id+(ok?' · cota selecionada':' · comprimento pendente')));preview.append(line);
+   const hit=svgel('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'transparent','stroke-width':10,style:'cursor:pointer'});hit.onclick=()=>{selectedPipe=t.id;$('dxfLengthPipe').value=t.id;refreshCotaOptions();renderPoints();};preview.append(hit);
+   if(ok){const q=suggestions.find(x=>x.id===t.id);preview.append(svgel('text',{x:(a.x+b.x)/2,y:(a.y+b.y)/2-4,'font-size':9,fill:'#196342','text-anchor':'middle'},q.length.toLocaleString('pt-BR')+' m'));}
+  }
+  for(const b of rede.meta.importacao_blocos_dxf){
+   const p=pointFn(-1,b.xy);const g=svgel('g',{});g.append(svgel('rect',{x:p.x-3,y:p.y-3,width:6,height:6,fill:'#8d58a4',opacity:.75}));g.append(svgel('title',{},b.nome));
+   if(/hidrante|bomba|bomdda|reserv|reserva/i.test(b.nome)&&!/ador de bomba/i.test(b.nome)){
+     const short=/hidrante/i.test(b.nome)?'H':/reserv|reserva/i.test(b.nome)?'RTI':'B';
+     g.append(svgel('text',{x:p.x+5,y:p.y+3,'font-size':10,fill:'#744387'},short));
+   }
+   g.style.cursor='pointer';g.onclick=()=>{const near=rede.nodes.map(n=>({n,d:Math.hypot(n.importacao_dxf_xy[0]-b.xy[0],n.importacao_dxf_xy[1]-b.xy[1])})).sort((a,b)=>a.d-b.d)[0];if(near){selectedNode=near.n.id;point.value=selectedNode;renderPoints();$('impStatus').textContent='Nó próximo de '+b.nome+' — confirme o ponto real.';}};preview.append(g);
+  }
+  for(const l of rede.meta.importacao_textos_dxf.filter(x=>/^H[- ]?\d{1,4}$/i.test(x.text)||/m\s+mangueira/i.test(x.text))){
+   const p=pointFn(-1,[l.x,l.y]);preview.append(svgel('text',{x:p.x,y:p.y,'font-size':10,fill:'#744387','text-anchor':'middle'},l.text));
+  }
+  for(let i=0;i<points.length;i++){
+   const p=pointFn(i),n=rede.nodes[i],m=marks.find(x=>x.node===n.id),g=svgel('g',{'data-node':n.id,tabindex:0,role:'button','aria-label':n.id,style:'cursor:pointer'});
+   g.append(svgel('circle',{cx:p.x,cy:p.y,r:8,fill:'transparent',stroke:'none'}));
+   g.append(svgel('circle',{cx:p.x,cy:p.y,r:n.id===selectedNode?4:3,fill:m?'#115b3f':'#c52f35',stroke:n.id===selectedNode?'#153f31':'white','stroke-width':1}));
+   if(m||n.id===selectedNode)g.append(svgel('text',{x:p.x+5,y:p.y-5,'font-size':10,fill:'#173d2d'},m?(m.name||m.type):n.id));g.append(svgel('title',{},n.id));
+   const choose=()=>{selectedNode=n.id;point.value=n.id;renderPoints();};g.onclick=choose;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}};preview.append(g);
+  }
+ }
+ function renderMarks(){
+  list.replaceChildren();for(const m of marks){const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;margin:5px 0';row.append(document.createTextNode((m.name||({B:'Bomba',R:'RTI'}[m.type]))+' → '+m.node));const rm=document.createElement('button');rm.type='button';rm.textContent='Remover';rm.onclick=()=>{marks=marks.filter(x=>x!==m);changed();renderMarks();renderPoints();};row.append(rm);list.append(row);}
+  let n=1;while(marks.some(x=>x.name==='H-'+String(n).padStart(2,'0')))n++;$('dxfPointId').value='H-'+String(n).padStart(2,'0');
+ }
+ point.onchange=()=>{selectedNode=point.value;renderPoints();};$('dxfPointType').onchange=()=>{$('dxfHFields').style.display=$('dxfPointType').value==='H'?'':'none';};
+ $('dxfPointAdd').onclick=()=>{try{
+   if(!candidate||!point.value)throw Error('Selecione um nó na prévia.');const type=$('dxfPointType').value,m={node:point.value,type,name:type==='H'?$('dxfPointId').value.trim().toUpperCase():'',hose:Number($('dxfPointHose').value),sector:$('dxfPointSector').value.trim(),config:$('dxfPointConfig').value};
+   const next=marks.filter(x=>x.node!==m.node&&!(type!=='H'&&x.type===type));next.push(m);dxfMarcarPontos(structuredClone(candidate.rede),next,activeBuilding,'');marks=next;changed();renderMarks();renderPoints();$('impStatus').textContent='';
+  }catch(e){$('impStatus').textContent=e.message;}};
+ function refreshCotaOptions(){
+  const el=$('dxfLengthText');if(!candidate){el.replaceChildren();return;}
+  const t=candidate.rede.segments.find(x=>x.id===selectedPipe),nodes=new Map(candidate.rede.nodes.map(n=>[n.id,n.importacao_dxf_xy]));
+  const a=nodes.get(t?.from),b=nodes.get(t?.to),dist=l=>{if(!a||!b)return 0;const dx=b[0]-a[0],dy=b[1]-a[1],d=dx*dx+dy*dy,k=d?Math.max(0,Math.min(1,((l.x-a[0])*dx+(l.y-a[1])*dy)/d)):0;return Math.hypot(l.x-a[0]-k*dx,l.y-a[1]-k*dy);};
+  const taken=new Set(candidate.suggestions.filter(x=>x.id!==selectedPipe).map(x=>x.index));
+  const all=candidate.rede.meta.importacao_textos_dxf.map((l,i)=>({l,i})).filter(x=>dxfCotaMetros(x.l.text)!==null&&!taken.has(x.i)).sort((x,y)=>dist(x.l)-dist(y.l));
+  el.innerHTML=impOpt(all.map(x=>[String(x.i),x.l.text+' · '+(x.l.handle||'texto '+x.i)]));
+ }
+ function renderLengths(){
+  if(!candidate)return;lengths.replaceChildren();
+  for(const [i,q] of candidate.suggestions.entries()){
+   const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:7px;font-weight:500';const ck=document.createElement('input');ck.type='checkbox';ck.value=String(i);ck.checked=q.accepted!==false;ck.style.width='auto';ck.onchange=()=>{q.accepted=ck.checked;changed();renderPoints();};label.append(ck,document.createTextNode(q.id+' · '+q.length.toLocaleString('pt-BR')+' m · '+q.text+(q.manual?' (vinculada)':'')));const rm=document.createElement('button');rm.type='button';rm.textContent='Desvincular';rm.onclick=()=>{candidate.suggestions=candidate.suggestions.filter(x=>x!==q);changed();renderLengths();refreshCotaOptions();renderPoints();};label.append(rm);lengths.append(label);
+  }
+  if(!candidate.suggestions.length)lengths.textContent='Nenhuma cota associada com segurança. Use a vinculação abaixo.';
+ }
+ $('dxfLengthPipe').onchange=()=>{selectedPipe=$('dxfLengthPipe').value;refreshCotaOptions();renderPoints();};
+ $('dxfLengthLink').onclick=()=>{try{const v=$('dxfLengthText').value;if(!candidate||!selectedPipe||v==='')throw Error('Selecione o trecho e a cota original.');const index=Number(v),l=candidate.rede.meta.importacao_textos_dxf[index],length=dxfCotaMetros(l?.text);if(length===null)throw Error('Cota inválida.');if(candidate.suggestions.some(x=>x.index===index&&x.id!==selectedPipe))throw Error('Cota já vinculada a outro trecho.');candidate.suggestions=candidate.suggestions.filter(x=>x.id!==selectedPipe);candidate.suggestions.push({id:selectedPipe,index,length,text:l.text,handle:l.handle||'',manual:true});changed();renderLengths();refreshCotaOptions();renderPoints();$('impStatus').textContent='Cota vinculada; confira no desenho.';}catch(e){$('impStatus').textContent=e.message;}};
  function refresh(){
-  candidate=null;ack.checked=false;apply.disabled=true;preview.replaceChildren();if(!parsed)return;
+  candidate=null;changed();preview.replaceChildren();marks=[];selectedNode='';selectedPipe='';point.replaceChildren();lengths.replaceChildren();$('dxfLengthPipe').replaceChildren();$('dxfLengthText').replaceChildren();renderMarks();if(!parsed)return;
   try{const picked=[...box.querySelectorAll('input:checked')].map(e=>e.value);candidate=montarPreviaDxf(parsed,picked,$('dxfSplitSite').checked,filename,labels);
-   const {rede,points,rawEdges,ignored}=candidate,xs=points.map(p=>p.x),ys=points.map(p=>p.y),w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys),s=Math.min(610/Math.max(w,1),220/Math.max(h,1)),center={x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2};
-   const pt=i=>({x:325+(points[i].x-center.x)*s,y:130+(points[i].y-center.y)*s});for(const e of rawEdges){const a=pt(e.i),b=pt(e.j);preview.append(svgel('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#218956','stroke-width':1.4}));}for(let i=0;i<points.length;i++){const p=pt(i);preview.append(svgel('circle',{cx:p.x,cy:p.y,r:2,fill:'#c52f35'}));}
-   info.textContent=rede.nodes.length+' nós · '+rede.segments.length+' trechos · '+rede.meta.grupos_desconectados+' grupo(s) separados · '+rede.meta.importacao_blocos_dxf.length+' referências de blocos. '+(ignored?ignored+' entidade(s) curva/3D não importada(s) nos layers selecionados. ':'')+'Não foram fechadas folgas entre tubos.';
+   const {rede,points,ignored,suggestions}=candidate,xs=points.map(p=>p.x),ys=points.map(p=>p.y),w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys),s=Math.min(610/Math.max(w,1),280/Math.max(h,1)),center={x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2};
+   const raw=rede.nodes.map(n=>n.importacao_dxf_xy),span=Math.max(Math.max(...raw.map(p=>p[0]))-Math.min(...raw.map(p=>p[0])),Math.max(...raw.map(p=>p[1]))-Math.min(...raw.map(p=>p[1]))),fac=900/span;
+   pointFn=(i,xy)=>{let p=i>=0?points[i]:{x:points[0].x+(xy[0]-raw[0][0])*fac,y:points[0].y-(xy[1]-raw[0][1])*fac};return {x:325+(p.x-center.x)*s,y:160+(p.y-center.y)*s};};
+   renderLengths();$('dxfLengthPipe').innerHTML=impOpt(rede.segments.map(t=>[t.id,t.id+' · '+t.from+' → '+t.to]));refreshCotaOptions();
+   point.innerHTML=impOpt(rede.nodes.map(n=>[n.id,n.id+' · '+rede.segments.filter(t=>t.from===n.id||t.to===n.id).length+' trecho(s)']));
+   info.textContent=rede.nodes.length+' nós · '+rede.segments.length+' trechos · '+suggestions.length+' cotas sugeridas · '+(rede.segments.length-suggestions.length)+' comprimentos pendentes · '+rede.meta.grupos_desconectados+' grupo(s) separados · '+rede.meta.importacao_blocos_dxf.length+' blocos. '+(ignored?ignored+' entidade(s) curva/3D não importada(s). ':'')+'Não foram fechadas folgas entre tubos.';
+   renderPoints();
   }catch(e){info.textContent=e.message;}
  }
  ack.onchange=()=>apply.disabled=!(candidate&&ack.checked);$('dxfSplitSite').onchange=refresh;
- file.onchange=async()=>{const id=++epoch;parsed=null;candidate=null;box.replaceChildren();preview.replaceChildren();apply.disabled=true;ack.checked=false;
+ file.onchange=async()=>{const id=++epoch;parsed=null;candidate=null;box.replaceChildren();preview.replaceChildren();lengths.replaceChildren();point.replaceChildren();marks=[];selectedPipe='';$('dxfLengthPipe').replaceChildren();$('dxfLengthText').replaceChildren();renderMarks();changed();
   try{const f=file.files[0];if(!f||!(/\.dxf$/i.test(f.name))||f.size>25*1024*1024)throw Error('Selecione um DXF ASCII de até 25 MB.');info.textContent='Lendo o arquivo…';const buffer=await f.arrayBuffer();if(!current()||id!==epoch)return;
    parsed=dxfAscii(buffer);labels=impParseDxf(buffer);filename=f.name.slice(0,200);
    for(const [layer,n] of parsed.layers){const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:8px;font-weight:500';const c=document.createElement('input');c.type='checkbox';c.value=layer;c.style.width='auto';c.onchange=refresh;l.append(c,document.createTextNode(layer+' · '+n+' segmentos'));box.append(l);}
-   info.textContent='Selecione os layers da tubulação ('+parsed.layers.length+' encontrados).';
+   info.textContent='Selecione os layers de tubulação ('+parsed.layers.length+' encontrados).';
   }catch(e){if(current()&&id===epoch)info.textContent=e.message;}
  };
 }
@@ -1720,4 +1875,5 @@ $('cadDxfRefs').onclick=localizarReferenciaDxf;
 onChange();renderSvg();showBuildings();
 })();
 </script></body></html>
+
 

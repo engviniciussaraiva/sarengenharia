@@ -20,6 +20,7 @@
   let catalogo=[],grupos=[],pronto=false,apiSeq=0,temporizador=null;
   let promiseClient=null;
   let resultadoAtual=null;
+  const ufAtual=()=>window.SARHidrantesReferencia?.coletar?.()?.estado||'';
   const buscar=()=>eds.find(e=>e.id===ativo);
   const getRecord=id=>catalogo.find(r=>String(r.id)===String(id));
   const rotuloRegistro=r=>[r.descricao||'Sem descrição',r.divisao_direta||r.divisao_referencia||'',r.carga_incendio_m2!=null?fmt(r.carga_incendio_m2)+' MJ/m²':''].filter(Boolean).join(' | ');
@@ -31,7 +32,7 @@
   }
   function estadoFonte(_texto){/* Informação técnica removida da interface por solicitação. */}
   function optionsUso(select,valor=''){
-    select.replaceChildren(opt(pronto?'-- Selecione o uso --':'Carregando cadastros...',''),...grupos.map(g=>opt(g.codigo+' — '+(g.nome||'Ocupação'),g.codigo)));
+    select.replaceChildren(opt(pronto?'Todos os usos — busca livre':'Carregando cadastros...',''),...grupos.map(g=>opt(g.codigo+' — '+(g.nome||'Ocupação'),g.codigo)));
     select.value=valor||'';select.disabled=!pronto;
   }
   function renderCards(){
@@ -62,12 +63,21 @@
       if(f.tipo==='confirmacao')input.append(opt('— Confirmar —',''),opt('Sim','sim'),opt('Não','nao'));
       else{input.type='text';input.inputMode='decimal';input.maxLength=30;input.placeholder='Informe a área (m²)';}
       input.id='ed-complementar-'+ed.id+'-'+f.chave;input.required=!!f.obrigatorio;
-      input.value=ed.dados_complementares[f.chave]??'';
+      const sugerida=f.chave==='area_apoio_m2'&&f.tipo==='area_m2'&&!(f.chave in ed.dados_complementares)&&numBR(ed.area)>0;
+      input.value=sugerida?fmt(numBR(ed.area)):(ed.dados_complementares[f.chave]??'');
       const label=document.createElement('label');label.htmlFor=input.id;label.textContent=f.rotulo;
       const ajuda=document.createElement('small');ajuda.id=input.id+'-ajuda';ajuda.textContent=f.ajuda||'';
       input.setAttribute('aria-describedby',ajuda.id);
       input.addEventListener(f.tipo==='confirmacao'?'change':'input',()=>{ed.dados_complementares={...ed.dados_complementares,[f.chave]:input.value};});
-      box.append(label,input,ajuda);holder.append(box);
+      box.append(label,input,ajuda);
+      if(sugerida){
+        const confirmar=document.createElement('button');confirmar.type='button';confirmar.className='ed-oc-botao';confirmar.textContent='Confirmar área indicada';
+        const nota=document.createElement('small');nota.textContent='Sugestão inicial: área da edificação. Confirme se corresponde apenas à área de apoio ou altere o valor. A sugestão não será usada no enquadramento até a confirmação.';
+        confirmar.onclick=()=>{ed.dados_complementares={...ed.dados_complementares,[f.chave]:input.value};confirmar.remove();nota.remove();};
+        const registrar=input=>{ed.dados_complementares={...ed.dados_complementares,[f.chave]:input.value};confirmar.remove();nota.remove();};
+        input.addEventListener('input',()=>registrar(input),{once:true});box.append(nota,confirmar);
+      }
+      holder.append(box);
     }
     holder.hidden=!holder.childElementCount;
   }
@@ -123,9 +133,9 @@
   function listarSugestoes(cfg,termo){
     const lista=$(cfg.list),uso=$(cfg.uso).value;
     lista.replaceChildren();cfg.registros=[];
-    if(!uso||!pronto){ocultarSugestoes(cfg);return;}
+    if(!pronto){ocultarSugestoes(cfg);return;}
     const q=norm(termo);
-    cfg.registros=registrosPorUso(uso).filter(r=>!q||norm(rotuloRegistro(r)).includes(q)).sort((a,b)=>String(a.descricao).localeCompare(String(b.descricao),'pt-BR',{sensitivity:'base'})).slice(0,70);
+    cfg.registros=(uso?registrosPorUso(uso):catalogo).filter(r=>!q||norm(rotuloRegistro(r)).includes(q)).sort((a,b)=>String(a.descricao).localeCompare(String(b.descricao),'pt-BR',{sensitivity:'base'})).slice(0,70);
     if(!cfg.registros.length){const v=document.createElement('div');v.className='ed-busca-vazia';v.textContent='Nenhuma ocupação encontrada.';lista.append(v);}
     cfg.registros.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.role='option';b.textContent=rotuloRegistro(r);b.setAttribute('aria-selected','false');
       b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>selecionarSugestao(cfg,r));lista.append(b);
@@ -275,7 +285,7 @@
     if(ed.ocupacoes.length>=40){mensagem('Máximo de 40 ocupações por edificação.',true);return;}
     const cfg=autoc[modo],r=cfg.selecionado;
     ocultarSugestoes(cfg);
-    if(!pronto||!r){mensagem('Selecione o uso e uma ocupação da lista.',true);return;}
+    if(!pronto||!r){mensagem('Selecione uma ocupação da lista (o uso será preenchido automaticamente).',true);return;}
     if(!(numBR(ed.area)>0)){
       mensagem('Informe antes a área protegida pelo sistema para esta edificação.',true);
       $('ed-area').focus();return;
@@ -339,7 +349,9 @@
     clearTimeout(temporizador);const seq=++apiSeq;
     limparResultado();renderLista();
     const ed=buscar();
-    if(!pronto||!ed||!ed.ocupacoes.length)return;
+    if(!ed||!ed.ocupacoes.length)return;
+    if(ufAtual()!=='SP'){mensagem('Classificação automática disponível somente para SP. Confira o critério da UF selecionada.',true);return;}
+    if(!pronto)return;
     if(!(numBR(ed.area)>0)){
       mensagem('Informe a Área protegida pelo sistema (m²) para a determinação da ocupação.',true);return;
     }
@@ -352,7 +364,7 @@
     temporizador=setTimeout(()=>classificarAtiva(seq),320);
   }
   async function classificarAtiva(seq){
-    const ed=buscar(),id=ed?.id;if(!ed)return;
+    const ed=buscar(),id=ed?.id;if(!ed||ufAtual()!=='SP')return;
     const dados={
       uf:'SP', area_total_m2:ed.area, ocupacao_unica:ed.ocupacaoUnica!==false,
       ocupacoes:ed.ocupacoes.map(o=>({
@@ -426,8 +438,10 @@
     nextEd=Math.max(0,...eds.map(e=>e.id))+1;nextOcc=Math.max(nextOcc,1,...eds.flatMap(e=>e.ocupacoes.map(o=>o.id+1)));
     render();
   }
+  window.addEventListener('sar:uf-alterada',()=>{agendarClassificacao();});
   window.SARHidrantesEdificacoes=Object.freeze({coletar,aplicar,importarComplementares});
   render();
   if(document.documentElement.getAttribute('data-sar-autorizado')==='true')carregarReferencias();
   else window.addEventListener('sar:pagina-autorizada',carregarReferencias,{once:true});
 })();
+
