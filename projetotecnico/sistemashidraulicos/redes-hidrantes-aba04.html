@@ -322,7 +322,7 @@ body:has(#buildingWorkspace:not([hidden]))>.top-context{display:none}
       <button class="dg-btn" type="button" data-dir="NE" title="Nordeste — para cima e direita" aria-label="Selecionar Nordeste"><span class="dg-arrow">↗</span><span class="dg-label">NE</span></button>
       <button class="dg-btn" type="button" data-dir="SW" title="Sudoeste — para baixo e esquerda" aria-label="Selecionar Sudoeste"><span class="dg-arrow">↙</span><span class="dg-label">SO</span></button>
       <button class="dg-btn" type="button" data-dir="SE" title="Sudeste — para baixo e direita" aria-label="Selecionar Sudeste"><span class="dg-arrow">↘</span><span class="dg-label">SE</span></button>
-      <button class="dg-btn" type="button" data-dir="Z" title="Vertical — sobe ou desce conforme o desnível" aria-label="Selecionar Vertical"><span class="dg-arrow">↕</span><span class="dg-label">VERT.</span></button>
+      <button class="dg-btn" type="button" data-dir="Z" title="Vertical — selecione subir ou descer" aria-label="Selecionar Vertical"><span class="dg-arrow">↕</span><span class="dg-label">VERT.</span></button>
     </div>
     <div class="dg-current">Selecionada: <strong id="directionCurrent">—</strong></div>
     <div class="dg-foot">Orientação gráfica da rede • não é norte geográfico</div>
@@ -612,7 +612,7 @@ function createOutlet(h,values){
  state.equipment.push({id:nextId('E'),tipo:'conexao',nome:'Joelho 90°',targetKind:'node',targetId:elbow.id,k:null,leq:null,obs:'Gerado pelo padrão de saída do hidrante; perdas a configurar na biblioteca.'});
  return {count:2,terminal:end.id};
 }
-function formSegment(d){let opts=selectNodeOptions(false);let from=d?.from||selectedNodeId()||opts[0]?.[0];let to=d?.to||'novo';let isNew=!d;return `<form id="entityForm" data-form="trecho">${select('Nó inicial — jusante','from',opts,from)}${select('Nó final — montante','to',selectNodeOptions(isNew),to)}<div id="directionWrap">${select('Direção do novo trecho (desenho)','direcao',dirOptions,d?.direcao||'NE')}</div><div class="grid2">${field('Comprimento (m)','comprimento',d?(dxfImportado(state)?impVal(d.comprimento):fmt(d.comprimento)):'10,00','inputmode="decimal" required')}${field('Desnível, + ou − (m)','desnivel',d?(dxfImportado(state)?impVal(d.desnivel):fmt(d.desnivel)):'0,00','inputmode="decimal" required')}</div>${select('Material','material',materialEditorOptions(d),d?.material||'')}<small id="sarMaterialStatus" aria-live="polite">Consultando biblioteca...</small>${field('Tipo / série da tubulação','serie',d?.serie||'','placeholder="Ex.: SCH 40, NBR 5580, etc." maxlength="100"')}<div class="grid2">${select('Diâmetro nominal','diam',[['','Automático (motor)'],['DN 50','DN 50'],['DN 65','DN 65'],['DN 80','DN 80'],['DN 100','DN 100'],['DN 125','DN 125'],['DN 150','DN 150'],['DN 200','DN 200']],d?.diam||'')}${field('Diâmetro interno (mm)','di',d?.di?fmt(d.di):'','placeholder="Biblioteca técnica" inputmode="decimal"')}</div>${chk('Travar diâmetro informado', 'travado',d?.travado||false)}<div class="block-note">O DN automático será dimensionado pelo Railway na versão funcional. O lançamento registra a escolha, mas <b>não sugere diâmetros fictícios</b>. Desnível negativo é permitido.</div>${btnSubmit(d?'Salvar trecho':'Adicionar trecho')}</form>`;}
+function formSegment(d){let opts=selectNodeOptions(false);let from=d?.from||selectedNodeId()||opts[0]?.[0];let to=d?.to||'novo';let isNew=!d;return `<form id="entityForm" data-form="trecho">${select('Nó inicial — jusante','from',opts,from)}${select('Nó final — montante','to',selectNodeOptions(isNew),to)}<div id="directionWrap">${select('Direção do novo trecho (desenho)','direcao',dirOptions,d?.direcao||'NE')}<div id="verticalSignWrap">${select('Sentido no eixo Z','sinalZ',[['+','Subir (Z+)'],['-','Descer (Z−)']],d?.desnivel<0?'-':'+')}</div></div>${field('Comprimento (m)','comprimento',d?(dxfImportado(state)?impVal(d.comprimento):fmt(d.comprimento)):'10,00','inputmode="decimal" required')}${select('Material','material',materialEditorOptions(d),d?.material||'')}<small id="sarMaterialStatus" aria-live="polite">Consultando biblioteca...</small>${field('Tipo / série da tubulação','serie',d?.serie||'','placeholder="Ex.: SCH 40, NBR 5580, etc." maxlength="100"')}<div class="grid2">${select('Diâmetro nominal','diam',[['','Automático (motor)'],['DN 50','DN 50'],['DN 65','DN 65'],['DN 80','DN 80'],['DN 100','DN 100'],['DN 125','DN 125'],['DN 150','DN 150'],['DN 200','DN 200']],d?.diam||'')}${field('Diâmetro interno (mm)','di',d?.di?fmt(d.di):'','placeholder="Biblioteca técnica" inputmode="decimal"')}</div>${chk('Travar diâmetro informado', 'travado',d?.travado||false)}<div class="block-note">O sistema determina o desnível pela geometria XYZ. DN automático pelo motor SAR.</div>${btnSubmit(d?'Salvar trecho':'Adicionar trecho')}</form>`;}
 function formBranch(){const candidates=state.nodes.filter(n=>n.type!=='R');const target=(sel?.kind==='node'&&candidates.some(n=>n.id===sel.id))?sel.id:candidates.at(-1)?.id||'';return `<form id="entityForm" data-form="derivacao">${select('Nó de união na rede existente','uniao',candidates.map(n=>[n.id,n.id+' · '+nodeTypes[n.type]]),target)}${hoseFields()}<div class="grid2">${field('Comprimento do ramal (m)','comprimento','8,00','inputmode="decimal"')}${field('Desnível do ramal (m)','desnivel','0,00','inputmode="decimal"')}</div>${select('Direção do ramal','direcao',dirOptions,'NW')}${field('Pavimento / setor','setor','Térreo')}<div class="block-note">Cria um novo hidrante associado à edificação selecionada, o trecho e um acessório <b>Tê</b>. O fluxo é orientado do hidrante até a fonte.</div>${btnSubmit('Criar derivação')}</form>`;}
 function opcoesConexoes(perdas){
  return [...new Set((Array.isArray(perdas)?perdas:[]).filter(l=>l?.ativo===true&&typeof l.conexao==='string'&&l.conexao.trim()).map(l=>l.conexao))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
@@ -722,7 +722,7 @@ function editor(){atualizarPainelEditor();if(mode==='nenhum'){return;}const edit
  $('editorBody').querySelector('[name="targetKind"]')?.addEventListener('change',toggleEquipmentTarget);
  toggleDirection();toggleEquipmentTarget();toggleHydrantOutlet();toggleHydrantAnchor();atualizarGuiaDirecoes();renderSvg();
 }
-function toggleDirection(){let form=$('entityForm');let el=$('directionWrap');if(el&&form)el.style.display=form.elements.to?.value==='novo'?'block':'none';atualizarGuiaDirecoes();renderSvg();}
+function toggleDirection(){let form=$('entityForm');let el=$('directionWrap');if(el&&form)el.style.display=form.elements.to?.value==='novo'?'block':'none';const z=$('verticalSignWrap');if(z&&form)z.hidden=form.elements.to?.value!=='novo'||form.elements.direcao?.value!=='Z';atualizarGuiaDirecoes();renderSvg();}
 function toggleEquipmentTarget(){let form=$('entityForm'),holder=$('equipmentTarget');if(!holder||!form)return;const kind=form.elements.targetKind.value;const options=kind==='node'?selectNodeOptions():state.segments.map(t=>[t.id,`${t.id} · ${t.from} → ${t.to}`]);const existing=holder.querySelector('select')?.value||((sel?.kind===(kind==='node'?'node':'seg')?sel.id:null)||options[0]?.[0]||'');holder.innerHTML=select('Elemento de instalação','targetId',options,existing);}
 function getSelected(){return sel?.kind==='node'?byNode(sel.id):sel?.kind==='seg'?bySeg(sel.id):sel?.kind==='eq'?byEq(sel.id):null;}
 function hasLink(a,b,except){return state.segments.some(t=>t.id!==except&&((t.from===a&&t.to===b)||(t.from===b&&t.to===a)));}
@@ -749,12 +749,23 @@ function saveForm(ev){ev.preventDefault();const form=ev.currentTarget,kind=form.
     else{const outlet=createOutlet(point,values);sel={kind:'node',id:outlet.terminal};state.lastNode=outlet.terminal;fitSoon();}
   }
   }else if(kind==='trecho'){
-   if(!values.from||!values.to)throw Error('Selecione os nós do trecho.');if(!Number.isFinite(num(values.comprimento))||num(values.comprimento)<=0)throw Error('Comprimento deve ser maior que zero.');const length=dxfImportado(state)?impNum(values.comprimento,'Comprimento',{min:.001,max:100000}):num(values.comprimento),rise=dxfImportado(state)?impNum(values.desnivel,'Desnível'):num(values.desnivel);const mat=materialEditorSave(values,editing?item:null);if(length>100000)throw Error('Comprimento fora do limite do protótipo.');const a=byNode(values.from);if(!a)throw Error('Nó inicial inválido.');let b;if(values.to==='novo'){
-     const coords=placeNodeNextTo(a,values.direcao,length,rise);const id=nextId('N');b={id,type:'N',nome:id,...coords};state.nodes.push(b);
-   }else{b=byNode(values.to);if(!b)throw Error('Nó final inválido.');}
-   if(a.id===b.id)throw Error('Os nós inicial e final devem ser diferentes.');if(hasLink(a.id,b.id,editing?item.id:null))throw Error('Já existe um trecho entre esses nós.');
-   if(editing){const mudouEixo=item.from!==a.id||item.to!==b.id||item.desnivel!==rise||item.direcao!==(values.direcao||item.direcao);Object.assign(item,{from:a.id,to:b.id,comprimento:length,desnivel:rise,...mat,diam:values.diam,di:num(values.di),travado:!!values.travado,direcao:values.direcao||item.direcao});if(dxfImportado(state)&&mudouEixo){delete item.importacao_dxf_eixo;item.importacao_dxf={...item.importacao_dxf,comprimento_pendente:false,desnivel_pendente:false,origem_desnivel:'informado'};}}
-   else{const id=nextId('T');state.segments.push({id,from:a.id,to:b.id,comprimento:length,desnivel:rise,...mat,diam:values.diam,di:num(values.di),travado:!!values.travado,direcao:values.direcao||'NE',plano:drawingPlane});sel={kind:'seg',id};state.lastNode=b.id;fitSoon();}
+   if(!values.from||!values.to)throw Error('Selecione os nós do trecho.');
+   const length=dxfImportado(state)?impNum(values.comprimento,'Comprimento',{min:.001,max:100000}):num(values.comprimento);
+   if(!Number.isFinite(length)||length<=0||length>100000)throw Error('Comprimento inválido.');
+   const mat=materialEditorSave(values,editing?item:null),a=byNode(values.from);
+   if(!a)throw Error('Nó inicial inválido.');
+   let b=values.to==='novo'?null:byNode(values.to);
+   if(values.to!=='novo'&&!b)throw Error('Nó final inválido.');
+   if(b&&(a.id===b.id||hasLink(a.id,b.id,editing?item.id:null)))throw Error('Selecione nós distintos sem outro trecho entre eles.');
+   const geo=dadosGeometriaTrecho(state,editing?item:null,a,b,length,values.direcao,values.sinalZ);
+   if(!b){
+    const id=nextId('N'),coords=placeNodeNextTo(a,geo.direcao,length,geo.desnivel);
+    b={id,type:'N',nome:id,...coords};if(dxfImportado(state)&&state.meta?.importacao_preliminar)b.importacao_cota_pendente=true;
+    state.nodes.push(b);
+   }
+   const props={from:a.id,to:b.id,comprimento:length,...mat,diam:values.diam,di:num(values.di),travado:!!values.travado};
+   if(editing){const antigo={...item};Object.assign(item,props);aplicarGeometriaTrechoEditor(state,item,geo,antigo);}
+   else{const id=nextId('T'),t={id,...props,plano:drawingPlane};aplicarGeometriaTrechoEditor(state,t,geo,null);state.segments.push(t);sel={kind:'seg',id};state.lastNode=b.id;fitSoon();}
   }else if(kind==='derivacao'){
     const junction=byNode(values.uniao);if(!junction)throw Error('Selecione o nó de união na rede.');const autoConfigId=selectedHydrantConfig()?.id||'';const mangueiraComprimentoM=comprimentoMangueira(values.mangueiraComprimentoM);const length=num(values.comprimento),rise=num(values.desnivel);if(length<=0)throw Error('Comprimento do ramal deve ser maior que zero.');const p=placeNodeNextTo(junction,values.direcao,length,-rise);const id=nextId('H');let hydr={id,type:'H',nome:id,...p,edificacao:String(activeBuilding),configId:autoConfigId,mangueiraComprimentoM,setor:values.setor,obs:''};state.nodes.push(hydr);state.segments.push({id:nextId('T'),from:id,to:junction.id,comprimento:length,desnivel:rise,material:'Aço-carbono galvanizado',serie:'',diam:'',di:0,travado:false,direcao:values.direcao});// Conexão física na união depende da topologia; não presumir Tê em nó de dois caminhos.
  if(state.segments.filter(t=>t.from===junction.id||t.to===junction.id).length>=3&&!state.equipment.some(e=>e.tipo==='conexao'&&e.targetKind==='node'&&e.targetId===junction.id&&e.nome==='Tê'))state.equipment.push({id:nextId('E'),tipo:'conexao',nome:'Tê',targetKind:'node',targetId:junction.id,k:null,leq:null,obs:'Sugestão por ramificação com três caminhos; validar geometria e perdas.'});sel={kind:'node',id};state.lastNode=junction.id;fitSoon();
@@ -905,7 +916,7 @@ function visualizarDirecaoNoNo(root){
  const dir=campo.value,origem=project(no),dist=4.7;
  let destino;
  if(dir==='Z'){
-   const dz= num(f.elements.desnivel?.value);destino=project({...no,z:no.z+(dz<0?-3.2:3.2)});
+   const dz=tipo==='trecho'?(f.elements.sinalZ?.value==='-'?-1:1):num(f.elements.desnivel?.value);destino=project({...no,z:no.z+(dz<0?-3.2:3.2)});
  }else{
    const desloc=displacement(dir,dist);destino=project({...no,x:no.x+desloc.dx,y:no.y+desloc.dy});
  }
@@ -980,7 +991,7 @@ function setQuickDirection(dir,sign=1){
  if(!quick)return;quick.dir=dir;quick.sign=sign;
  const f=$('entityForm');if(f?.dataset.form==='trecho'){
   if(f.elements.direcao)f.elements.direcao.value=dir;
-  if(f.elements.desnivel){if(dir==='Z')f.elements.desnivel.value=(sign>0?1:-1)*num($('quickDistance').value)+'';else f.elements.desnivel.value='0,00';}
+  if(f.elements.sinalZ)f.elements.sinalZ.value=sign<0?'-':'+';const z=$('verticalSignWrap');if(z)z.hidden=dir!=='Z';
  }
  quickLabel();renderSvg();
 }
@@ -1058,7 +1069,7 @@ function confirmQuick(){
  }
  if(!f||f.dataset.form!=='trecho'){toast('Formulário de trecho não disponível.',true);return;}
  f.elements.from.value=q.from;f.elements.to.value='novo';f.elements.direcao.value=q.dir;f.elements.comprimento.value=distance;
- f.elements.desnivel.value=q.dir==='Z'?String(q.sign*num(distance)).replace('.',','):'0,00';
+ if(f.elements.sinalZ)f.elements.sinalZ.value=q.sign<0?'-':'+';
  cancelQuick(true);f.requestSubmit();
 }
 
@@ -1717,6 +1728,11 @@ $('directionPad').addEventListener('click',event=>{
  campo.focus({preventScroll:true});
 });
 $('editorBody').addEventListener('change',e=>{
+ const f=$('entityForm');
+ if(f?.dataset.form==='trecho'&&e.target.matches('[name="direcao"],[name="sinalZ"],[name="to"]')){
+  if(quick&&e.target.name==='sinalZ')setQuickDirection('Z',e.target.value==='-'?-1:1);
+  toggleDirection();return;
+ }
  if(e.target.matches('[name="direcao"],[name="saidaDirecao"],[name="from"],[name="to"],[name="uniao"],[name="origem"],[name="padraoSaida"]')){atualizarGuiaDirecoes();renderSvg();}
 });
 $('editorBody').addEventListener('input',e=>{
@@ -1727,9 +1743,6 @@ $('editorBody').addEventListener('input',e=>{
 $('quickConfirm').addEventListener('click',confirmQuick);
 $('quickCancel').addEventListener('click',()=>cancelQuick());
 $('quickDistance').addEventListener('input',()=>{
- if(quick?.dir==='Z'){
-  const f=$('entityForm');if(f?.elements.desnivel)f.elements.desnivel.value=String(quick.sign*num($('quickDistance').value)).replace('.',',');
- }
  if(quick)renderSvg();
 });
 $('quickDistance').addEventListener('keydown',e=>{
@@ -2562,6 +2575,66 @@ function dxfRevisarAntesCalculo(){
  refresh();
  carregarMateriais().then(data=>{if(!impDlg.open||$('impApply')!==apply)return;tubes=data;apply.disabled=false;refresh();}).catch(e=>{if($('impApply')===apply)$('dxfReviewIssues').textContent='Biblioteca indisponível: '+e.message;});
  return false;
+}
+
+// K17 — o editor trabalha com a direção XYZ, não com um segundo comprimento digitado.
+function eixoCartesianoTrecho(a,b){
+ if(!a||!b)return null;
+ const v=[b.x-a.x,b.y-a.y,b.z-a.z],m=Math.hypot(...v);
+ if(!Number.isFinite(m)||m<1e-8)return null;
+ const e=Math.max(1e-8,m*1e-6),axes=v.map((x,i)=>Math.abs(x)>e?i:-1).filter(i=>i>=0);
+ if(axes.length!==1)return null;
+ const k=axes[0];return k===0?(v[0]>0?'SE':'NW'):k===1?(v[1]>0?'SW':'NE'):(v[2]>0?'Z+':'Z-');
+}
+function eixoTrechoNovo(dir,sinal){
+ if(!['NE','NW','SE','SW','Z'].includes(dir))throw Error('Escolha a direção do trecho.');
+ if(dir==='Z'&&!['+','-'].includes(sinal))throw Error('Escolha se o trecho sobe ou desce.');
+ return dir==='Z'?'Z'+sinal:dir;
+}
+function sentidoOpostoTrecho(eixo){return ({NE:'SW',SW:'NE',NW:'SE',SE:'NW','Z+':'Z-','Z-':'Z+'})[eixo]||null;}
+function dadosGeometriaTrecho(g,item,a,b,L,dir,sinal){
+ const importado=dxfImportado(g),mesmo=Boolean(item&&item.from===a.id&&item.to===b?.id),invertido=Boolean(item&&item.from===b?.id&&item.to===a.id);
+ if(!b){
+  const eixo=eixoTrechoNovo(dir,sinal),vertical=eixo.startsWith('Z');
+  return {eixo,direcao:vertical?'Z':eixo,desnivel:vertical?(eixo==='Z+'?L:-L):0,escolha:importado};
+ }
+ if(importado){
+  let eixo=null,escolha=false;
+  if(mesmo){
+   // A K16 distingue o sinal físico do desenho da cota meramente projetada.
+   const p=dxfEixoPlanejado(g,item);eixo=p.eixo;
+  }else if(invertido){
+   const p=dxfEixoPlanejado(g,item);eixo=sentidoOpostoTrecho(p.eixo);escolha=Boolean(eixo);
+  }else{
+   eixo=dxfEixoOriginal(a.importacao_dxf_xy,b.importacao_dxf_xy);
+   if(!eixo&&g.meta?.importacao_cotas_reais&&a.importacao_cota_pendente===false&&b.importacao_cota_pendente===false)eixo=eixoCartesianoTrecho(a,b);
+   escolha=Boolean(eixo);
+  }
+  // Salvar material/comprimento não exige resolver um eixo ambíguo. A conferência
+  // antes do motor continua bloqueando esse trecho; dados confirmados não se perdem.
+  if(!eixo)return {eixo:null,direcao:mesmo?item.direcao:dir||'',desnivel:mesmo?item.desnivel:null,pendente:true,mesmo};
+  return {eixo,direcao:eixo.startsWith('Z')?'Z':eixo,desnivel:eixo==='Z+'?L:eixo==='Z-'?-L:0,escolha};
+ }
+ // Rede manual: Z é a cota física dos nós existentes. Não alterar outros nós
+ // ou impor um desnível incompatível só porque o comprimento foi editado.
+ const eixo=eixoCartesianoTrecho(a,b),dz=b.z-a.z;
+ if(!Number.isFinite(dz))throw Error('Coordenadas Z dos nós inválidas.');
+ if(Math.abs(dz)>L+1e-7)throw Error('O comprimento é menor que a diferença de cotas dos nós. Confira o comprimento ou ajuste as cotas dos nós.');
+ if(eixo?.startsWith('Z')&&Math.abs(Math.abs(dz)-L)>1e-6)throw Error('Prumada: o comprimento deve corresponder à diferença de cotas XYZ dos nós. Ajuste a cota do nó para modificar a altura física.');
+ if(Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)<1e-8)throw Error('Os nós têm coordenadas coincidentes. Escolha pontos distintos.');
+ return {eixo,direcao:eixo?(eixo.startsWith('Z')?'Z':eixo):item?.direcao||dir||'NE',desnivel:Math.abs(dz)<1e-8?0:dz};
+}
+function aplicarGeometriaTrechoEditor(g,t,geo,anterior){
+ t.direcao=geo.direcao;t.desnivel=geo.desnivel;
+ if(!dxfImportado(g))return t;
+ if(geo.eixo){
+  if(!anterior||anterior.from!==t.from||anterior.to!==t.to)delete t.importacao_dxf_eixo;
+  dxfAdotarEixo(t,geo.eixo,geo.escolha);
+ }else{
+  if(!geo.mesmo){delete t.importacao_dxf_eixo;t.importacao_dxf={...t.importacao_dxf,desnivel_pendente:true};}
+  t.importacao_dxf={...t.importacao_dxf,comprimento_pendente:false};
+ }
+ return t;
 }
 
 // State initial
