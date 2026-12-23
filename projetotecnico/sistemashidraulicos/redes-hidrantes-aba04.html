@@ -753,7 +753,7 @@ function saveForm(ev){ev.preventDefault();const form=ev.currentTarget,kind=form.
      const coords=placeNodeNextTo(a,values.direcao,length,rise);const id=nextId('N');b={id,type:'N',nome:id,...coords};state.nodes.push(b);
    }else{b=byNode(values.to);if(!b)throw Error('Nó final inválido.');}
    if(a.id===b.id)throw Error('Os nós inicial e final devem ser diferentes.');if(hasLink(a.id,b.id,editing?item.id:null))throw Error('Já existe um trecho entre esses nós.');
-   if(editing){Object.assign(item,{from:a.id,to:b.id,comprimento:length,desnivel:rise,...mat,diam:values.diam,di:num(values.di),travado:!!values.travado,direcao:values.direcao||item.direcao});}
+   if(editing){const mudouEixo=item.from!==a.id||item.to!==b.id||item.desnivel!==rise||item.direcao!==(values.direcao||item.direcao);Object.assign(item,{from:a.id,to:b.id,comprimento:length,desnivel:rise,...mat,diam:values.diam,di:num(values.di),travado:!!values.travado,direcao:values.direcao||item.direcao});if(dxfImportado(state)&&mudouEixo){delete item.importacao_dxf_eixo;item.importacao_dxf={...item.importacao_dxf,comprimento_pendente:false,desnivel_pendente:false,origem_desnivel:'informado'};}}
    else{const id=nextId('T');state.segments.push({id,from:a.id,to:b.id,comprimento:length,desnivel:rise,...mat,diam:values.diam,di:num(values.di),travado:!!values.travado,direcao:values.direcao||'NE',plano:drawingPlane});sel={kind:'seg',id};state.lastNode=b.id;fitSoon();}
   }else if(kind==='derivacao'){
     const junction=byNode(values.uniao);if(!junction)throw Error('Selecione o nó de união na rede.');const autoConfigId=selectedHydrantConfig()?.id||'';const mangueiraComprimentoM=comprimentoMangueira(values.mangueiraComprimentoM);const length=num(values.comprimento),rise=num(values.desnivel);if(length<=0)throw Error('Comprimento do ramal deve ser maior que zero.');const p=placeNodeNextTo(junction,values.direcao,length,-rise);const id=nextId('H');let hydr={id,type:'H',nome:id,...p,edificacao:String(activeBuilding),configId:autoConfigId,mangueiraComprimentoM,setor:values.setor,obs:''};state.nodes.push(hydr);state.segments.push({id:nextId('T'),from:id,to:junction.id,comprimento:length,desnivel:rise,material:'Aço-carbono galvanizado',serie:'',diam:'',di:0,travado:false,direcao:values.direcao});// Conexão física na união depende da topologia; não presumir Tê em nó de dois caminhos.
@@ -1898,7 +1898,7 @@ function impParseDxf(buffer){
 function impTextDistance(t,l){const a=byNode(t.from)?.importacao_dxf_xy,b=byNode(t.to)?.importacao_dxf_xy;if(!a||!b)return Infinity;const dx=b[0]-a[0],dy=b[1]-a[1],d=dx*dx+dy*dy,k=d?Math.max(0,Math.min(1,((l.x-a[0])*dx+(l.y-a[1])*dy)/d)):0;return Math.hypot(l.x-a[0]-k*dx,l.y-a[1]-k*dy);}
 function impExtractLabel(text){const s=String(text);if(/mangueira|m\.c\.a|mca|m³|m3|l\s*\/\s*min|retorno.*vazão/i.test(s))return {};const lengths=[...s.matchAll(/(?:^|[^\w.,])([0-9]+(?:[.,][0-9]+)?)\s*m\b/gi)];const dia=s.match(/(?:Ø|ø|∅|DN\s*)\s*([\d.,\/ ]+)(["″”])?/i);return {length:lengths.length===1?Number(lengths[0][1].replace(',','.')):null,bitola:dia?dia[0].trim():null};}
 function impAssociate(){if(!state.segments.length)return toast('Não há trechos na rede.',true);const chosen=sel?.kind==='seg'?sel.id:state.segments[0].id;let labels=Array.isArray(state.meta?.importacao_textos_dxf)?structuredClone(state.meta.importacao_textos_dxf):[],source=state.meta?.importacao_textos_arquivo||'';let candidate=null;
- impStart('Associar textos e cotas aos trechos',`<p>Selecione um trecho. Para sugerir textos próximos, carregue o mesmo DXF que originou esta rede (ASCII). Ou preencha manualmente a informação lida no projeto.</p><label>Trecho<select id="impSeg">${impOpt(state.segments.map(t=>[t.id,t.id+' · '+t.from+' → '+t.to]),chosen)}</select></label><label>DXF original — textos TEXT/MTEXT do model space<input id="impDxf" type="file" accept=".dxf"></label><label>Textos próximos (sugestões)<select id="impLabels"></select></label><label>Texto / cota original<input id="impText" maxlength="500" placeholder="Ex.: Ø 6&quot; - 14,45 m"></label><div class="imp-grid"><label>Comprimento real (m)<input id="impL" inputmode="decimal"></label><label>Desnível final − inicial (m)<input id="impZ" inputmode="decimal" placeholder="Deixe vazio se não confirmado"></label><label>DN (mm) confirmado, opcional<input id="impDN" inputmode="numeric" placeholder="Não converte polegadas automaticamente"></label></div><p id="impLabelInfo" class="imp-note"></p><label><input id="impAck" type="checkbox"> Conferi o trecho, o texto e as medidas adotadas na prancha original.</label>`,()=>{const t=bySeg($('impSeg').value);if(!t)throw Error('Selecione um trecho.');if(!$('impAck').checked)throw Error('Confirme a leitura da prancha.');const text=$('impText').value.trim(),L=impNum($('impL').value,'Comprimento',{min:.000001,optional:true}),dz=impNum($('impZ').value,'Desnível',{optional:true}),dn=impNum($('impDN').value,'DN',{min:1,max:2000,optional:true});if(dn!==null&&!Number.isInteger(dn))throw Error('DN deve ser inteiro.');if(!text&&L===null&&dz===null&&dn===null)throw Error('Informe pelo menos um dado.');const length=L??t.comprimento, rise=dz??t.desnivel;if(impFinite(length)&&impFinite(rise)&&Math.abs(Number(rise))>Number(length)+1e-8)throw Error('Desnível superior ao comprimento.');if(dz!==null&&!state.meta?.importacao_preliminar&&Math.abs(byNode(t.to).z-byNode(t.from).z-dz)>1e-6)throw Error('Desnível incompatível com as cotas dos nós.');if(dn!==null&&t.travado&&t.diam!=='DN '+dn)throw Error('Diâmetro travado. Destrave no editor antes de alterar.');const next=impSnapshot(),u=next.segments.find(e=>e.id===t.id);if(L!==null)u.comprimento=L;if(dz!==null)u.desnivel=dz;if(dn!==null){if(u.diam!=='DN '+dn)u.di=0;u.diam='DN '+dn;}if(text){const chosenLabel=candidate&&candidate.text===text?candidate:null;if(chosenLabel?.handle&&state.segments.some(v=>v.id!==t.id&&(v.importacao_dxf?.label_handle===chosenLabel.handle||v.importacao_trechos_consolidados?.some(c=>c.origem?.label_handle===chosenLabel.handle))))throw Error('Esta cota já está vinculada a outro trecho. Revise a associação para evitar duplicar o comprimento.');u.importacao_dxf={...u.importacao_dxf,texto_confirmado:text,label_handle:chosenLabel?.handle||null,bitola:impExtractLabel(text).bitola??u.importacao_dxf?.bitola??null};}if(labels.length){next.meta={...next.meta,importacao_textos_dxf:labels.slice(0,2500),importacao_textos_arquivo:source};}impCommit(next,{kind:'seg',id:t.id},'Informações associadas ao trecho; confira as cotas e o material.');});
+ impStart('Associar textos e cotas aos trechos',`<p>Selecione um trecho. Para sugerir textos próximos, carregue o mesmo DXF que originou esta rede (ASCII). Ou preencha manualmente a informação lida no projeto.</p><label>Trecho<select id="impSeg">${impOpt(state.segments.map(t=>[t.id,t.id+' · '+t.from+' → '+t.to]),chosen)}</select></label><label>DXF original — textos TEXT/MTEXT do model space<input id="impDxf" type="file" accept=".dxf"></label><label>Textos próximos (sugestões)<select id="impLabels"></select></label><label>Texto / cota original<input id="impText" maxlength="500" placeholder="Ex.: Ø 6&quot; - 14,45 m"></label><div class="imp-grid"><label>Comprimento real (m)<input id="impL" inputmode="decimal"></label><label>Desnível final − inicial (m)<input id="impZ" inputmode="decimal" placeholder="Deixe vazio se não confirmado"></label><label>DN (mm) confirmado, opcional<input id="impDN" inputmode="numeric" placeholder="Não converte polegadas automaticamente"></label></div><p id="impLabelInfo" class="imp-note"></p><label><input id="impAck" type="checkbox"> Conferi o trecho, o texto e as medidas adotadas na prancha original.</label>`,()=>{const t=bySeg($('impSeg').value);if(!t)throw Error('Selecione um trecho.');if(!$('impAck').checked)throw Error('Confirme a leitura da prancha.');const text=$('impText').value.trim(),L=impNum($('impL').value,'Comprimento',{min:.000001,optional:true}),dz=impNum($('impZ').value,'Desnível',{optional:true}),dn=impNum($('impDN').value,'DN',{min:1,max:2000,optional:true});if(dn!==null&&!Number.isInteger(dn))throw Error('DN deve ser inteiro.');if(!text&&L===null&&dz===null&&dn===null)throw Error('Informe pelo menos um dado.');const length=L??t.comprimento, rise=dz??t.desnivel;if(impFinite(length)&&impFinite(rise)&&Math.abs(Number(rise))>Number(length)+1e-8)throw Error('Desnível superior ao comprimento.');if(dz!==null&&!state.meta?.importacao_preliminar&&Math.abs(byNode(t.to).z-byNode(t.from).z-dz)>1e-6)throw Error('Desnível incompatível com as cotas dos nós.');if(dn!==null&&t.travado&&t.diam!=='DN '+dn)throw Error('Diâmetro travado. Destrave no editor antes de alterar.');const next=impSnapshot(),u=next.segments.find(e=>e.id===t.id);if(L!==null)u.comprimento=L;if(dz!==null){u.desnivel=dz;delete u.importacao_dxf_eixo;u.importacao_dxf={...u.importacao_dxf,desnivel_pendente:false,origem_desnivel:'informado'};}if(dn!==null){if(u.diam!=='DN '+dn)u.di=0;u.diam='DN '+dn;}if(text){const chosenLabel=candidate&&candidate.text===text?candidate:null;if(chosenLabel?.handle&&state.segments.some(v=>v.id!==t.id&&(v.importacao_dxf?.label_handle===chosenLabel.handle||v.importacao_trechos_consolidados?.some(c=>c.origem?.label_handle===chosenLabel.handle))))throw Error('Esta cota já está vinculada a outro trecho. Revise a associação para evitar duplicar o comprimento.');u.importacao_dxf={...u.importacao_dxf,texto_confirmado:text,label_handle:chosenLabel?.handle||null,bitola:impExtractLabel(text).bitola??u.importacao_dxf?.bitola??null};}if(labels.length){next.meta={...next.meta,importacao_textos_dxf:labels.slice(0,2500),importacao_textos_arquivo:source};}impCommit(next,{kind:'seg',id:t.id},'Informações associadas ao trecho; confira as cotas e o material.');});
  const rank=()=>{const t=bySeg($('impSeg').value);if(!t)return;const withDistance=labels.map((l,i)=>({l,i,d:impTextDistance(t,l)})).filter(o=>Number.isFinite(o.d));withDistance.sort((a,b)=>a.d-b.d);const items=withDistance.filter(o=>{const q=impExtractLabel(o.l.text);return q.length!=null||q.bitola||/cota|desnível/i.test(o.l.text);}).slice(0,25);$('impLabels').innerHTML=impOpt(items.map(o=>[String(o.i),o.l.text+' · '+(o.l.handle||'sem handle')]));$('impLabelInfo').textContent=items.length?`${items.length} sugestões gráficas. Um texto pode pertencer a outro trecho; confirme visualmente. DN e desnível nunca são inferidos.`:'Sem sugestões: carregue o DXF original ou informe o texto manualmente. Sugestões exigem coordenadas originais no JSON.';};
  const refresh=()=>{const t=bySeg($('impSeg').value);candidate=null;$('impText').value=t?.importacao_dxf?.texto_confirmado||'';$('impL').value=impVal(t?.comprimento);$('impZ').value=impVal(t?.desnivel);$('impDN').value=(t?.diam||'').match(/^DN\s*(\d+)$/i)?.[1]||'';$('impAck').checked=false;rank();};$('impSeg').onchange=refresh;$('impLabels').onchange=()=>{candidate=$('impLabels').value===''?null:labels[Number($('impLabels').value)];if(candidate){$('impText').value=candidate.text;const q=impExtractLabel(candidate.text);if(q.length!=null)$('impL').value=impVal(q.length);$('impLabelInfo').textContent='Texto selecionado: '+candidate.text+(q.bitola?' · Bitola lida: '+q.bitola+' (confirme o DN conforme material).':'');$('impAck').checked=false;}};$('impDxf').onchange=async()=>{try{const inputEl=$('impDxf'),file=inputEl.files[0];if(!file)return;if(file.size>25*1024*1024)throw Error('Arquivo acima de 25 MB. Exporte apenas a região do isométrico.');const all=impParseDxf(await file.arrayBuffer());if(!impDlg.open||$('impDxf')!==inputEl||!$('impLabels'))return;const pts=state.nodes.map(n=>n.importacao_dxf_xy).filter(p=>Array.isArray(p)&&p.length>=2);if(!pts.length)throw Error('Rede sem coordenadas originais do DXF. Use a associação manual.');const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),pad=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))*.12;labels=all.filter(l=>l.x>=Math.min(...xs)-pad&&l.x<=Math.max(...xs)+pad&&l.y>=Math.min(...ys)-pad&&l.y<=Math.max(...ys)+pad).slice(0,2500);source=file.name;candidate=null;rank();$('impStatus').textContent=`${labels.length} textos na região gráfica. Confira que é o mesmo DXF de origem.`;}catch(e){$('impStatus').textContent=e.message;}};refresh();
 }
@@ -2334,7 +2334,7 @@ function dxfNormalizarTerminais(g){
   if(!n||inc.length!==1||g.segments.some(t=>t.from===h.id||t.to===h.id)||g.equipment.some(e=>e.targetKind==='node'&&e.targetId===n.id)){
    erros.push(h.id+': hidrante vinculado a nó de passagem ou ocupado. Indique um terminal físico livre, sem criar comprimento fictício.');continue;
   }
-  for(const t of inc){if(t.from===n.id)t.from=h.id;if(t.to===n.id)t.to=h.id;}
+  for(const t of inc){if(t.from===n.id)t.from=h.id;if(t.to===n.id)t.to=h.id;if(t.importacao_dxf_eixo){if(t.importacao_dxf_eixo.de===n.id)t.importacao_dxf_eixo.de=h.id;if(t.importacao_dxf_eixo.para===n.id)t.importacao_dxf_eixo.para=h.id;}}
   Object.assign(h,{x:n.x,y:n.y,z:n.z,importacao_dxf_xy:n.importacao_dxf_xy??h.importacao_dxf_xy,importacao_cota_pendente:n.importacao_cota_pendente,importacao_cota_derivada:n.importacao_cota_derivada,importacao_no_terminal_original:n.id});
   delete h.attachedToNode;
   g.nodes=g.nodes.filter(x=>x.id!==n.id);
@@ -2436,47 +2436,130 @@ function dxfConferirRede(origem,configuracoes,tubes,cota){
  verifyData(g);
  return {erros,rede:g};
 }
+// K16 — desníveis a partir dos eixos isométricos e dos COMPRIMENTOS REAIS.
+// A projeção só informa o sentido; nunca a escala nem a distância hidráulica.
+const dxfEixos=[['NE','Horizontal ↗'],['NW','Horizontal ↖'],['SE','Horizontal ↘'],['SW','Horizontal ↙'],['Z+','Prumada ↑ sobe'],['Z-','Prumada ↓ desce']];
+function dxfEixoNome(eixo){return dxfEixos.find(x=>x[0]===eixo)?.[1]||'Sentido a conferir';}
+function dxfEixoOriginal(a,b){
+ const ok=p=>Array.isArray(p)&&p.length>=2&&p.slice(0,2).every(Number.isFinite);
+ if(!ok(a)||!ok(b))return null;
+ const dx=b[0]-a[0],dy=b[1]-a[1];
+ if(Math.hypot(dx,dy)<1e-10)return null;
+ // Formato isométrico 2D: eixos diagonais de 30° e prumadas de 90°.
+ if(Math.abs(dx)<=Math.abs(dy)*.025)return dy>0?'Z+':'Z-';
+ const ang=Math.atan2(Math.abs(dy),Math.abs(dx))*180/Math.PI;
+ if(Math.abs(ang-30)>5)return null;
+ return dx>0?(dy>0?'NE':'SE'):(dy>0?'NW':'SW');
+}
+function dxfEixoPlanejado(g,t,nos=new Map(g.nodes.map(n=>[n.id,n]))){
+ const extra=t.importacao_dxf_eixo,origem=t.importacao_dxf?.origem_desnivel;
+ const override=extra?.de===t.from&&extra?.para===t.to&&dxfEixos.some(x=>x[0]===extra.eixo)?extra.eixo:null;
+ const a=nos.get(t.from),b=nos.get(t.to);
+ const original=t.importacao_ligacao_manual?null:dxfEixoOriginal(a?.importacao_dxf_xy,b?.importacao_dxf_xy);
+ const signo=(t.desnivel>0?'+':t.desnivel<0?'-':'');
+ // Para trecho manual sem geometria DXF, aproveitar o sentido REAL já declarado.
+ const manual=t.direcao==='Z'?(signo?'Z'+signo:null):dxfEixos.some(x=>x[0]===t.direcao)?t.direcao:null;
+ const semFonteDxf=!t.importacao_dxf?.layer&&!t.importacao_dxf?.handle;
+ const eixo=override||original||((t.importacao_ligacao_manual||semFonteDxf)&&Number.isFinite(t.desnivel)?manual:null);
+ if(!eixo)return {eixo:null,sugestao:manual,erro:'O desenho não define um eixo isométrico inequívoco.'};
+ const vertical=eixo.startsWith('Z'),dz=vertical?(Number.isFinite(t.comprimento)&&t.comprimento>0?(eixo==='Z+'?t.comprimento:-t.comprimento):null):0;
+ // Não sobrepor uma cota manual confirmada ou um sentido já explicitamente revisado
+ // sem pedir confirmação. Z=0 pendente da versão antiga não é cota confirmada.
+ const explicito=origem!=='eixo_isometrico'&&Number.isFinite(t.desnivel)&&(t.importacao_dxf?.desnivel_pendente===false||!t.importacao_dxf);
+ const mudouSentido=explicito&&t.direcao&&t.direcao!==(vertical?'Z':eixo);
+ const mudouDz=explicito&&dz!==null&&Math.abs(t.desnivel-dz)>1e-6;
+ if(mudouSentido||mudouDz)return {eixo:null,sugestao:eixo,erro:'A indicação do desenho diverge do desnível/sentido já informado; confirme o sentido físico.'};
+ return {eixo,sugestao:eixo};
+}
+function dxfAdotarEixo(t,eixo,escolha=false){
+ if(!dxfEixos.some(x=>x[0]===eixo))return false;
+ const v=eixo.startsWith('Z');t.direcao=v?'Z':eixo;
+ t.desnivel=v?(Number.isFinite(t.comprimento)&&t.comprimento>0?(eixo==='Z+'?t.comprimento:-t.comprimento):null):0;
+ if(escolha)t.importacao_dxf_eixo={de:t.from,para:t.to,eixo};
+ t.importacao_dxf={...t.importacao_dxf,comprimento_pendente:!Number.isFinite(t.comprimento),desnivel_pendente:t.desnivel===null,origem_desnivel:'eixo_isometrico'};
+ return true;
+}
+// Propagação relativa pelos nós comuns: cada ramo compartilha a MESMA cota na junção.
+// Se já houver uma cota manual de qualquer nó/hidrante, usa-a para sugerir o datum da RTI.
+function dxfCotaAutomatica(g,ref,pendentes=new Set()){
+ if(Number.isFinite(ref.cota))return {cota:ref.cota,origem:'Referência já informada'};
+ if(!ref.id)return {cota:null,origem:'Indique a RTI'};
+ const adj=new Map(g.nodes.map(n=>[n.id,[]]));
+ for(const t of g.segments)if(!pendentes.has(t.id)&&Number.isFinite(t.desnivel)&&adj.has(t.from)&&adj.has(t.to)){
+  adj.get(t.from).push([t.to,t.desnivel]);adj.get(t.to).push([t.from,-t.desnivel]);
+ }
+ for(const n of g.nodes)if(n.type==='H'&&n.attachedToNode&&adj.has(n.attachedToNode)){adj.get(n.id).push([n.attachedToNode,0]);adj.get(n.attachedToNode).push([n.id,0]);}
+ const delta=new Map([[ref.id,0]]),q=[ref.id];
+ for(const id of q)for(const [to,dz] of adj.get(id)||[])if(!delta.has(to)){delta.set(to,delta.get(id)+dz);q.push(to);}
+ const anchors=g.nodes.filter(n=>n.id!==ref.id&&n.importacao_cota_pendente===false&&n.importacao_cota_derivada!==true&&Number.isFinite(n.z)&&delta.has(n.id));
+ if(anchors.length){const n=anchors.find(n=>n.type==='H')||anchors[0];return {cota:n.z-delta.get(n.id),origem:'Referência derivada da cota informada em '+n.id};}
+ return {cota:0,origem:'Referencial relativo: nó da RTI = 0 m'};
+}
 function dxfRevisarAntesCalculo(){
  if(!dxfImportado(state)||!dxfPendente(state))return true;
- const referencia=dxfReferencia(state);
- const snapshot=dxfAssinatura(state);
+ const referencia=dxfReferencia(state),snapshot=dxfAssinatura(state),nos=new Map(state.nodes.map(n=>[n.id,n])),planos=new Map(state.segments.map(t=>[t.id,dxfEixoPlanejado(state,t,nos)]));
  const info=state.nodes.filter(n=>n.type==='H'&&n.attachedToNode).length;
- const selDir=t=>'<select data-campo="direcao" aria-label="Sentido '+esc(t.id)+'">'+impOpt(dirOptions,t.direcao)+'</select>';
- const rows=state.segments.map(t=>'<tr data-trecho="'+esc(t.id)+'"><td><b>'+esc(t.id)+'</b><br><small>'+esc(t.from)+' → '+esc(t.to)+'</small></td><td><input data-campo="comprimento" aria-label="Comprimento '+esc(t.id)+'" inputmode="decimal" value="'+esc(impVal(t.comprimento))+'" placeholder="Pendente"></td><td><input data-campo="desnivel" aria-label="Desnível '+esc(t.id)+'" inputmode="decimal" value="'+esc(impVal(t.desnivel))+'" placeholder="Pendente"></td><td>'+selDir(t)+'</td><td>'+esc(materialRotulo(t).text)+'</td></tr>').join('');
- const table='<div style="overflow:auto;max-height:48vh"><table style="width:100%;min-width:520px;border-collapse:collapse"><thead><tr><th align="left">Trecho (inicial → final)</th><th>Comprimento (m)</th><th>Δz (m)</th><th>Sentido</th><th>Material</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
- const rt=referencia.id?'<label>Cota real do nó da RTI — '+esc(referencia.id)+' (m)<input id="dxfReviewZ" inputmode="decimal" value="'+esc(impVal(referencia.cota))+'" placeholder="Ex.: 0,00"></label>':'<p>Indique uma única RTI no desenho para definir a referência vertical.</p>';
- let tubes=[];
+ const fmtEixo=p=>p.eixo?dxfEixoNome(p.eixo):'Sentido a conferir';
+ const pendentes=t=>!Number.isFinite(t.comprimento)||t.comprimento<.001||t.comprimento>100000||!planos.get(t.id).eixo;
+ const linha=t=>{
+  const p=planos.get(t.id);
+  const eixo=p.eixo?'<span>'+esc(fmtEixo(p))+'</span>':'<select data-campo="eixo" aria-label="Confirmar sentido '+esc(t.id)+'">'+impOpt(dxfEixos.map(([e,n])=>[e,n+(e===p.sugestao?' · sugerido':'')]))+'</select><small style="display:block;color:#985b22">'+esc(p.erro)+'</small>';
+  return '<tr data-trecho="'+esc(t.id)+'"><td style="padding:6px"><b>'+esc(t.id)+'</b><br><small>'+esc(t.from)+' → '+esc(t.to)+'</small></td><td style="padding:6px"><input data-campo="comprimento" aria-label="Comprimento '+esc(t.id)+'" inputmode="decimal" value="'+esc(impVal(t.comprimento))+'" placeholder="Pendente" style="max-width:135px"></td><td style="padding:6px">'+eixo+'</td></tr>';
+ };
+ const tabela=ts=>'<div style="overflow:auto;max-height:42vh"><table style="width:100%;min-width:350px;border-collapse:collapse"><thead><tr><th align="left">Trecho</th><th align="left">Comprimento real (m)</th><th align="left">Sentido físico</th></tr></thead><tbody>'+ts.map(linha).join('')+'</tbody></table></div>';
+ const faltantes=state.segments.filter(pendentes),completos=state.segments.filter(t=>!pendentes(t));
+ const listas=(faltantes.length?'<h3 style="margin:12px 0 3px">Trechos a completar ou conferir</h3>'+tabela(faltantes):'<p><b>Todos os comprimentos e sentidos foram reconhecidos.</b></p>')+(completos.length?'<details style="margin:10px 0"><summary>Conferir '+completos.length+' trecho(s) já preenchidos</summary>'+tabela(completos)+'</details>':'');
+ let tubes=[],refEditada=false;
  function ler(){
   if(snapshot!==dxfAssinatura(state))throw Error('A rede foi alterada. Feche a conferência e tente novamente.');
-  const g=structuredClone(state);
+  const g=structuredClone(state),ts=new Map(g.segments.map(t=>[t.id,t])),erros=[],pendentes=new Set(),counts={horizontal:0,sobe:0,desce:0,pen:0};
   for(const tr of impDlg.querySelectorAll('[data-trecho]')){
-   const t=g.segments.find(t=>t.id===tr.dataset.trecho),val=k=>tr.querySelector('[data-campo="'+k+'"]').value;
-   t.comprimento=impNum(val('comprimento'),t.id+' · comprimento',{min:.001,max:100000,optional:true});
-   t.desnivel=impNum(val('desnivel'),t.id+' · desnível',{optional:true});
-   t.direcao=val('direcao');
-   if(t.importacao_dxf)t.importacao_dxf={...t.importacao_dxf,comprimento_pendente:t.comprimento===null,desnivel_pendente:t.desnivel===null};
+   const t=ts.get(tr.dataset.trecho),el=tr.querySelector('[data-campo="comprimento"]'),override=tr.querySelector('[data-campo="eixo"]');
+   t.comprimento=impNum(el.value,t.id+' · comprimento',{min:.001,max:100000,optional:true});
+   const p=planos.get(t.id),eixo=override?override.value:p.eixo;
+   if(dxfAdotarEixo(t,eixo,Boolean(override&&eixo))){
+    counts[eixo==='Z+'?'sobe':eixo==='Z-'?'desce':'horizontal']++;
+   }else{
+    // Não perder valor anterior: sem confirmação este trecho continua bloqueado.
+    counts.pen++;pendentes.add(t.id);erros.push(t.id+': confirme o sentido físico (a subida/descida pode ser escolhida na lista).');
+   }
   }
-  const cota=$('dxfReviewZ')?impNum($('dxfReviewZ').value,'Cota de referência',{min:-10000,max:10000,optional:true}):null;
-  g.meta={...g.meta,importacao_preliminar:true,conferencia_dxf_referencia:referencia.id&&cota!==null?{id:referencia.id,cota}:null};
-  return {g,cota};
+  // Cotas só são propagadas automaticamente depois de todos os sentidos necessários confirmados.
+  const sugerida=dxfCotaAutomatica(g,referencia,pendentes),el=$('dxfReviewZ');
+  if(el&&!refEditada){el.value=impVal(sugerida.cota);$('dxfRefOrigem').textContent=sugerida.origem;}
+  const cota=el?impNum(el.value,'Cota de referência',{min:-10000,max:10000,optional:true}):null;
+  g.meta={...g.meta,importacao_preliminar:true};
+  if(referencia.id&&cota!==null&&(refEditada||Number.isFinite(referencia.cota)))g.meta.conferencia_dxf_referencia={id:referencia.id,cota};
+  return {g,cota,erros,counts};
  }
- const listar=erros=>{$('dxfReviewIssues').innerHTML=erros.length?'<p><b>'+erros.length+' pendência(s)</b></p><ul style="padding-left:20px">'+erros.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p><b>Dados de entrada completos.</b> Confirme a leitura do desenho para prosseguir ao motor.</p>';};
- impStart('Conferir rede importada antes de calcular', '<p>Informe ou confira comprimentos, sentidos e <b>desníveis reais do nó inicial para o final</b>. Em trecho horizontal digite 0; em prumada use + para subir ou − para descer. Não use as coordenadas gráficas do DXF como cotas reais.</p>'+rt+table+'<p>Material e família: use Material em lote no desenho. Se só o material tiver sido escolhido, a série compatível será confirmada nos critérios do motor. DN automático não é pendência.</p>'+(info?'<p>Hidrantes vinculados a nós terminais livres serão convertidos em terminais hidráulicos equivalentes, sem criar tubos.</p>':'')+'<div id="dxfReviewIssues" style="background:#edf6ef;padding:9px;border-radius:5px;max-height:210px;overflow:auto" aria-live="polite">Consultando a biblioteca...</div><label><input id="dxfReviewAck" type="checkbox" style="width:auto"> Conferi as medidas, os sentidos, as ligações físicas (inclusive tês), a posição de bomba/RTI e os componentes do desenho. Confirmo os dados para reconstruir as cotas hidráulicas e prosseguir ao motor.</label>',()=>{
-   const {g,cota}=ler();const r=dxfConferirRede(g,configs,tubes,cota);listar(r.erros);
-   if(r.erros.length)return;
-   if(!$('dxfReviewAck').checked)throw Error('Confirme a conferência dos dados acima.');
-   impCommit(r.rede,null,'Rede DXF conferida. Iniciando o cálculo pelo motor SAR.');
-   fit();
-   setTimeout(()=>{try{window.parent.document.getElementById('sar-motor-bar')?.querySelector('.sm-btn')?.click();}catch(e){toast('Rede conferida. Clique em Calcular rede novamente.');}},0);
+ const listar=erros=>{$('dxfReviewIssues').innerHTML=erros.length?'<p><b>'+erros.length+' pendência(s)</b></p><ul style="padding-left:20px">'+erros.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p><b>Dados de entrada completos.</b> Confirme o desenho para calcular.</p>';};
+ function verificar(){
+  const {g,cota,erros,counts}=ler();
+  $('dxfReviewResumo').textContent=counts.horizontal+' horizontais · '+counts.sobe+' subidas · '+counts.desce+' descidas'+(counts.pen?' · '+counts.pen+' sentidos a conferir':'');
+  // Mesmo com eixo pendente, listar as demais pendências exceto mensagens duplicadas
+  // de desnível/direção daquele trecho. O cálculo NÃO passa enquanto houver exceção.
+  const r=dxfConferirRede(g,configs,tubes,cota);
+  const semL=new Set(g.segments.filter(t=>!Number.isFinite(t.comprimento)).map(t=>t.id));
+  const issues=[...erros,...r.erros.filter(x=>!erros.some(e=>e.split(':')[0]===x.split(':')[0]&&/desnível|sentido|prumada|horizontal/.test(x))&&!(semL.has(x.split(':')[0])&&x.includes('desnível real pendente')))];
+  listar(issues);
+  return {g,r,issues};
+ }
+ const rti=state.equipment.find(e=>e.tipo==='rti'&&e.targetId===referencia.id)?.rti_config;
+ const rt=referencia.id?'<details '+(Number.isFinite(rti?.cota_nivel_x_m)?'open ':'')+'style="margin:12px 0"><summary>Referência vertical da rede (opcional alterar)</summary><label>Cota do nó da RTI — '+esc(referencia.id)+' (m)<input id="dxfReviewZ" inputmode="decimal" placeholder="0,00"></label><p id="dxfRefOrigem" class="imp-note"></p>'+(Number.isFinite(rti?.cota_nivel_x_m)?'<p class="imp-note">Nível livre já informado na RTI: '+esc(fmt(rti.cota_nivel_x_m))+' m. Confirme que as duas cotas usam o mesmo referencial.</p>':'<p class="imp-note">O nível livre de água deve usar o mesmo referencial nos critérios do motor.</p>')+'</details>':'<p>Indique uma única RTI no desenho.</p>';
+ impStart('Conferência simplificada do DXF','<p>O SAR interpreta os eixos do isométrico: <b>horizontal = 0; subida/descida = ± comprimento real da prumada</b>. As cotas são propagadas pelos ramais e compartilhadas no nó de união. Não é necessário digitar Δz trecho a trecho.</p><p id="dxfReviewResumo" style="background:#edf6ef;padding:8px;border-radius:5px;font-weight:600"></p>'+listas+rt+'<p class="imp-note">Material em lote para os tubos; DN será dimensionado pelo motor. O comprimento projetado do DXF nunca é usado como medida real.</p>'+(info?'<p class="imp-note">Hidrantes vinculados a terminais livres mantêm a ligação física, sem trecho fictício.</p>':'')+'<div id="dxfReviewIssues" style="background:#edf6ef;padding:9px;border-radius:5px;max-height:180px;overflow:auto" aria-live="polite">Consultando biblioteca...</div><label><input id="dxfReviewAck" type="checkbox" style="width:auto"> Confirmo que os eixos representam trechos realmente horizontais ou verticais, que os comprimentos e ligações estão corretos, e que o nível da RTI usa a mesma referência vertical.</label>',()=>{
+  const {r,issues}=verificar();
+  if(issues.length)return;
+  if(!$('dxfReviewAck').checked)throw Error('Confirme os dados do desenho antes de calcular.');
+  impCommit(r.rede,null,'Rede DXF conferida. Cotas calculadas geometricamente. Iniciando o motor SAR.');
+  fit();
+  setTimeout(()=>{try{window.parent.document.getElementById('sar-motor-bar')?.querySelector('.sm-btn')?.click();}catch(e){toast('Rede conferida. Clique em Calcular rede novamente.');}},0);
  });
  const apply=$('impApply');apply.textContent='Conferir e calcular';apply.disabled=true;
- const save=document.createElement('button');save.type='button';save.textContent='Salvar medidas e voltar';save.onclick=()=>{try{const {g}=ler();impCommit(g,null,'Medidas salvas. Corrija as demais pendências antes de calcular.');}catch(e){$('impStatus').textContent=e.message;}};
+ const save=document.createElement('button');save.type='button';save.textContent='Salvar medidas e voltar';save.onclick=()=>{try{const {g}=ler();impCommit(g,null,'Medidas e sentidos salvos. O cálculo será liberado após a conferência.');}catch(e){$('impStatus').textContent=e.message;}};
  apply.parentNode.insertBefore(save,apply);
- const refresh=()=>{if(!tubes.length)return;try{const {g,cota}=ler();listar(dxfConferirRede(g,configs,tubes,cota).erros);$('impStatus').textContent='';}catch(e){$('impStatus').textContent=e.message;}};
- const zeros=document.createElement('button');zeros.type='button';zeros.textContent='Confirmar 0 nos horizontais pendentes';zeros.onclick=()=>{if(!confirm('Confirma que TODOS os trechos horizontais selecionados no sentido do desenho e ainda sem desnível são realmente horizontais (Δz = 0 m)? Não serão alteradas as prumadas nem os valores já preenchidos.'))return;for(const tr of impDlg.querySelectorAll('[data-trecho]')){const dir=tr.querySelector('[data-campo="direcao"]').value,z=tr.querySelector('[data-campo="desnivel"]');if(['NE','NW','SE','SW'].includes(dir)&&!z.value.trim())z.value='0';}$('dxfReviewAck').checked=false;refresh();};
- apply.parentNode.insertBefore(zeros,save);
-
- for(const input of impDlg.querySelectorAll('[data-campo],#dxfReviewZ'))input.addEventListener('change',()=>{$('dxfReviewAck').checked=false;refresh();});
+ const refresh=()=>{try{if(tubes.length)verificar();else{const {counts}=ler();$('dxfReviewResumo').textContent=counts.horizontal+' horizontais · '+counts.sobe+' subidas · '+counts.desce+' descidas · '+counts.pen+' sentidos a conferir';}$('impStatus').textContent='';}catch(e){$('impStatus').textContent=e.message;}};
+ for(const input of impDlg.querySelectorAll('[data-campo],#dxfReviewZ'))input.addEventListener('change',()=>{if(input.id==='dxfReviewZ'){refEditada=true;$('dxfRefOrigem').textContent='Referência informada pelo projetista';}$('dxfReviewAck').checked=false;refresh();});
+ refresh();
  carregarMateriais().then(data=>{if(!impDlg.open||$('impApply')!==apply)return;tubes=data;apply.disabled=false;refresh();}).catch(e=>{if($('impApply')===apply)$('dxfReviewIssues').textContent='Biblioteca indisponível: '+e.message;});
  return false;
 }

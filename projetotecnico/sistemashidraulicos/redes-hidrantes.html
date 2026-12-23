@@ -453,7 +453,7 @@ body.sar-dxf-tela #aba4.ativa #sar-aba04-frame{position:fixed!important;inset:0!
 </section>
 <section id="aba4" class="aba" aria-label="Rede Isométrica — Aba 04">
   <iframe id="sar-aba04-frame"
-    src="redes-hidrantes-aba04.html?v=3e5k15"
+    src="redes-hidrantes-aba04.html?v=3e5k16"
     title="SAR — Ambiente de lançamento da Rede Isométrica"
     loading="eager"
     referrerpolicy="same-origin"></iframe>
@@ -779,7 +779,7 @@ body.sar-dxf-tela #aba4.ativa #sar-aba04-frame{position:fixed!important;inset:0!
   if(!rede?.meta?.importacao_preliminar&&!rede?.meta?.conferencia_dxf&&!rede?.meta?.importacao_layers?.length)return;
   try{
    const api=frame.contentWindow?.SARHidrantesAba04;
-   if(typeof api?.prepararCalculoImportado!=='function')throw Error('Atualize a página (Ctrl+F5) para carregar a conferência K15.');
+   if(typeof api?.prepararCalculoImportado!=='function')throw Error('Atualize a página (Ctrl+F5) para carregar a conferência K16.');
    if(api.prepararCalculoImportado()===true)return;
   }catch(err){window.SARCabecalhoModulo?.avisar(err.message||'Não foi possível conferir a rede DXF.',true);}
   e.preventDefault();e.stopImmediatePropagation();
