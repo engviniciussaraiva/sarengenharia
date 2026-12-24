@@ -326,7 +326,7 @@ body.sar-dxf-tela #aba4.ativa #sar-aba04-frame{position:fixed!important;inset:0!
   </div>
   <div class="linha">
     <div class="coluna"><label for="av-estado">Estado</label><select id="av-estado"><option value="">Selecione o estado</option></select></div>
-    <div class="coluna"><label for="av-municipio">Município</label><input id="av-municipio" placeholder="Selecione primeiro o estado" maxlength="120" autocomplete="address-level2" disabled title="Futuramente, os municípios serão sugeridos conforme o estado selecionado."></div>
+    <div class="coluna"><label for="av-municipio">Município</label><input id="av-municipio" placeholder="Selecione primeiro o estado" maxlength="120" autocomplete="address-level2" disabled list="av-municipios-ibge" title="Sugestões de municípios da base IBGE. O preenchimento manual permanece disponível."><datalist id="av-municipios-ibge"></datalist><small id="av-municipios-status" role="status" class="muted" hidden></small></div>
   </div>
   <div class="linha">
     <div class="coluna"><label for="av-referencia">Referência / revisão</label><input id="av-referencia" placeholder="Ex.: HID-001 / Rev. 00" maxlength="100"></div>
@@ -541,7 +541,8 @@ body.sar-dxf-tela #aba4.ativa #sar-aba04-frame{position:fixed!important;inset:0!
 <script src="../../../js/redes-hidrantes-aba02.js?v=3e5k11" defer></script>
 <script src="../../../js/redes-hidrantes-aba03.js?v=3e5k19" defer></script>
 <script src="../../../js/redes-hidrantes-aba04.js" defer></script>
-<script src="../../../js/redes-hidrantes-motor.js?v=3e5k20" defer></script>
+<script src="../../../js/redes-hidrantes-municipios.js?v=3e5k21" defer></script>
+<script src="../../../js/redes-hidrantes-motor.js?v=3e5k21" defer></script>
 <script>
 // Integração preparada para futura barra de ferramentas PADRÃO do SAR.
 // Nenhum botão ou mensagem de JSON nesta aba; apenas métodos internos acessíveis pelo futuro cabeçalho.
