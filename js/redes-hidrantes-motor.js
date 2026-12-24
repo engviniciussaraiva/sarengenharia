@@ -292,9 +292,50 @@ function suctionSuggestion(host,r){
  const v=r.resultado_vazao_governante?.succao;
  if(v){
   host.append(table(['Condição no cenário de vazão governante','Resultado'],[['Perda de carga na sucção',fmt(v.perda_total_mca)+' m.c.a.'],['Pressão estimada na entrada da bomba',fmt(v.pressao_entrada_bomba_mca)+' m.c.a.'],['Pressão estimada na saída da bomba',fmt(v.pressao_saida_bomba_mca)+' m.c.a.']]));
-  if(v.pressao_entrada_bomba_mca<0)host.append(create('p','Pressão estimada negativa na entrada da bomba. Confira NPSH e condições de sucção.','sm-warn'));
   host.append(create('p','Pressões estimadas sem separar a carga cinética.','sm-note'));
  }
+}
+function desenharEsquemaSuccao(canvas,nivel,eixo){
+ const c=canvas.getContext('2d');if(!c)return;
+ const valid=Number.isFinite(nivel)&&Number.isFinite(eixo),h=valid?nivel-eixo:0;
+ const pos=valid&&h>1e-8,neg=valid&&h< -1e-8;
+ const water=pos?105:neg?191:145,axis=pos?200:neg?118:145;
+ const color='#164b38',muted='#52685d',blue='#1978ab',edge='#527267';
+ const line=(points,stroke=color,width=2,dashed=false)=>{c.beginPath();c.setLineDash(dashed?[7,6]:[]);c.strokeStyle=stroke;c.lineWidth=width;for(let i=0;i<points.length;i++){const [x,y]=points[i];i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();c.setLineDash([]);};
+ const label=(s,x,y,{size=19,bold=false,align='left',fill=color}={})=>{c.font=(bold?'600 ':'400 ')+size+'px "Segoe UI", Arial, sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillStyle=fill;c.fillText(s,x,y);};
+ const arrow=(x,y,dx,dy,fill=color)=>{const l=Math.hypot(dx,dy);if(!l)return;dx/=l;dy/=l;c.beginPath();c.fillStyle=fill;c.moveTo(x,y);c.lineTo(x-10*dx+5*dy,y-10*dy-5*dx);c.lineTo(x-10*dx-5*dy,y-10*dy+5*dx);c.closePath();c.fill();};
+ const val=v=>Number.isFinite(v)?fmt(v)+' m':'—';
+ c.clearRect(0,0,800,340);c.fillStyle='#fff';c.fillRect(0,0,800,340);
+ label('Reservatório (RTI)',46,31,{size:21,bold:true});
+ label('Conjunto motobomba',388,31,{size:21,bold:true});
+ label('Nível mínimo: '+val(nivel),46,56,{size:17,fill:muted});
+ label('Eixo: '+val(eixo),388,56,{size:17,fill:muted});
+ // Caixa, superfície livre e cotas esquemáticas (não em escala).
+ c.fillStyle='#d9edf8';c.fillRect(47,water,222,253-water);
+ line([[46,78],[46,253],[270,253],[270,78]],edge,3);
+ line([[47,water],[269,water]],blue,2.5);
+ line([[270,water],[705,water]],blue,1.5,true);
+ line([[425,axis],[705,axis]],edge,1.5,true);
+ label('ÁGUA',158,(water+253)/2,{size:17,align:'center',fill:'#226789',bold:true});
+ // Percurso simbólico de sucção, não representa a instalação real.
+ line([[270,232],[345,232],[345,axis],[441,axis]],color,6);
+ arrow(327,232,1,0,color);
+ label('Sucção',290,268,{size:16,fill:muted});
+ c.beginPath();c.arc(467,axis,27,0,Math.PI*2);c.fillStyle='#f1f7f0';c.fill();c.strokeStyle=color;c.lineWidth=3;c.stroke();
+ c.beginPath();c.arc(467,axis,8,0,Math.PI*2);c.strokeStyle=color;c.lineWidth=2;c.stroke();
+ line([[467,axis-27],[467,axis-43],[520,axis-43]],color,6);
+ arrow(520,axis-43,1,0,color);
+ label('Bomba',467,axis+48,{size:17,bold:true,align:'center'});
+ if(pos||neg){
+  line([[684,water],[684,axis]],color,2);
+  arrow(684,water,0,water-axis,color);arrow(684,axis,0,axis-water,color);
+  label('h estática',697,(water+axis)/2-11,{size:15,bold:true});
+  label((h>0?'+':'')+fmt(h)+' m',697,(water+axis)/2+11,{size:15,bold:true});
+ }else label(valid?'h = 0,00 m':'Cotas pendentes',680,axis-20,{size:16,align:'center',bold:true});
+ const desc=valid?'Carga estática = '+fmt(nivel)+' − ('+fmt(eixo)+') = '+(h>0?'+':'')+fmt(h)+' m':'Carga estática = nível mínimo da água − cota do eixo';
+ label(desc,400,304,{size:18,bold:true,align:'center'});
+ label('Esquemático · mesma referência altimétrica · sem escala',400,326,{size:14,align:'center',fill:muted});
+ canvas.setAttribute('aria-label','Esquema de sucção. '+desc+(valid?(pos?' (positiva)':neg?' (negativa)':' (cotas coincidentes)'):''));
 }
 function appendPumpChecks(host,r,p,q){
  const s=box('Seleção da bomba — premissas preliminares');const qn=input('','Q nominal da bomba (L/min)'),hn=input('','H nominal da bomba (m.c.a.)');const real150=input('','H catálogo a 150%'),shut=input('','H catálogo em Q=0');const out=create('div');for(const [e,k] of [[qn,'qn'],[hn,'hn'],[real150,'h150'],[shut,'shutoff']])e.dataset.pumpKey=k;
@@ -302,10 +343,63 @@ function appendPumpChecks(host,r,p,q){
  function update(){out.replaceChildren();try{if(!qn.value.trim()||!hn.value.trim()){out.append(create('p','Pendente: informe a vazão e altura nominais do fabricante.','sm-warn'));return;}const Q=numeric(qn.value,'Qn',.01,100000),H=numeric(hn.value,'Hn',.01,10000);out.append(table(['Condição','Referência'],[['Faixa preferencial',fmt(.7*Q)+' a '+fmt(1.2*Q)+' L/min'],['150% de Qn',fmt(1.5*Q)+' L/min'],['H mínima a 150%',fmt(.65*H)+' m.c.a.'],['Shutoff máximo (140% Hn)',fmt(1.4*H)+' m.c.a.']]));if(q.vazao_operacao_lpm>1.5*Q)out.append(create('p','Demanda acima de 150% da vazão nominal.','sm-err'));if(real150.value.trim()&&shut.value.trim()){const h150=numeric(real150.value,'H a 150%',0,10000),h0=numeric(shut.value,'Shutoff',0,10000);out.append(create('p',h150>=.65*H&&h0<=1.4*H?'Os dois pontos informados atendem aos limites de referência. Falta verificar toda a curva, pressão máxima do sistema e potência.':'Um ou mais pontos da curva não atendem aos limites de referência.',h150>=.65*H&&h0<=1.4*H?'sm-ok':'sm-err'));}else out.append(create('p','Pendente: pontos reais da curva a 150% e vazão zero.','sm-warn'));}catch(e){out.append(create('p',e.message,'sm-err'));}}
  appendJockey(host,r,p,shut);
  s.addEventListener('input',update);update();host.append(s);
- const n=box('NPSH disponível — reservatório aberto (verificação independente)');const g=readGraph();const pumps=[...new Set([...(g?.nodes||[]).filter(a=>a.type==='B').map(a=>a.id),...(g?.equipment||[]).filter(a=>a.tipo==='bomba'&&a.targetKind==='node').map(a=>a.targetId)])];const pumpNode=pumps.length===1?g.nodes.find(a=>a.id===pumps[0]):null;const alt=input('','Altitude real do local'),temp=input('20'),level=input(p.nivel_agua_m??''),axis=input(pumpNode?Number(pumpNode.z.toFixed(9)):''),loss=input('','Perdas reais de sucção'),nr=input('','NPSHr catálogo'),margin=input('0,50');const altNota=create('p','Informe a altitude real da obra.','sm-note');altNota.setAttribute('role','status');const nout=create('div');for(const [e,k] of [[alt,'alt'],[temp,'temp'],[level,'level'],[axis,'axis'],[loss,'loss'],[nr,'npshr'],[margin,'margin']])e.dataset.pumpKey=k;
+ const n=box('NPSH disponível — reservatório aberto (verificação independente)');
+ const g=readGraph();const pumps=[...new Set([...(g?.nodes||[]).filter(a=>a.type==='B').map(a=>a.id),...(g?.equipment||[]).filter(a=>a.tipo==='bomba'&&a.targetKind==='node').map(a=>a.targetId)])];const pumpNode=pumps.length===1?g.nodes.find(a=>a.id===pumps[0]):null;
+ const v=r.dimensionamento_succao?.aplicado?r.resultado_vazao_governante?.succao:null;
+ const perdaCalculada=Number.isFinite(v?.perda_total_mca)&&v.perda_total_mca>=0?v.perda_total_mca:null;
+ const perdaInicial=perdaCalculada===null?'':fmt(perdaCalculada);
+ let perdaAutomatica=perdaCalculada!==null;
+ const alt=input('','Altitude real do local'),temp=input('20'),level=input(Number.isFinite(v?.nivel_agua_m)?fmt(v.nivel_agua_m):p.nivel_agua_m??''),
+ axis=input(Number.isFinite(v?.cota_bomba_m)?fmt(v.cota_bomba_m):pumpNode?Number(pumpNode.z.toFixed(9)):''),
+ loss=input(perdaInicial,'Perdas reais de sucção'),nr=input('','NPSHr catálogo'),margin=input('0,50');
+ // As cotas são mostradas com precisão suficiente para não perder o valor original.
+ for(const [e,val] of [[level,v?.nivel_agua_m],[axis,v?.cota_bomba_m]])if(Number.isFinite(val))e.value=val.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:9,useGrouping:false});
+ const altNota=create('p','Informe a altitude real da obra.','sm-note');altNota.setAttribute('role','status');
+ const perdaNota=create('p','','sm-note');
+ const nout=create('div');
+ for(const [e,k] of [[alt,'alt'],[temp,'temp'],[level,'level'],[axis,'axis'],[loss,'loss'],[nr,'npshr'],[margin,'margin']])e.dataset.pumpKey=k;
+ const canvas=create('canvas');canvas.width=800;canvas.height=340;canvas.setAttribute('role','img');canvas.style.cssText='width:100%;height:auto;display:block;background:#fff;border:1px solid #d4e0d5;border-radius:7px';
+ const esquema=create('div');esquema.style.cssText='min-width:0;';esquema.append(canvas);
+ const dupla=create('div');dupla.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 420px),1fr));gap:12px;align-items:start';dupla.append(esquema,nout);
+ const vazaoRef=Number.isFinite(q.vazao_operacao_lpm)?'Vazão do cenário: '+fmt(q.vazao_operacao_lpm)+' L/min. ':'';
+ function notaPerda(){perdaNota.textContent=vazaoRef+(perdaAutomatica?'Perda de sucção importada do cenário; cálculo usa o valor sem arredondamento.':'Informe a perda real para a vazão de análise.')+' Confira perda e NPSHr na mesma vazão.';}
+ notaPerda();
+ loss.addEventListener('input',e=>{
+  // JSONs anteriores com valor vazio recebem a sugestão. Valor manual
+  // existente é preservado; digitação do usuário deixa de usar a perda automática.
+  if(!e.isTrusted&&loss.value.trim()===''&&perdaCalculada!==null){loss.value=perdaInicial;perdaAutomatica=true;}
+  else perdaAutomatica=perdaCalculada!==null&&!e.isTrusted&&loss.value===perdaInicial;
+  notaPerda();
+ });
  suctionSuggestion(n,r);
- n.append(create('p','Informe perdas de sucção para a vazão de verificação do NPSH e NPSHr da curva. Quando disponível, a perda de carga acima corresponde ao cenário de projeto. Utilize-a na verificação apenas para a mesma vazão e configuração de sucção. Altitude em metros acima do nível do mar. Carga estática = nível mínimo da água − eixo da bomba.','sm-note'),row(field('Altitude (m s.n.m.)',alt),field('Temperatura água (°C)',temp),field('Nível mínimo da água (m)',level),field('Cota eixo da bomba (m)',axis),field('Perdas de sucção (m)',loss),field('NPSHr (m)',nr),field('Margem adotada (m)',margin)),altNota,nout);
- function np(){nout.replaceChildren();try{const required=[alt,temp,level,axis,loss,margin];if(required.some(e=>!e.value.trim())){nout.append(create('p','Pendente: complete altitude, temperatura, cotas, perdas e margem.','sm-warn'));return;}const a=numeric(alt.value,'Altitude',-500,5000),T=numeric(temp.value,'Temperatura',0,60),staticHead=numeric(level.value,'Nível',-10000,10000)-numeric(axis.value,'Eixo',-10000,10000),hf=numeric(loss.value,'Perdas',0,10000),m=numeric(margin.value,'Margem',0,100);const ha=101325*Math.pow(1-2.25577e-5*a,5.25588)/9806.65;const hv=610.78*Math.exp(17.2694*T/(T+237.29))/9806.65;const d=ha+staticHead-hv-hf;nout.append(table(['Parâmetro','Resultado'],[['Carga atmosférica aproximada',fmt(ha)+' m'],['Carga de vapor aproximada',fmt(hv)+' m'],['Carga estática de sucção',fmt(staticHead)+' m · '+(staticHead<0?'negativa':staticHead>0?'positiva':'nível coincidente')],['NPSH disponível estimado',fmt(d)+' m']]));if(!nr.value.trim()){nout.append(create('p','Pendente: informe NPSHr na vazão de análise.','sm-warn'));return;}const req=numeric(nr.value,'NPSHr',0,1000)+m;nout.append(create('p','NPSHr + margem: '+fmt(req)+' m. '+(d>=req?'Atende à comparação informada.':'Não atende à comparação informada.')+' Não constitui aprovação do sistema de sucção.',d>=req?'sm-ok':'sm-err'));}catch(e){nout.append(create('p',e.message,'sm-err'));}}
+ n.append(perdaNota,row(field('Altitude (m s.n.m.)',alt),field('Temperatura água (°C)',temp),field('Nível mínimo da água (m)',level),field('Cota eixo da bomba (m)',axis),field('Perdas de sucção (m)',loss),field('NPSHr (m) Bomba',nr),field('Margem adotada (m)',margin)),altNota,dupla);
+ function np(){
+  nout.replaceChildren();
+  let zn=null,zb=null;
+  try{zn=numeric(level.value,'Nível',-10000,10000);}catch(_){}
+  try{zb=numeric(axis.value,'Eixo',-10000,10000);}catch(_){}
+  try{desenharEsquemaSuccao(canvas,zn,zb);}catch(_){canvas.setAttribute('aria-label','Esquema indisponível. Carga estática = nível mínimo da água − cota do eixo.');}
+  try{
+   const required=[alt,temp,level,axis,loss,margin];
+   if(required.some(e=>!e.value.trim())){nout.append(create('p','Pendente: complete altitude, temperatura, cotas, perdas e margem.','sm-warn'));return;}
+   const a=numeric(alt.value,'Altitude',-500,5000),T=numeric(temp.value,'Temperatura',0,60),staticHead=numeric(level.value,'Nível',-10000,10000)-numeric(axis.value,'Eixo',-10000,10000),hf=perdaAutomatica&&loss.value===perdaInicial?perdaCalculada:numeric(loss.value,'Perdas',0,10000),m=numeric(margin.value,'Margem',0,100);
+   const ha=101325*Math.pow(1-2.25577e-5*a,5.25588)/9806.65;
+   const hv=610.78*Math.exp(17.2694*T/(T+237.29))/9806.65;
+   const d=ha+staticHead-hv-hf;
+   nout.append(table(['Parâmetro','Resultado'],[['Carga atmosférica aproximada',fmt(ha)+' m'],['Carga de vapor aproximada',fmt(hv)+' m'],['Carga estática de sucção',fmt(staticHead)+' m · '+(staticHead<0?'negativa':staticHead>0?'positiva':'nível coincidente')],['NPSH disponível estimado',fmt(d)+' m']]));
+   const limite=d-m;
+   if(!nr.value.trim()){
+    if(limite<=0){nout.append(create('p','Não há NPSHr positivo admissível com a margem adotada. Revise as condições de sucção.','sm-err'));return;}
+    // Limite exibido com 2 casas, arredondado para baixo (seleção conservadora).
+    const admissivel=Math.floor(limite*100)/100;
+    const indicacao=create('p','Limite para seleção: NPSHr da bomba de até '+fmt(admissivel)+' m na vazão analisada, considerando margem de '+fmt(m)+' m.','sm-note');
+    indicacao.style.cssText='background:#edf6ef;color:#175338;padding:10px;border-radius:5px;font-weight:600';
+    nout.append(indicacao,create('p','Limite estimado de NPSH; confira a curva do fabricante.','sm-note'));return;
+   }
+   const req=numeric(nr.value,'NPSHr',0,1000)+m;
+   nout.append(create('p','NPSHr + margem: '+fmt(req)+' m. '+(d>=req?'Atende à comparação informada.':'Não atende à comparação informada.')+' Não constitui aprovação do sistema de sucção.',d>=req?'sm-ok':'sm-err'));
+  }catch(e){nout.append(create('p',e.message,'sm-err'));}
+ }
  n.addEventListener('input',np);np();host.append(n);
  window.SARHidrantesMunicipios?.vincularAltitude?.(alt,altNota,np);
 
