@@ -309,7 +309,7 @@ function desenharEsquemaSuccao(canvas,nivel,eixo){
  label('Reservatório (RTI)',46,31,{size:21,bold:true});
  label('Conjunto motobomba',388,31,{size:21,bold:true});
  label('Nível mínimo: '+val(nivel),46,56,{size:17,fill:muted});
- label('Eixo: '+val(eixo),388,56,{size:17,fill:muted});
+ label('Cota do eixo: '+val(eixo),388,56,{size:17,fill:muted});
  // Caixa, superfície livre e cotas esquemáticas (não em escala).
  c.fillStyle='#d9edf8';c.fillRect(47,water,222,253-water);
  line([[46,78],[46,253],[270,253],[270,78]],edge,3);
@@ -326,12 +326,15 @@ function desenharEsquemaSuccao(canvas,nivel,eixo){
  line([[467,axis-27],[467,axis-43],[520,axis-43]],color,6);
  arrow(520,axis-43,1,0,color);
  label('Bomba',467,axis+48,{size:17,bold:true,align:'center'});
+ // Identifica cada cota sobre a sua própria linha de referência.
+ if(Number.isFinite(nivel))label('Cota água: '+val(nivel),664,water-12,{size:15,bold:true,align:'right',fill:blue});
+ if(Number.isFinite(eixo))label('Cota eixo: '+val(eixo),664,axis+(pos||neg?-12:14),{size:15,bold:true,align:'right',fill:color});
  if(pos||neg){
   line([[684,water],[684,axis]],color,2);
   arrow(684,water,0,water-axis,color);arrow(684,axis,0,axis-water,color);
   label('h estática',697,(water+axis)/2-11,{size:15,bold:true});
   label((h>0?'+':'')+fmt(h)+' m',697,(water+axis)/2+11,{size:15,bold:true});
- }else label(valid?'h = 0,00 m':'Cotas pendentes',680,axis-20,{size:16,align:'center',bold:true});
+ }else label(valid?'h = 0,00 m':'Cotas pendentes',731,axis+18,{size:13,align:'center',bold:true});
  const desc=valid?'Carga estática = '+fmt(nivel)+' − ('+fmt(eixo)+') = '+(h>0?'+':'')+fmt(h)+' m':'Carga estática = nível mínimo da água − cota do eixo';
  label(desc,400,304,{size:18,bold:true,align:'center'});
  label('Esquemático · mesma referência altimétrica · sem escala',400,326,{size:14,align:'center',fill:muted});
@@ -392,8 +395,15 @@ function appendPumpChecks(host,r,p,q){
     if(limite<=0){nout.append(create('p','Não há NPSHr positivo admissível com a margem adotada. Revise as condições de sucção.','sm-err'));return;}
     // Limite exibido com 2 casas, arredondado para baixo (seleção conservadora).
     const admissivel=Math.floor(limite*100)/100;
-    const indicacao=create('p','Limite para seleção: NPSHr da bomba de até '+fmt(admissivel)+' m na vazão analisada, considerando margem de '+fmt(m)+' m.','sm-note');
-    indicacao.style.cssText='background:#edf6ef;color:#175338;padding:10px;border-radius:5px;font-weight:600';
+    const indicacao=create('div');
+    indicacao.style.cssText='background:#e2f0e5;color:#175338;padding:16px 12px;border-radius:7px;text-align:center;display:flex;flex-direction:column;gap:10px;margin-top:8px;';
+    const tituloLimite=create('div','NPSHr máximo admissível da bomba');
+    tituloLimite.style.cssText='font-size:15px;font-weight:600;line-height:1.3';
+    const valorLimite=create('strong',fmt(admissivel)+' m');
+    valorLimite.style.cssText='font-size:24px;line-height:1.2;font-weight:700;color:#175338';
+    const notaLimite=create('div','Na vazão analisada, considerando a margem adotada.');
+    notaLimite.style.cssText='font-size:13px;line-height:1.4;font-weight:400';
+    indicacao.append(tituloLimite,valorLimite,notaLimite);
     nout.append(indicacao,create('p','Limite estimado de NPSH; confira a curva do fabricante.','sm-note'));return;
    }
    const req=numeric(nr.value,'NPSHr',0,1000)+m;
@@ -431,14 +441,14 @@ function appendJockey(host,r,p,shut){
 }
 function paintCalculated(rows,cat,audit=[]){try{const tubes=new Map((cat?.tubos||[]).map(t=>[String(t.id),t]));const display=(rows||[]).map(r=>({...r,material_exibicao:tubes.get(String(r.tubo_id))?.material||null}));document.getElementById('sar-aba04-frame')?.contentWindow?.SARHidrantesAba04?.mostrarCalculo?.(display,audit);}catch(_){}}
 async function quickRun(g,cat,sig,cs,p){
- if(busy)return;const b=quickBase(g,cat);if(!Array.isArray(p.serie)||!b.groups.has(JSON.stringify(p.serie)))throw Error('A família padrão não resolve todos os trechos. Reabra os critérios.');if(b.redeDN&&Number(p.dn_min)!==b.redeDN)throw Error('DN selecionado na Aba 03 alterado. Reabra os critérios.');const qs=quickSignature();busy=true;open.disabled=true;clearResult();content.replaceChildren(create('p','Dimensionando a rede e analisando todos os cenários no Railway…','sm-note'));try{
+ if(busy)return;const b=quickBase(g,cat);if(!Array.isArray(p.serie)||!b.groups.has(JSON.stringify(p.serie)))throw Error('A família padrão não resolve todos os trechos. Reabra os critérios.');if(b.redeDN&&Number(p.dn_min)!==b.redeDN)throw Error('DN selecionado na Aba 03 alterado. Reabra os critérios.');const qs=quickSignature();busy=true;open.disabled=true;clearResult();content.replaceChildren(create('p','Dimensionando a rede e analisando todos os cenários…','sm-note'));try{
   const rti=rtiCriteria(g);if(rti){p={...p,nivel_agua_m:rti.nivel_agua_m,saida_rti:rti.saida_rti};}
   const request={rede:{nodes:g.nodes,segments:g.segments,equipment:g.equipment||[]},configuracoes:cs,criterios:p};
   const r=await api('calcular_automatico',request);
   if(!dlg.open||sig!==signature()||qs!==quickSignature())throw Error('Rede alterada ou janela fechada. Resultado descartado.');
   if(!r?.analise_exaustiva_concluida||!Array.isArray(r.conexoes_automaticas)||!r.entrada_hidraulica||!r.limites_pressao)throw Error('Resposta REV03A inválida. Confirme deploy do backend.');
   if(r.dimensionamento_succao?.aplicado&&r.modo==='dimensionar'&&(!Number.isFinite(r.altura_dimensionamento_mca)||r.criterio_altura_dimensionamento!=='sem_credito_coluna_rti'))throw Error('Atualize o backend para REV03E5K6 e recalcule.');
-  content.replaceChildren(create('p','Conferindo a capacidade potencial dos ramais fechados no Railway…','sm-note'));
+  content.replaceChildren(create('p','Conferindo a capacidade potencial dos ramais fechados…','sm-note'));
   await calcularRamaisPotenciais(r,()=>dlg.open&&sig===signature()&&qs===quickSignature());
   if(!dlg.open||sig!==signature()||qs!==quickSignature())throw Error('Rede alterada ou janela fechada. Resultado descartado.');
   quickSaved={key:qs,p};criteriosImportados=structuredClone(p);last={sig,payload:request,r,cat:{tubos:cat.tubos,perdas:cat.perdas,esguichos:cat.esguichos},salvo_em:new Date().toISOString()};badge.textContent='REV03A · '+r.quantidade_cenarios+' cenários · '+fmt(alturaProjeto(r))+' m.c.a.';
