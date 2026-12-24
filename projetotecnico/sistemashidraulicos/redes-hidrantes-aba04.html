@@ -1951,7 +1951,7 @@ async function carregarMateriais(){
 }
 function opcoesMateriais(tubes){return [...new Set(tubes.map(t=>t.material))].sort((a,b)=>a.localeCompare(b,'pt-BR'));}
 function opcoesFamilias(tubes,material){return [...new Set(tubes.filter(t=>t.material===material).map(familyKey))].sort().map(k=>[k,JSON.parse(k).slice(1).join(' · ')]);}
-function aplicarMaterialLote(rede,ids,material,familia,tubes,autoriza){
+function aplicarMaterialLote(rede,ids,material,familia,tubes,autoriza,instalacao){
  const unique=new Set(ids);if(!unique.size)throw Error('Marque pelo menos um trecho.');
  if(!tubes.some(t=>t.material===material))throw Error('Selecione um material cadastrado na biblioteca.');
  const f=familia?JSON.parse(familia):null;
@@ -1973,6 +1973,10 @@ function aplicarMaterialLote(rede,ids,material,familia,tubes,autoriza){
   }
   if(familyChanged&&(t.serie||t.norma_tubo||(!t.travado&&Number(t.di)>0)))resets.push(t.id);
   t.material=material;t.serie=parts?.[2]||'';t.norma_tubo=parts?.[1]||'';t.biblioteca_material_confirmado=true;
+  if(/^(pvc|pead)/.test(materialNorm(material))){
+   if(instalacao==='enterrado_externo_050')t.instalacao_tubo=instalacao;
+   else if(matChanged||instalacao!==undefined)delete t.instalacao_tubo;
+  }else if(t.instalacao_tubo)delete t.instalacao_tubo;
   if(familyChanged&&!t.travado)t.di=0; // DI depende da família; DN, trava, comprimento, cotas não mudam.
  }
  if(resets.length&&!autoriza)throw Error('A definição anterior de série/norma/DI precisa ser atualizada em '+resets.join(', ')+'. Marque a autorização explícita para prosseguir.');
@@ -1982,17 +1986,17 @@ function batchOpen(){
  if(!state.segments.length)return toast('Não há trechos na rede.',true);
  const previous=JSON.stringify(state), initial=new Set(batchSelected);if(!initial.size&&sel?.kind==='seg')initial.add(sel.id);
  let tubes=[];
- impStart('Material em lote',`<p>Marque os trechos. Os materiais e famílias vêm da biblioteca do SAR; os comprimentos, os desníveis e o DN nominal permanecem.</p><div class="imp-actions"><button type="button" id="batchAll">Selecionar todos</button><button type="button" id="batchNone">Limpar</button><strong id="batchCount"></strong></div><div style="max-height:240px;overflow:auto;border:1px solid #afc4b4;border-radius:6px;padding:5px 10px">${state.segments.map(t=>`<label class="batch-row" style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" data-batch-id="${esc(t.id)}" ${initial.has(t.id)?'checked':''} style="width:auto"><span><b>${esc(t.id)}</b> · ${esc(t.from)} → ${esc(t.to)} · ${esc(diametroRotulo(t))} · ${esc(materialRotulo(t).text)}${t.travado?' · travado':''}</span></label>`).join('')}</div><label>Material<select id="batchMaterial" disabled><option value="">Consultando a biblioteca…</option></select></label><label>Norma / série (opcional)<select id="batchFamily" disabled><option value="">Definir na etapa de cálculo</option></select></label><label><input id="batchConfirm" type="checkbox" style="width:auto"> Autorizo atualizar a série/norma anterior e limpar o DI livre incompatível, mantendo o DN e seu travamento.</label><p id="batchStatus" aria-live="polite"></p>`,()=>{
+ impStart('Material em lote',`<p>Marque os trechos. Os materiais e famílias vêm da biblioteca do SAR; os comprimentos, os desníveis e o DN nominal permanecem.</p><div class="imp-actions"><button type="button" id="batchAll">Selecionar todos</button><button type="button" id="batchNone">Limpar</button><strong id="batchCount"></strong></div><div style="max-height:240px;overflow:auto;border:1px solid #afc4b4;border-radius:6px;padding:5px 10px">${state.segments.map(t=>`<label class="batch-row" style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" data-batch-id="${esc(t.id)}" ${initial.has(t.id)?'checked':''} style="width:auto"><span><b>${esc(t.id)}</b> · ${esc(t.from)} → ${esc(t.to)} · ${esc(diametroRotulo(t))} · ${esc(materialRotulo(t).text)}${t.travado?' · travado':''}</span></label>`).join('')}</div><label>Material<select id="batchMaterial" disabled><option value="">Consultando a biblioteca…</option></select></label><label>Norma / série (opcional)<select id="batchFamily" disabled><option value="">Definir na etapa de cálculo</option></select></label><label id="batchPlasticLabel" style="display:none"><input id="batchPlastic" type="checkbox" style="width:auto"> Confirmo trechos enterrados a 0,50 m e fora da projeção da edificação, com resistência e instalação adequadas.</label><label><input id="batchConfirm" type="checkbox" style="width:auto"> Autorizo atualizar a série/norma anterior e limpar o DI livre incompatível, mantendo o DN e seu travamento.</label><p id="batchStatus" aria-live="polite"></p>`,()=>{
   if(JSON.stringify(state)!==previous)throw Error('A rede mudou. Reabra o comando.');
   const ids=[...impDlg.querySelectorAll('[data-batch-id]:checked')].map(e=>e.dataset.batchId);
-  const {next,total}=aplicarMaterialLote(state,ids,$('batchMaterial').value,$('batchFamily').value,tubes,$('batchConfirm').checked);
+  const {next,total}=aplicarMaterialLote(state,ids,$('batchMaterial').value,$('batchFamily').value,tubes,$('batchConfirm').checked,$('batchPlastic').checked?'enterrado_externo_050':'');
   batchReset();impCommit(next,null,total+' trecho(s) atualizados pela biblioteca. Comprimentos e DN preservados.');
  });
  const el=$('batchMaterial'),family=$('batchFamily'),apply=$('impApply'),status=$('batchStatus');apply.disabled=true;
  const checkboxes=()=>[...impDlg.querySelectorAll('[data-batch-id]')];
  function count(){const n=checkboxes().filter(e=>e.checked).length;$('batchCount').textContent=n+' / '+state.segments.length+' selecionados';apply.disabled=!(n&&el.value&&tubes.length);}
  $('batchAll').onclick=()=>{checkboxes().forEach(e=>e.checked=true);count();};$('batchNone').onclick=()=>{checkboxes().forEach(e=>e.checked=false);count();};checkboxes().forEach(e=>e.onchange=count);count();
- el.onchange=()=>{family.innerHTML=impOpt(opcoesFamilias(tubes,el.value));family.options[0].textContent='Definir na etapa de cálculo';family.disabled=!el.value;count();};
+ el.onchange=()=>{family.innerHTML=impOpt(opcoesFamilias(tubes,el.value));family.options[0].textContent='Definir na etapa de cálculo';family.disabled=!el.value;const plastic=/^(pvc|pead)/.test(materialNorm(el.value));$('batchPlasticLabel').style.display=plastic?'':'none';$('batchPlastic').checked=false;count();};
  carregarMateriais().then(rows=>{if(!impDlg.open||$('batchMaterial')!==el)return;tubes=rows;el.innerHTML=impOpt(opcoesMateriais(tubes).map(x=>[x,x]));el.disabled=false;status.textContent='Biblioteca carregada.';count();}).catch(e=>{if($('batchMaterial')===el){status.textContent=e.message;el.innerHTML='<option value="">Biblioteca indisponível</option>';apply.disabled=true;}});
 }
 $('cadBatch').onclick=batchOpen;
@@ -2084,9 +2088,10 @@ function dxfMarcarPontos(rede,marks,building,config){
   if(!n||n.type!=='N'||occupied.has(n.id))throw Error('Ponto duplicado ou inválido.');occupied.add(n.id);
   if(m.type==='H'){
    const id=m.name.toUpperCase().trim();if(!/^H-\d{2,4}$/.test(id)||ids.has(id)||names.has(id)||![30,60].includes(m.hose))throw Error('Hidrante: informe ID e mangueira.');
-   if(rede.segments.filter(t=>t.from===n.id||t.to===n.id).length!==1)throw Error('Hidrante: selecione um nó terminal.');
-   const old=n.id;Object.assign(n,{id,type:'H',nome:id,edificacao:String(building),configId:m.config||config||'',mangueiraComprimentoM:m.hose,setor:m.sector||''});
-   for(const t of rede.segments){if(t.from===old)t.from=id;if(t.to===old)t.to=id;}if(rede.lastNode===old)rede.lastNode=id;names.add(id);ids.add(id);
+   if(!rede.segments.some(t=>t.from===n.id||t.to===n.id))throw Error('Hidrante: selecione um nó ligado à tubulação.');
+   if(rede.nodes.some(h=>h.attachedToNode===n.id)||rede.equipment.some(e=>e.targetKind==='node'&&e.targetId===n.id&&['rti','bomba'].includes(e.tipo)))throw Error('Hidrante: nó ocupado.');
+   if(rede.nodes.length>=600)throw Error('Limite de 600 nós/elementos da rede atingido.');
+   rede.nodes.push({...n,id,type:'H',nome:id,attachedToNode:n.id,edificacao:String(building),configId:m.config||config||'',mangueiraComprimentoM:m.hose,setor:m.sector||'',padraoSaida:'nenhum'});names.add(id);ids.add(id);
   }else{
    if(!['B','R'].includes(m.type)||names.has(m.type))throw Error('Marque somente uma bomba e uma RTI nesta prévia.');
    names.add(m.type);const id=m.type+'-01';rede.equipment.push({id,tipo:m.type==='B'?'bomba':'rti',nome:id,targetKind:'node',targetId:n.id,k:null,leq:null,obs:'Posição indicada pelo projetista na prévia DXF; parâmetros hidráulicos pendentes.'});
@@ -2139,7 +2144,7 @@ function importarDxfSite(){
  </section><aside class="dxf-config" id="dxfConfig" aria-label="Configurações da importação">
  <div class="dxf-file"><label>Arquivo DXF<input type="file" id="dxfFileSite" accept=".dxf"></label><div id="dxfLayersSite" style="max-height:145px;overflow:auto"></div><label><input id="dxfSplitSite" type="checkbox" style="width:auto"> Dividir tubos em extremidades coincidentes (confirmar tês).</label></div>
  <details open><summary><b>Identificar hidrantes, bomba e RTI</b></summary>
- <p>Configure, ative a inserção e clique diretamente no nó vermelho (terminal para hidrantes). As referências roxas servem somente para localização.</p>
+ <p>Configure, ative a inserção e clique em um nó vermelho conectado à tubulação (terminal ou intermediário). As referências roxas servem somente para localização.</p>
  <label>Tipo<select id="dxfPointType"><option value="H">Hidrante</option><option value="B">Bomba</option><option value="R">Reservatório (RTI)</option></select></label>
  <div id="dxfHFields" class="imp-grid"><label>Identificação<input id="dxfPointId" value="H-01" maxlength="6"></label><label>Mangueira<select id="dxfPointHose"><option value="">— Selecionar —</option><option value="30">30 m</option><option value="60">60 m</option></select></label><label>Setor<input id="dxfPointSector" maxlength="100"></label><label>Configuração<select id="dxfPointConfig"></select></label></div>
  <button type="button" id="dxfPointAdd" aria-pressed="false">Posicionar no desenho</button><span id="dxfPlaceHint" role="status"></span>
@@ -2263,17 +2268,16 @@ function importarDxfSite(){
 $('cadDxfSite').onclick=importarDxfSite;
 function identificarHidranteDxf(){
  if(!state.meta?.importacao_preliminar)return toast('Comando destinado a redes importadas em conferência.',true);
- const terminal=state.nodes.filter(n=>n.type==='N'&&impInc(n.id).length===1&&!impProtected(n.id));if(!terminal.length)return toast('Nenhum nó terminal livre encontrado. Confira a topologia.',true);
+ const terminal=state.nodes.filter(n=>n.type==='N'&&impInc(n.id).length>0&&!impProtected(n.id));if(!terminal.length)return toast('Nenhum nó conectado livre encontrado. Confira a topologia.',true);
  const blockList=state.meta.importacao_blocos_dxf||[];
  const hint=n=>{const p=n.importacao_dxf_xy;if(!p)return '';const near=blockList.filter(b=>/hidrante/i.test(b.nome)).map(b=>({b,d:Math.hypot(p[0]-b.xy[0],p[1]-b.xy[1])})).sort((a,b)=>a.d-b.d)[0];return near&&near.d<=Math.max(Number(state.meta.importacao_tolerancia_grafica)||0,1e-7)*5?' · bloco de hidrante coincidente':'';};
  const nextH=()=>{let i=1;while(state.nodes.some(n=>n.id==='H-'+String(i).padStart(2,'0')))i++;return 'H-'+String(i).padStart(2,'0');};
  const chosen=terminal.some(n=>sel?.kind==='node'&&sel.id===n.id)?sel.id:'';
- impStart('Identificar hidrante no DXF',`<p>Converta um nó terminal em hidrante existente, sem criar tubo artificial. O bloco coincidente é somente uma referência gráfica.</p><label>Nó terminal<select id="dxfHNode">${impOpt(terminal.map(n=>[n.id,n.id+hint(n)]),chosen)}</select></label><label>Identificação<input id="dxfHId" value="${esc(nextH())}" maxlength="6"></label><label>Mangueira<select id="dxfHLen"><option value="">— Selecionar —</option><option value="30">30 m</option><option value="60">60 m</option></select></label><label>Setor<input id="dxfHSector" maxlength="100" placeholder="Ex.: Externo"></label>`,()=>{
+ impStart('Identificar hidrante no DXF',`<p>Vincule o hidrante a um nó terminal ou intermediário, sem criar tubo artificial. O bloco coincidente é somente uma referência gráfica.</p><label>Nó de ligação<select id="dxfHNode">${impOpt(terminal.map(n=>[n.id,n.id+hint(n)]),chosen)}</select></label><label>Identificação<input id="dxfHId" value="${esc(nextH())}" maxlength="6"></label><label>Mangueira<select id="dxfHLen"><option value="">— Selecionar —</option><option value="30">30 m</option><option value="60">60 m</option></select></label><label>Setor<input id="dxfHSector" maxlength="100" placeholder="Ex.: Externo"></label>`,()=>{
   const n=byNode($('dxfHNode').value),id=$('dxfHId').value.trim().toUpperCase(),length=Number($('dxfHLen').value),cfg=selectedHydrantConfig()?.id;
-  if(!n||n.type!=='N'||impInc(n.id).length!==1||impProtected(n.id))throw Error('Escolha um nó terminal livre.');
+  if(!n||n.type!=='N'||!impInc(n.id).length||impProtected(n.id))throw Error('Escolha um nó conectado livre.');
   if(!/^H-\d{2,4}$/.test(id)||byNode(id))throw Error('Informe um ID livre, por exemplo H-01.');if(![30,60].includes(length)||!cfg)throw Error('Escolha a mangueira e confira a configuração da edificação na Aba 03.');
-  const next=impSnapshot(),h=next.nodes.find(x=>x.id===n.id);Object.assign(h,{id,type:'H',nome:id,edificacao:String(activeBuilding),configId:cfg,mangueiraComprimentoM:length,setor:$('dxfHSector').value.trim()});
-  for(const t of next.segments){if(t.from===n.id)t.from=id;if(t.to===n.id)t.to=id;}if(next.lastNode===n.id)next.lastNode=id;
+  const next=impSnapshot();dxfMarcarPontos(next,[{node:n.id,type:'H',name:id,hose:length,config:cfg,sector:$('dxfHSector').value.trim()}],activeBuilding,cfg);
   impCommit(next,{kind:'node',id},id+' identificado no DXF, sem criar trecho.');
  });
 }
@@ -2322,7 +2326,7 @@ const dxfImportado=g=>Boolean(g?.meta?.importacao_preliminar||g?.meta?.conferenc
 function dxfAssinatura(g){
  return JSON.stringify([
   g.nodes.map(n=>[n.id,n.type,n.x,n.y,n.z,n.configId,n.edificacao,n.mangueiraComprimentoM,n.attachedToNode,n.importacao_cota_pendente,n.importacao_cota_derivada]),
-  g.segments.map(t=>[t.id,t.from,t.to,t.comprimento,t.desnivel,t.direcao,t.material,t.norma_tubo,t.serie,t.biblioteca_material_confirmado,t.diam,t.di,t.travado]),
+  g.segments.map(t=>[t.id,t.from,t.to,t.comprimento,t.desnivel,t.direcao,t.material,t.norma_tubo,t.serie,t.biblioteca_material_confirmado,t.diam,t.di,t.travado,...(t.instalacao_tubo?[t.instalacao_tubo]:[])]),
   g.equipment.map(e=>[e.id,e.tipo,e.nome,e.targetKind,e.targetId,e.k,e.leq,e.rti_config])
  ]);
 }
@@ -2338,20 +2342,15 @@ function dxfReferencia(g){
  const id=f[0].no,n=g.nodes.find(n=>n.id===id),v=g.meta?.conferencia_dxf_referencia;
  return {id,cota:v?.id===id&&Number.isFinite(v.cota)?v.cota:n?.importacao_cota_pendente===false&&Number.isFinite(n.z)?n.z:null};
 }
-// Compatibiliza o hidrante anexado ao nó TERMINAL com o motor ramificado.
+// Preserva o hidrante vinculado a nó terminal ou intermediário, sem trecho fictício.
 // Não inventa trecho nem altera seu comprimento; em nó de passagem não há conversão segura.
 function dxfNormalizarTerminais(g){
  const erros=[];
  for(const h of g.nodes.filter(n=>n.type==='H'&&n.attachedToNode)){
   const n=g.nodes.find(n=>n.id===h.attachedToNode),inc=g.segments.filter(t=>t.from===n?.id||t.to===n?.id);
-  if(!n||inc.length!==1||g.segments.some(t=>t.from===h.id||t.to===h.id)||g.equipment.some(e=>e.targetKind==='node'&&e.targetId===n.id)){
-   erros.push(h.id+': hidrante vinculado a nó de passagem ou ocupado. Indique um terminal físico livre, sem criar comprimento fictício.');continue;
+  if(!n||!inc.length||g.segments.some(t=>t.from===h.id||t.to===h.id)||g.equipment.some(e=>e.targetKind==='node'&&e.targetId===n.id&&['rti','bomba'].includes(e.tipo))){
+   erros.push(h.id+': indique um nó de tubulação livre da bomba/RTI. Não crie trecho fictício.');
   }
-  for(const t of inc){if(t.from===n.id)t.from=h.id;if(t.to===n.id)t.to=h.id;if(t.importacao_dxf_eixo){if(t.importacao_dxf_eixo.de===n.id)t.importacao_dxf_eixo.de=h.id;if(t.importacao_dxf_eixo.para===n.id)t.importacao_dxf_eixo.para=h.id;}}
-  Object.assign(h,{x:n.x,y:n.y,z:n.z,importacao_dxf_xy:n.importacao_dxf_xy??h.importacao_dxf_xy,importacao_cota_pendente:n.importacao_cota_pendente,importacao_cota_derivada:n.importacao_cota_derivada,importacao_no_terminal_original:n.id});
-  delete h.attachedToNode;
-  g.nodes=g.nodes.filter(x=>x.id!==n.id);
-  if(g.lastNode===n.id)g.lastNode=h.id;
  }
  return erros;
 }
@@ -2396,7 +2395,7 @@ function dxfConferirRede(origem,configuracoes,tubes,cota){
   }
   if(mat.length)t.biblioteca_material_confirmado=true;
  }
- for(const h of hs)if(adj.get(h.id)?.length!==1)fail(h.id+': o hidrante precisa estar em um terminal com uma ligação física.');
+ for(const h of hs)if(!h.attachedToNode&&(adj.get(h.id)?.length||0)<1)fail(h.id+': o hidrante precisa estar ligado à tubulação.');
  if(root&&adj.get(root)?.length!==1)fail(root+': a RTI deve ter uma única saída física para o cálculo automático atual.');
  if(pump&&adj.get(pump)?.length!==2)fail(pump+': a posição da bomba deve separar sucção e recalque em um nó com dois trechos.');
  for(const n of g.nodes)if((adj.get(n.id)?.length||0)>3)fail(n.id+': mais de três ligações; cruzamento não suportado no cálculo automático.');
@@ -2412,10 +2411,10 @@ function dxfConferirRede(origem,configuracoes,tubes,cota){
    parent.set(e.to,{...e,from:id});order.push(e.to);
   }
   if(cycle)fail('Topologia: rede em anel/malha ou ligação duplicada; a revisão automática disponível é ramificada.');
-  const desconectados=g.nodes.filter(n=>!parent.has(n.id)).map(n=>n.id);
+  const desconectados=g.nodes.filter(n=>!n.attachedToNode&&!parent.has(n.id)).map(n=>n.id);
   if(desconectados.length)fail('Sem ligação à RTI: '+desconectados.join(', ')+'.');
   if(pump&&parent.has(pump))for(const h of hs){
-   let id=h.id;while(parent.get(id)&&id!==pump)id=parent.get(id).from;
+   let id=h.attachedToNode||h.id;while(parent.get(id)&&id!==pump)id=parent.get(id).from;
    if(id!==pump)fail(h.id+': o percurso da RTI ao hidrante não passa pela bomba indicada.');
   }
  }
@@ -2428,10 +2427,10 @@ function dxfConferirRede(origem,configuracoes,tubes,cota){
   coords.set(id,{x:p.x+e.s*v.dx,y:p.y+e.s*v.dy,z:p.z+e.s*t.desnivel});
  }
  for(const n of g.nodes){
-  const p=coords.get(n.id);
+  const p=coords.get(n.attachedToNode||n.id);
   if(!p||!Number.isFinite(p.z)||Math.abs(p.z)>10000){fail(n.id+': cota reconstruída inválida.');continue;}
-  if(n.id!==root&&n.importacao_cota_pendente===false&&n.importacao_cota_derivada!==true&&Math.abs(p.z-n.z)>1e-6)fail(n.id+': cota confirmada '+fmt(n.z)+' m diverge da cota obtida pelos desníveis ('+fmt(p.z)+' m). Revise a cota do nó ou os trechos.');
-  const explicita=n.id===root||n.importacao_cota_pendente===false&&n.importacao_cota_derivada!==true;
+  if(!n.attachedToNode&&n.id!==root&&n.importacao_cota_pendente===false&&n.importacao_cota_derivada!==true&&Math.abs(p.z-n.z)>1e-6)fail(n.id+': cota confirmada '+fmt(n.z)+' m diverge da cota obtida pelos desníveis ('+fmt(p.z)+' m). Revise a cota do nó ou os trechos.');
+  const explicita=!n.attachedToNode&&(n.id===root||n.importacao_cota_pendente===false&&n.importacao_cota_derivada!==true);
   Object.assign(n,p,{importacao_cota_pendente:false,importacao_cota_derivada:!explicita});
  }
  // Conferência de eixos no nó: retorno sobre um mesmo raio não representa um tê/joelho válido.

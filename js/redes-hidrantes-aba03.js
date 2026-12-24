@@ -60,7 +60,7 @@ function reconstituir(result){
    for(const prev of anteriores){
      const fonte=itens.find(x=>x.id===(prev.source_id||prev.id));
      if(!fonte||ids.has(prev.id))continue;
-     autom.push({...fonte,id:prev.id,source_id:fonte.id,esguicho:prev.esguicho||''});ids.add(prev.id);presentes++;
+     autom.push({...fonte,id:prev.id,source_id:fonte.id,esguicho:prev.esguicho||'',...(tipo2(fonte)&&[50,65].includes(prev.dn_rede_adotado)?{dn_rede_adotado:prev.dn_rede_adotado}:{})});ids.add(prev.id);presentes++;
    }
    if(!presentes&&itens.length&&!ids.has(itens[0].id)){autom.push(itens[0]);ids.add(itens[0].id);}
  }
@@ -70,13 +70,19 @@ function reconstituir(result){
  if(!configuracoes.some(c=>c.id===atual))atual=configuracoes[0]?.id||null;
  $('h3-adicionar-auto').disabled=!disponiveis.length;
 }
+const tipo2=c=>c?.kind==='auto'&&Number(c.data?.dn_min_rede_mm)===50&&/^Tipo 2(?:$|\s|-)/i.test(String(c.data?.tipo||''));
 function variantes(c){
  if(c?.kind!=='auto'||configPendente(c)||c.data?.permite_selecionar_variante!==true)return [];
  return fontes().filter(f=>f.edificacao_id===c.edificacao_id&&f.data.permite_selecionar_variante===true&&
    f.data.enquadramento_id===c.data.enquadramento_id&&f.data.ocupacao_id===c.data.ocupacao_id);
 }
 function trocarVariante(){
- const c=sel(),f=variantes(c).find(x=>x.source_id===$('h3-tipo').value);
+ const c=sel();
+ if(tipo2(c)){
+  const v=Number($('h3-tipo').value);
+  if([50,65].includes(v)){c.dn_rede_adotado=v;mostrar();atualizarAcionamento();}return;
+ }
+ const f=variantes(c).find(x=>x.source_id===$('h3-tipo').value);
  if(!c||!f||f.source_id===c.source_id)return;
  // Preservar o identificador da configuração vinculada à rede.
  // Todas as propriedades vêm em conjunto da nova opção retornada pela API.
@@ -145,7 +151,10 @@ function mostrar(){
     `${c.nomeEd} · ${c.data.divisao} · carga ${br(c.data.carga_mj_m2)} MJ/m² · ${normaVisivel(c.data)} · ${c.data.grupo_enquadramento} · alternativa ${c.data.opcao_sistema}`;
  const d=personalizado?c.data:{...c.data,esguicho:c.esguicho};
  const alternativas=variantes(c),tipoEl=$('h3-tipo');
- if(alternativas.length>1){
+ if(tipo2(c)){
+   tipoEl.replaceChildren(opt('Tipo 2 — rede e válvula DN 65','65'),opt('Tipo 2 — rede e válvula DN 50','50'));
+   tipoEl.value=String(c.dn_rede_adotado||65);tipoEl.disabled=false;
+ }else if(alternativas.length>1){
    tipoEl.replaceChildren(...alternativas.map(a=>opt(a.data.tipo,a.source_id)));
    tipoEl.value=c.source_id;tipoEl.disabled=false;
  }else{
@@ -220,10 +229,10 @@ function adicionarAuto(){
  configuracoes.push(proxima);atual=proxima.id;mostrar();
  $('h3-adicionar-auto').disabled=!disponiveis.length;
 }
-function atualizarAcionamento(){const e=$('h3-acionamento');const g=window.SARHidrantesRede?.coletar?.();const hs=g?.nodes?.filter(n=>n.type==='H')||[];let saidas=0,pendente=false;for(const h of hs){const c=configuracoes.find(x=>x.id===h.configId&&!configPendente(x));const exp=String(c?.data?.expedicao||'').trim().toLowerCase();if(exp==='simples')saidas++;else if(exp==='dupla')saidas+=2;else pendente=true;}const sp=window.SARHidrantesReferencia?.coletar?.()?.estado==='SP';const obrigatorio=sp&&!pendente&&saidas>6;const opt=e.querySelector('option[value="manual"]');opt.disabled=obrigatorio;if(obrigatorio)e.value='jockey';const n=$('h3-acionamento-info');if(n)n.textContent=pendente?'Quantidade de saídas a confirmar pelas configurações.':`${saidas} saída(s) identificada(s). ${obrigatorio?'Critério conservador SP: Jockey prevista; exceção de RTI elevada ainda não modelada.':'Jockey pode ser escolhida pelo projetista; conferir exigência aplicável.'}`;return e.value;}
+function atualizarAcionamento(){const e=$('h3-acionamento');const g=window.SARHidrantesRede?.coletar?.();const hs=g?.nodes?.filter(n=>n.type==='H')||[];let saidas=0,pendente=false;for(const h of hs){const c=configuracoes.find(x=>x.id===h.configId&&!configPendente(x));const exp=String(c?.data?.expedicao||'').trim().toLowerCase();if(exp==='simples')saidas++;else if(['dupla','duplo'].includes(exp))saidas+=2;else pendente=true;}const sp=window.SARHidrantesReferencia?.coletar?.()?.estado==='SP';const obrigatorio=sp&&!pendente&&saidas>6;const opt=e.querySelector('option[value="manual"]');opt.disabled=obrigatorio;if(obrigatorio)e.value='jockey';const n=$('h3-acionamento-info');if(n)n.textContent=pendente?'Quantidade de saídas a confirmar pelas configurações.':`${saidas} saída(s) identificada(s). ${obrigatorio?'Critério conservador SP: Jockey prevista; exceção de RTI elevada ainda não modelada.':'Jockey pode ser escolhida pelo projetista; conferir exigência aplicável.'}`;return e.value;}
 function coletar(){
  return {versao:1,acionamento:atualizarAcionamento(),automaticas:resposta?
-   configuracoes.filter(c=>c.kind==='auto').map(c=>({id:c.id,source_id:c.source_id||c.id,esguicho:c.esguicho||''})):
+   configuracoes.filter(c=>c.kind==='auto').map(c=>({id:c.id,source_id:c.source_id||c.id,esguicho:c.esguicho||'',...(tipo2(c)&&c.dn_rede_adotado?{dn_rede_adotado:c.dn_rede_adotado}:{})})):
    vinculosSalvos.map(c=>({...c})),
    personalizadas:configuracoes.filter(c=>c.kind==='custom').map(c=>({id:c.id,nome:c.nome,ref:c.ref,esguicho:c.esguicho||'',data:{...c.data}}))};
 }
@@ -244,7 +253,7 @@ function aplicar(dados){
  const ids=new Set();
  vinculosSalvos=dados.automaticas.filter(o=>o&&typeof o.id==='string'&&
    /^(auto:|auto-extra:)/.test(o.id)&&o.id.length<=150&&!ids.has(o.id)&&ids.add(o.id))
-   .map(o=>({id:o.id,source_id:typeof o.source_id==='string'&&o.source_id.startsWith('auto:')?o.source_id.slice(0,150):o.id,esguicho:String(o.esguicho||'').slice(0,100)}));
+   .map(o=>({id:o.id,source_id:typeof o.source_id==='string'&&o.source_id.startsWith('auto:')?o.source_id.slice(0,150):o.id,esguicho:String(o.esguicho||'').slice(0,100),...([50,65].includes(o.dn_rede_adotado)?{dn_rede_adotado:o.dn_rede_adotado}:{})}));
  seq=Math.max(seq,configuracoes.length,...vinculosSalvos.map(o=>Number(/^auto-extra:(\d+)$/.exec(o.id)?.[1])||0));
  resposta=null;assinatura='';atual=configuracoes[0]?.id||null;mostrar();
 }
@@ -286,7 +295,7 @@ function listarParaRede(){
   expedicao:c.data?.expedicao||'',
   kind:c.kind,
   esguichoCatalogo:listaCatalogo.find(e=>String(e.id)===String(c.esguicho))||null,
-  data:{...c.data}
+  data:{...c.data,...(tipo2(c)&&c.dn_rede_adotado?{dn_rede_adotado:c.dn_rede_adotado}:{})}
  }));
 }
 window.SARHidrantesConfiguracoes=Object.freeze({coletar,aplicar,novo,atualizar,listarParaRede,clienteCadastro:cliente,
@@ -297,3 +306,4 @@ window.SARHidrantesConfiguracoes=Object.freeze({coletar,aplicar,novo,atualizar,l
 });
 mostrar();
 })();
+
